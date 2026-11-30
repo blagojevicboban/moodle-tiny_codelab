@@ -178,13 +178,21 @@ if ($ADMIN->fulltree) {
         get_string('runner', 'tiny_codelab'),
         get_string('runner_desc', 'tiny_codelab')
     ));
-    $settings->add(new admin_setting_configtext(
+    $runnerurl = new admin_setting_configtext(
         'tiny_codelab/runnerurl',
         get_string('runnerurl', 'tiny_codelab'),
         get_string('runnerurl_desc', 'tiny_codelab'),
         '',
         PARAM_RAW_TRIMMED
-    ));
+    );
+    if (method_exists($runnerurl, 'set_validate_function')) {
+        $runnerurl->set_validate_function(function ($value) {
+            $value = trim((string) $value);
+            return $value === '' || \tiny_codelab\local\interactive::is_safe_url($value)
+                ? true : get_string('runnerurl_unsafe', 'tiny_codelab');
+        });
+    }
+    $settings->add($runnerurl);
     $settings->add(new admin_setting_configpasswordunmask(
         'tiny_codelab/runnersecret',
         get_string('runnersecret', 'tiny_codelab'),

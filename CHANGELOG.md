@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.35.2 (2026-11-30)
+
+- The address of the interactive server (and of a Cloud key) must be wss://. ws:// is accepted only for localhost and
+  private network addresses, so the shared secret and the students' programs do not cross the internet unencrypted.
+
 ## 1.35.1 (2026-11-28)
 
 - Step debugger enabled for JavaScript (Node.js) and TypeScript on CodeLab runner 0.27+ and CodeLab Cloud (breakpoints,

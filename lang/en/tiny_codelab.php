@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = 'The interactive server answers (version {$a->versi
 $string['runnerstatus_site'] = 'Id of this site on the server: {$a}. With CODELAB_SECRETS={$a}:secret the server gives this site a secret of its own.';
 $string['runnerurl'] = 'Address of the interactive server';
 $string['runnerurl_desc'] = 'WebSocket address, for example wss://runner.example.org. Leave it empty to run every program on Jobe, or when a hosted runner is used.';
+$string['runnerurl_unsafe'] = 'Use wss:// (encrypted). ws:// is allowed only for localhost and private network addresses.';
 $string['running'] = 'Running…';
 $string['running_browser'] = 'Running in your browser…';
 $string['running_server'] = 'Running: type the input below and press Enter.';

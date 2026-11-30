@@ -57,10 +57,33 @@ class interactive {
         $url = rtrim(trim((string) ($data['url'] ?? '')), '/');
         $secret = trim((string) ($data['secret'] ?? ''));
         $site = trim((string) ($data['site'] ?? ''));
-        if (!preg_match('~^wss?://~', $url) || $secret === '') {
+        if (!self::is_safe_url($url) || $secret === '') {
             return null;
         }
         return ['url' => $url, 'secret' => $secret, 'site' => $site];
+    }
+
+    /**
+     * Whether the address may be used: wss://, or ws:// only to this machine or a private network address (the shared
+     * secret and the students' programs must not cross the internet unencrypted).
+     *
+     * @param string $url
+     * @return bool
+     */
+    public static function is_safe_url(string $url): bool {
+        if (preg_match('~^wss://~i', $url)) {
+            return true;
+        }
+        if (!preg_match('~^ws://~i', $url)) {
+            return false;
+        }
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $host = trim($host, '[]');
+        if ($host === 'localhost' || $host === '::1') {
+            return true;
+        }
+        return filter_var($host, FILTER_VALIDATE_IP) !== false
+            && filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
     }
 
     /**
@@ -74,7 +97,7 @@ class interactive {
             return $cloud['url'];
         }
         $url = rtrim(trim((string) get_config('tiny_codelab', 'runnerurl')), '/');
-        return preg_match('~^wss?://~', $url) && self::secret() !== '' ? $url : '';
+        return self::is_safe_url($url) && self::secret() !== '' ? $url : '';
     }
 
     /**
