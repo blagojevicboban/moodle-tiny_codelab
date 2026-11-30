@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = '交互式服务器响应正常（版本 {$a->versi
 $string['runnerstatus_site'] = '本站点在服务器上的 ID：{$a}。使用 CODELAB_SECRETS={$a}:secret 可为本站点分配独立密钥。';
 $string['runnerurl'] = '交互式服务器地址';
 $string['runnerurl_desc'] = 'WebSocket 地址，例如 wss://runner.example.org。留空则所有程序均在 Jobe 上运行，或在使用托管运行器时留空。';
+$string['runnerurl_unsafe'] = '请使用 wss://(加密)。ws:// 仅允许用于 localhost 和私有网络地址。';
 $string['running'] = '正在运行…';
 $string['running_browser'] = '正在浏览器中运行…';
 $string['running_server'] = '正在运行：请在下方输入内容并按回车。';

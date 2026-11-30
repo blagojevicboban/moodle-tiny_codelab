@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = 'Интерактивниот сервер одго
 $string['runnerstatus_site'] = 'ID на оваа страница на серверот: {$a}. Со CODELAB_SECRETS={$a}:тајна серверот ѝ дава на оваа страница сопствена тајна.';
 $string['runnerurl'] = 'Адреса на интерактивниот сервер';
 $string['runnerurl_desc'] = 'WebSocket адреса, на пример wss://runner.example.org. Оставете празно за секоја програма да се извршува на Jobe, или кога се користи хостиран runner.';
+$string['runnerurl_unsafe'] = 'Користете wss:// (криптирано). ws:// е дозволено само за localhost и адреси на приватни мрежи.';
 $string['running'] = 'Се извршува…';
 $string['running_browser'] = 'Се извршува во вашиот прелистувач…';
 $string['running_server'] = 'Се извршува: напишете го влезот подолу и притиснете Enter.';

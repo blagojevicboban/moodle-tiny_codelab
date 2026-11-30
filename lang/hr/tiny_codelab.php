@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = 'Interaktivni poslužitelj odgovara (inačica {$a->
 $string['runnerstatus_site'] = 'ID ove stranice na poslužitelju: {$a}. S CODELAB_SECRETS={$a}:tajna poslužitelj ovoj stranici daje vlastitu tajnu.';
 $string['runnerurl'] = 'Adresa interaktivnog poslužitelja';
 $string['runnerurl_desc'] = 'WebSocket adresa, na primjer wss://runner.example.org. Ostavite prazno da se svaki program izvršava na Jobeu ili kad se koristi udomljeni runner.';
+$string['runnerurl_unsafe'] = 'Koristite wss:// (šifrirano). ws:// je dopušten samo za localhost i adrese privatne mreže.';
 $string['running'] = 'Izvršava se…';
 $string['running_browser'] = 'Izvršava se u vašem pregledniku…';
 $string['running_server'] = 'Izvršava se: upišite ulaz ispod i pritisnite Enter.';

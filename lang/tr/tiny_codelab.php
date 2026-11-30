@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = 'Etkileşimli sunucu yanıt veriyor (sürüm {$a->v
 $string['runnerstatus_site'] = 'Bu sitenin sunucudaki kimliği: {$a}. CODELAB_SECRETS={$a}:secret ile sunucu bu siteye kendine özgü bir gizli anahtar verir.';
 $string['runnerurl'] = 'Etkileşimli sunucu adresi';
 $string['runnerurl_desc'] = 'WebSocket adresi, örneğin wss://runner.example.org. Tüm programları Jobe üzerinde çalıştırmak için veya barındırılan çalıştırıcı kullanılıyorsa boş bırakın.';
+$string['runnerurl_unsafe'] = 'wss:// kullanın (şifreli). ws:// yalnızca localhost ve özel ağ adresleri için izin verilir.';
 $string['running'] = 'Çalışıyor…';
 $string['running_browser'] = 'Tarayıcınızda çalışıyor…';
 $string['running_server'] = 'Çalışıyor: aşağıya girdiyi yazıp Enter tuşuna basın.';

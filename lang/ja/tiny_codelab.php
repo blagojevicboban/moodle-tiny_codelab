@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = '対話型サーバーは応答しています（�
 $string['runnerstatus_site'] = 'サーバー上でのこのサイトのID: {$a}。CODELAB_SECRETS={$a}:secret を設定すると、このサイト専用のシークレットを割り当てられます。';
 $string['runnerurl'] = '対話型サーバーのアドレス';
 $string['runnerurl_desc'] = 'WebSocketアドレス（例: wss://runner.example.org）。すべてJobeで実行する場合やホステッドランナーを使う場合は空欄にしてください。';
+$string['runnerurl_unsafe'] = 'wss://(暗号化)を使用してください。ws:// は localhost とプライベートネットワークのアドレスにのみ許可されます。';
 $string['running'] = '実行中…';
 $string['running_browser'] = 'ブラウザ内で実行中…';
 $string['running_server'] = '実行中: 下に入力してEnterを押してください。';

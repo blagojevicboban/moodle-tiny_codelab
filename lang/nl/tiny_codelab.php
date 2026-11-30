@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = 'De interactieve server antwoordt (versie {$a->vers
 $string['runnerstatus_site'] = 'ID van deze site op de server: {$a}. Met CODELAB_SECRETS={$a}:secret geeft de server deze site een eigen geheim.';
 $string['runnerurl'] = 'Adres van de interactieve server';
 $string['runnerurl_desc'] = 'WebSocket-adres, bijvoorbeeld wss://runner.example.org. Laat leeg om elk programma op Jobe uit te voeren, of wanneer een gehoste runner wordt gebruikt.';
+$string['runnerurl_unsafe'] = 'Gebruik wss:// (versleuteld). ws:// is alleen toegestaan voor localhost en adressen van privénetwerken.';
 $string['running'] = 'Uitvoeren…';
 $string['running_browser'] = 'Uitvoeren in je browser…';
 $string['running_server'] = 'Bezig met uitvoeren: typ de invoer hieronder en druk op Enter.';

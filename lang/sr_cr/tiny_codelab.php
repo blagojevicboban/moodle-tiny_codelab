@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = 'Интерактивни сервер се јав�
 $string['runnerstatus_site'] = 'Ознака овог сајта на серверу: {$a}. Са CODELAB_SECRETS={$a}:тајна сервер овом сајту даје посебну тајну.';
 $string['runnerurl'] = 'Адреса интерактивног сервера';
 $string['runnerurl_desc'] = 'WebSocket адреса, на пример wss://runner.example.org. Оставите празно да се сви програми извршавају на Jobe-у, или када користите хостовани runner.';
+$string['runnerurl_unsafe'] = 'Користите wss:// (шифровано). ws:// је дозвољен само за localhost и адресе приватних мрежа.';
 $string['running'] = 'Извршава се…';
 $string['running_browser'] = 'Извршава се у вашем прегледачу…';
 $string['running_server'] = 'Програм ради: укуцајте улаз испод и притисните Enter.';

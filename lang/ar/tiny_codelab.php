@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = 'الخادم التفاعلي يستجيب (الإ
 $string['runnerstatus_site'] = 'معرّف هذا الموقع على الخادم: {$a}. باستخدام CODELAB_SECRETS={$a}:secret يمنح الخادم هذا الموقع سرّاً خاصاً به.';
 $string['runnerurl'] = 'عنوان الخادم التفاعلي';
 $string['runnerurl_desc'] = 'عنوان WebSocket، مثل wss://runner.example.org. اتركه فارغاً لتشغيل جميع البرامج على Jobe، أو عند استخدام مشغّل مستضاف.';
+$string['runnerurl_unsafe'] = 'استخدم wss:// (مشفر). يسمح بـ ws:// فقط لـ localhost وعناوين الشبكة الخاصة.';
 $string['running'] = 'جارٍ التشغيل…';
 $string['running_browser'] = 'جارٍ التشغيل في متصفحك…';
 $string['running_server'] = 'قيد التشغيل: اكتب الإدخال أدناه واضغط Enter.';

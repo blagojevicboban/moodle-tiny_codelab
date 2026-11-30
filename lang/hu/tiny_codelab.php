@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = 'Az interaktív szerver válaszol (verzió: {$a->ve
 $string['runnerstatus_site'] = 'A portál azonosítója a szerveren: {$a}. A CODELAB_SECRETS={$a}:secret beállítással a szerver saját titkos kulcsot ad ennek a portálnak.';
 $string['runnerurl'] = 'Az interaktív szerver címe';
 $string['runnerurl_desc'] = 'WebSocket-cím, például wss://runner.example.org. Hagyd üresen, ha minden program a Jobe szerveren fut, vagy ha hosztolt futtatót használsz.';
+$string['runnerurl_unsafe'] = 'Használjon wss://-t (titkosított). A ws:// csak localhosthoz és magánhálózati címekhez engedélyezett.';
 $string['running'] = 'Futtatás…';
 $string['running_browser'] = 'Futtatás a böngésződben…';
 $string['running_server'] = 'Fut: írd be a bemenetet alul, majd nyomj Entert.';

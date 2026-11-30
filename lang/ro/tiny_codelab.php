@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = 'Serverul interactiv răspunde (versiunea {$a->vers
 $string['runnerstatus_site'] = 'ID-ul acestui site pe server: {$a}. Cu CODELAB_SECRETS={$a}:secret serverul oferă acestui site propriul său secret.';
 $string['runnerurl'] = 'Adresa serverului interactiv';
 $string['runnerurl_desc'] = 'Adresă WebSocket, de exemplu wss://runner.example.org. Lăsați gol pentru a rula fiecare program pe Jobe sau când se folosește un runner găzduit.';
+$string['runnerurl_unsafe'] = 'Folosiți wss:// (criptat). ws:// este permis doar pentru localhost și adrese de rețele private.';
 $string['running'] = 'Rulează…';
 $string['running_browser'] = 'Rulează în browserul tău…';
 $string['running_server'] = 'Rulează: tastează intrarea mai jos și apasă Enter.';

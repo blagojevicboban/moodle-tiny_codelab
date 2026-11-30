@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = 'Interaktivní server odpovídá (verze {$a->versio
 $string['runnerstatus_site'] = 'ID tohoto webu na serveru: {$a}. S CODELAB_SECRETS={$a}:tajemstvi dá server tomuto webu vlastní tajemství.';
 $string['runnerurl'] = 'Adresa interaktivního serveru';
 $string['runnerurl_desc'] = 'Adresa WebSocket, například wss://runner.example.org. Nechte prázdné, chcete-li spouštět každý program na Jobe, nebo pokud se používá hostovaný runner.';
+$string['runnerurl_unsafe'] = 'Použijte wss:// (šifrované). ws:// je povoleno jen pro localhost a adresy soukromé sítě.';
 $string['running'] = 'Běží…';
 $string['running_browser'] = 'Běží ve vašem prohlížeči…';
 $string['running_server'] = 'Běží: napište vstup níže a stiskněte Enter.';

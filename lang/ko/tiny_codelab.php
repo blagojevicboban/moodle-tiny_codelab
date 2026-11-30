@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = '대화형 서버가 응답합니다(버전 {$a->ve
 $string['runnerstatus_site'] = '서버에서의 이 사이트 ID: {$a}. 서버에 CODELAB_SECRETS={$a}:secret을 설정하면 이 사이트 전용 비밀 키를 사용할 수 있습니다.';
 $string['runnerurl'] = '대화형 서버 주소';
 $string['runnerurl_desc'] = 'WebSocket 주소입니다(예: wss://runner.example.org). 모든 프로그램을 Jobe에서 실행하거나 호스팅 runner를 사용하는 경우 비워 두세요.';
+$string['runnerurl_unsafe'] = 'wss://(암호화)를 사용하세요. ws://는 localhost 및 사설 네트워크 주소에만 허용됩니다.';
 $string['running'] = '실행 중…';
 $string['running_browser'] = '브라우저에서 실행 중…';
 $string['running_server'] = '실행 중: 아래에 입력하고 Enter 키를 누르세요.';

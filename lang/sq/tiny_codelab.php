@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = 'Serveri interaktiv përgjigjet (versioni {$a->vers
 $string['runnerstatus_site'] = 'ID e kësaj faqeje në server: {$a}. Me CODELAB_SECRETS={$a}:secret serveri i jep kësaj faqeje një sekret të vetin.';
 $string['runnerurl'] = 'Adresa e serverit interaktiv';
 $string['runnerurl_desc'] = 'Adresa WebSocket, për shembull wss://runner.example.org. Lëreni bosh për të ekzekutuar çdo program në Jobe, ose kur përdoret një ekzekutues i hostuar.';
+$string['runnerurl_unsafe'] = 'Përdorni wss:// (i enkriptuar). ws:// lejohet vetëm për localhost dhe adresa rrjetesh private.';
 $string['running'] = 'Duke u ekzekutuar…';
 $string['running_browser'] = 'Duke u ekzekutuar në shfletuesin tuaj…';
 $string['running_server'] = 'Duke u ekzekutuar: shkruani hyrjen më poshtë dhe shtypni Enter.';

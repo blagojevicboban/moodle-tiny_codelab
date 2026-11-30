@@ -386,6 +386,7 @@ $string['runnerstatus_ok'] = 'Interaktivni strežnik se odziva (različica {$a->
 $string['runnerstatus_site'] = 'ID tega mesta na strežniku: {$a}. S CODELAB_SECRETS={$a}:skrivnost strežnik temu mestu da lastno skrivnost.';
 $string['runnerurl'] = 'Naslov interaktivnega strežnika';
 $string['runnerurl_desc'] = 'Naslov WebSocket, na primer wss://runner.example.org. Pustite prazno, da se vsak program izvaja na Jobe, ali ko se uporablja gostovani runner.';
+$string['runnerurl_unsafe'] = 'Uporabite wss:// (šifrirano). ws:// je dovoljen samo za localhost in naslove zasebnih omrežij.';
 $string['running'] = 'Izvajanje…';
 $string['running_browser'] = 'Izvajanje v vašem brskalniku…';
 $string['running_server'] = 'Izvajanje: spodaj vtipkajte vhod in pritisnite Enter.';
