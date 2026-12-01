@@ -1923,6 +1923,67 @@ pre.codelab-erlayout {
     color: #d4d4d4;
 }
 
+/* Printed copy of the code of an example (tiny_codelab/print): only for print. */
+.tiny_codelab-printcode {
+    display: none;
+}
+
+/* Print: pages with examples as worksheets. The code without the editor, the tools and the results of runs. */
+@media print {
+    .tiny_codelab-printable {
+        border: 0;
+        box-shadow: none;
+    }
+
+    .tiny_codelab-printable > :not(.tiny_codelab-printcode),
+    .tiny_codelab-console,
+    .tiny_codelab-cmphints,
+    .tiny_codelab-aihint-box,
+    .tiny_codelab-vars,
+    .tiny_codelab-layout-side,
+    .tiny_codelab-side .tiny_codelab-splitter,
+    .tiny_codelab-terminal-form,
+    .tiny_codelab-icon-button.btn,
+    .tiny_codelab-sqlstep-panel,
+    .tiny_codelab-sqlsteps-panel,
+    .tiny_codelab-sqlplan-panel,
+    .tiny_codelab-sqltxn-panel,
+    .tiny_codelab-relalg-panel,
+    .tiny_codelab-er-toolbar,
+    .tiny_codelab-timeline-range {
+        display: none;
+    }
+
+    .tiny_codelab-printcode {
+        display: block;
+    }
+
+    .tiny_codelab-printcode pre {
+        margin: 0 0 .75rem;
+        padding: .5rem .75rem;
+        border: 1px solid #6a737b;
+        border-radius: 0;
+        background: #fff;
+        color: #000;
+        font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: .875rem;
+        line-height: 1.35;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        break-inside: avoid;
+        orphans: 3;
+        widows: 3;
+    }
+
+    .tiny_codelab-printcode-name {
+        margin-bottom: .15rem;
+        font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: .8125rem;
+        font-weight: bold;
+        break-after: avoid;
+    }
+}
+
 /* ER diagram: views (dashed) and triggers. */
 .tiny_codelab-er-table.is-view .tiny_codelab-er-box {
     stroke-dasharray: 6 4;
