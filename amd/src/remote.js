@@ -34,6 +34,7 @@ import {editorStack, filesAfterRun} from './session';
 import {parseSanitizer, formatSanitizer} from './sanitizer';
 import {firstErrorLine, renderCompileHints} from './compilehint';
 import {hasSqlError, renderSqlHints} from './sqlhint';
+import {LANGUAGES as ERROR_LANGUAGES, errorLine, hasErrorHint, renderErrorHints} from './errorhint';
 
 const KEYS = ['compiling', 'running', 'running_server', 'inputline', 'inputok', 'endinput', 'status_ok', 'status_runtime',
     'status_time', 'status_memory', 'status_toolong', 'status_stopped', 'status_compile', 'status_error', 'status_notconfigured',
@@ -98,9 +99,11 @@ export class RemoteSession {
      * @param {function(): string} [options.compiler] C/C++ compiler profile (gcc, msvc, clang)
      * @param {function(): string} [options.std] C/C++ language standard
      * @param {function(): boolean} [options.sanitize] safe mode (ASan/UBSan)
+     * @param {boolean} [options.errorHints] explain Python, Java and C# errors (false without typing help, noassist)
      */
     constructor({lang, program, panel, onState, contextid = M.cfg.contextid, editor = null, vars = null, offset = 0,
-            setup = () => '', files = null, compiler = null, std = null, sanitize = null}) {
+            setup = () => '', files = null, compiler = null, std = null, sanitize = null, errorHints = true}) {
+        this.errorHints = errorHints;
         this.setup = setup;
         this.files = files || (() => []);
         this.compiler = compiler || (() => '');
@@ -419,6 +422,10 @@ export class RemoteSession {
     async showCompileError(output, s) {
         this.terminal.write(output, 'err');
         this.end(s.status_compile, 'error');
+        if (ERROR_LANGUAGES[this.lang()]) {
+            await this.showErrorHints(output, true);
+            return;
+        }
         const line = firstErrorLine(output);
         const shown = line > this.offset ? line - this.offset : line;
         if (shown > 0) {
@@ -447,6 +454,37 @@ export class RemoteSession {
         }
         if (this.lang() === 'mysql') {
             this.showSqlHints();
+        }
+        if (message.status !== 'ok' && ERROR_LANGUAGES[this.lang()]) {
+            this.showErrorHints(this.stderrText, false);
+        }
+    }
+
+    /**
+     * Python, Java and C#: explain the error of the compiler or of the run under the console, with links to its line.
+     *
+     * @param {string} output compiler output or the stderr of the run
+     * @param {boolean} mark highlight the line of the first error in the editor (compiler errors, like C and C++)
+     */
+    async showErrorHints(output, mark) {
+        const lang = this.lang();
+        if (!this.errorHints || !hasErrorHint(output, lang)) {
+            return;
+        }
+        if (mark) {
+            const line = errorLine(output, lang);
+            const shown = line > this.offset ? line - this.offset : line;
+            if (shown > 0) {
+                this.editor?.highlightLine(shown);
+            }
+        }
+        const hints = await renderErrorHints(output, {
+            lang,
+            offset: this.offset,
+            onLine: this.editor ? (l) => this.editor.highlightLine(l) : null,
+        });
+        if (hints && this.panel) {
+            this.panel.append(hints);
         }
     }
 
