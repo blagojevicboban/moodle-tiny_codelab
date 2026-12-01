@@ -291,6 +291,7 @@ html.tiny_codelab-noscroll body {
 /* Live HTML/CSS/JS sandboxed preview (tiny_codelab/webpreview). */
 .tiny_codelab-webpreview {
     display: block;
+    box-sizing: border-box;
     width: 100%;
     min-height: 220px;
     border: 1px solid #dee2e6;
@@ -303,7 +304,35 @@ html.tiny_codelab-noscroll body {
     margin: .375rem 0 0;
     padding: .25rem .5rem;
     border-top: 1px solid #dee2e6;
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     font-size: .8125rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Width of the preview: phone, tablet or the whole width. */
+.tiny_codelab-webpreview-widths {
+    flex-wrap: wrap;
+    margin-bottom: .375rem;
+}
+
+.tiny_codelab-webpreview-stage {
+    overflow-x: auto;
+}
+
+.tiny_codelab-webpreview-device {
+    padding: .5rem;
+    border-radius: .25rem;
+    background: #e9ecef;
+}
+
+.tiny_codelab-webpreview-device .tiny_codelab-webpreview {
+    margin: 0 auto;
+}
+
+.tiny_codelab-webconsole-at {
+    font-family: system-ui, sans-serif;
+    font-weight: 600;
 }
 
 .tiny_codelab-mem-leaked {
@@ -1170,6 +1199,10 @@ tr.tiny_codelab-mem-changed td {
 .filter_codelab-dark .tiny_codelab-webpreview,
 .filter_codelab-dark .tiny_codelab-webconsole {
     border-color: #3c3c3c;
+}
+
+.filter_codelab-dark .tiny_codelab-webpreview-device {
+    background: #2d2d2d;
 }
 
 .filter_codelab-dark .tiny_codelab-code {
