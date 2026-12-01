@@ -997,6 +997,83 @@ tr.tiny_codelab-mem-changed td {
     color: #a52a2a;
 }
 
+/* Binary trees and graphs of the memory view (tiny_codelab/memgraph). */
+.tiny_codelab-mem-graphbox {
+    overflow-x: auto;
+}
+
+.tiny_codelab-mem-switch {
+    margin-bottom: .25rem;
+}
+
+.tiny_codelab-mem-tree,
+.tiny_codelab-mem-graph {
+    display: block;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.tiny_codelab-mem-gnode rect,
+.tiny_codelab-mem-gnode circle {
+    fill: #f8f9fa;
+    stroke: #8f959e;
+    stroke-width: 1.5;
+}
+
+.tiny_codelab-mem-gnode text {
+    fill: #1d2125;
+}
+
+.tiny_codelab-mem-gvisited rect,
+.tiny_codelab-mem-gvisited circle {
+    fill: #bfdbfe;
+}
+
+.tiny_codelab-mem-gchanged rect,
+.tiny_codelab-mem-gchanged circle {
+    fill: #c9f2d0;
+    stroke: #2e8540;
+}
+
+.tiny_codelab-mem-gcurrent rect,
+.tiny_codelab-mem-gcurrent circle {
+    stroke: #b35c00;
+    stroke-width: 3;
+}
+
+.tiny_codelab-mem-gedge {
+    fill: none;
+    stroke: #6a737b;
+    stroke-width: 1.5;
+}
+
+.tiny_codelab-mem-graph marker path {
+    fill: #6a737b;
+}
+
+.tiny_codelab-mem-gnull {
+    stroke: #adb5bd;
+    stroke-dasharray: 2 2;
+}
+
+.tiny_codelab-mem-gnulldot {
+    fill: #adb5bd;
+}
+
+.tiny_codelab-mem-gweight {
+    fill: #1d4ed8;
+    stroke: #fff;
+    stroke-width: 3px;
+    paint-order: stroke;
+    font-weight: bold;
+}
+
+.tiny_codelab-mem-gnote {
+    fill: #b35c00;
+    font-size: 11px;
+    font-weight: bold;
+}
+
 .tiny_codelab-mem-arrows {
     position: absolute;
     top: 0;
@@ -1374,6 +1451,49 @@ tr.tiny_codelab-mem-changed td {
 
 .filter_codelab-dark .tiny_codelab-mem-heat-4 {
     background: #0ea5e9;
+}
+
+.filter_codelab-dark .tiny_codelab-mem-gnode rect,
+.filter_codelab-dark .tiny_codelab-mem-gnode circle {
+    fill: #1e293b;
+    stroke: #64748b;
+}
+
+.filter_codelab-dark .tiny_codelab-mem-gnode text {
+    fill: #f8fafc;
+}
+
+.filter_codelab-dark .tiny_codelab-mem-gvisited rect,
+.filter_codelab-dark .tiny_codelab-mem-gvisited circle {
+    fill: #1e3a5f;
+}
+
+.filter_codelab-dark .tiny_codelab-mem-gchanged rect,
+.filter_codelab-dark .tiny_codelab-mem-gchanged circle {
+    fill: #14532d;
+    stroke: #4ade80;
+}
+
+.filter_codelab-dark .tiny_codelab-mem-gcurrent rect,
+.filter_codelab-dark .tiny_codelab-mem-gcurrent circle {
+    stroke: #fbbf24;
+}
+
+.filter_codelab-dark .tiny_codelab-mem-gedge {
+    stroke: #94a3b8;
+}
+
+.filter_codelab-dark .tiny_codelab-mem-graph marker path {
+    fill: #94a3b8;
+}
+
+.filter_codelab-dark .tiny_codelab-mem-gweight {
+    fill: #93c5fd;
+    stroke: #1e1e1e;
+}
+
+.filter_codelab-dark .tiny_codelab-mem-gnote {
+    fill: #fbbf24;
 }
 
 .filter_codelab-dark .tiny_codelab-cx {

@@ -26,10 +26,15 @@
  * place, C only); a heap object is {t: type, k: list|tuple|set|dict|object|other, n: length, items}, where items of a
  * list, tuple or set are references and items of a dict or object are [key reference, value reference].
  *
+ * Binary trees (objects with left and right) are drawn as a tree, adjacency lists and matrices of a graph as a graph
+ * (tiny_codelab/memgraph), each with a text list of its edges for screen readers.
+ *
  * @module     tiny_codelab/memview
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+import {findGraphs, findTrees, graphLayout, shortLabel} from './memgraph';
 
 /** Most cells of a list read from a gdb value (gdb itself stops at 200 elements). */
 const MAX_CELLS = 200;
@@ -380,7 +385,8 @@ export const matrixView = (rows, ints, names) => {
  * @param {?{rows: Set<string>, cols: Set<string>}} [matrixNames] names used as t[row][col] (matrixIndexNames)
  * @returns {{frames: Array<{func: string, rows: Array<{name: string, ref: Object}>}>, heap: Object<string, Object>,
  *     order: string[], markers: Object<string, Object<number, string[]>>, changed: Object<string, Set<number>>,
- *     matrices: Object<string, Object>, shared: Object<string, number[][]>}}
+ *     matrices: Object<string, Object>, shared: Object<string, number[][]>, trees: Object<string, Object>,
+ *     graphs: Object<string, Object>}}
  */
 export const buildView = (stack, heap, before = null, indexNames = null, targets = null, matrixNames = null) => {
     const all = {...(heap || {})};
@@ -498,8 +504,17 @@ export const buildView = (stack, heap, before = null, indexNames = null, targets
             matrix.changed = cells;
         });
     }
-    return {frames, heap: all, order, markers, changed, matrices, shared};
+    // Binary trees and graphs (tiny_codelab/memgraph).
+    const trees = findTrees(all, order);
+    const graphs = findGraphs(frames, all);
+    return {frames, heap: all, order, markers, changed, matrices, shared, trees, graphs};
 };
+
+/** Table or Graph for each graph variable, kept from stop to stop while the page is open. */
+const graphChoice = new Map();
+
+/** A counter for the ids of the arrow heads of the graphs on a page. */
+let graphCount = 0;
 
 /**
  * The names a program uses inside [...] (a[i], a[j + 1], m[row][col]): only they are shown as index markers.
@@ -569,7 +584,8 @@ export class MemoryView {
      * The view in an element.
      *
      * @param {HTMLElement} root
-     * @param {Object<string, string>} strings memory, memframe, mainprogram, memref, memmore, memshared
+     * @param {Object<string, string>} strings memory, memframe, mainprogram, memref, memmore, memshared, memtree,
+     *     memgraph, memedge, memedgeweight, memshowtable, memshowgraph, memgraphlarge
      */
     constructor(root, strings) {
         this.root = root;
@@ -612,9 +628,13 @@ export class MemoryView {
             left.append(f);
         });
         const right = el('div', 'tiny_codelab-mem-objects');
-        // Rows of a matrix are drawn in its table.
+        // Rows of a matrix are drawn in its table, the nodes of a tree in it, the rows of a graph in the graph.
         const inMatrix = new Set(Object.values(view.matrices || {}).flatMap((m) => m.rowIds.filter((id) => id !== null)));
-        view.order.filter((id) => !inMatrix.has(id) || view.matrices?.[id])
+        const inTree = new Set(Object.entries(view.trees || {}).flatMap(([root, tree]) =>
+            tree.nodes.map((node) => node.id).filter((id) => id !== root)));
+        const inGraph = new Set(Object.entries(view.graphs || {}).filter(([id]) => this.showsGraph(id))
+            .flatMap(([, graph]) => [...graph.rowIds.filter((id) => id !== null), ...graph.inner]));
+        view.order.filter((id) => (!inMatrix.has(id) || view.matrices?.[id]) && !inTree.has(id) && !inGraph.has(id))
             .forEach((id) => right.append(this.object(id, view.heap[id])));
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('class', 'tiny_codelab-mem-arrows');
@@ -667,6 +687,20 @@ export class MemoryView {
         }
         const changed = (id !== null && this.view.changed[id]) || new Set();
         const more = (node.n || 0) - node.items.length;
+        if (id !== null && this.view.trees?.[id]) {
+            // The arrows of the variables go to the root node in the tree, not to its box.
+            delete wrap.dataset.id;
+            wrap.append(this.tree(this.view.trees[id]));
+            return wrap;
+        }
+        const graph = id !== null ? this.view.graphs?.[id] : null;
+        if (graph) {
+            wrap.append(this.graphSwitch(id, graph));
+            if (this.showsGraph(id)) {
+                wrap.append(this.graph(id, graph));
+                return wrap;
+            }
+        }
         if (node.k === 'dict' || node.k === 'object') {
             const table = el('table', 'tiny_codelab-mem-table');
             node.items.forEach((item, i) => {
@@ -793,6 +827,267 @@ export class MemoryView {
             row.append(cell);
         });
         return row;
+    }
+
+    /**
+     * Whether a graph variable is drawn as a graph now (a matrix shows its table first, a list its graph).
+     *
+     * @param {string} id
+     * @returns {boolean}
+     */
+    showsGraph(id) {
+        const graph = this.view.graphs?.[id];
+        if (!graph || graph.large) {
+            return false;
+        }
+        return graphChoice.get(graph.name) ?? graph.kind !== 'matrix';
+    }
+
+    /**
+     * The Table | Graph buttons of a graph variable, or the note that it has too many nodes.
+     *
+     * @param {string} id
+     * @param {Object} graph
+     * @returns {HTMLElement}
+     */
+    graphSwitch(id, graph) {
+        if (graph.large) {
+            return el('div', 'tiny_codelab-mem-more', this.s.memgraphlarge.replace('{$a}', String(graph.large)));
+        }
+        const group = el('div', 'btn-group btn-group-sm tiny_codelab-mem-switch');
+        group.setAttribute('role', 'group');
+        group.setAttribute('aria-label', graph.name);
+        const shown = this.showsGraph(id);
+        [[false, this.s.memshowtable], [true, this.s.memshowgraph]].forEach(([value, label]) => {
+            const button = el('button', `btn ${value === shown ? 'btn-secondary' : 'btn-outline-secondary'}`, label);
+            button.type = 'button';
+            button.setAttribute('aria-pressed', String(value === shown));
+            button.addEventListener('click', () => {
+                if (value !== this.showsGraph(id)) {
+                    graphChoice.set(graph.name, value);
+                    this.render(this.view);
+                    this.root.querySelector(`[data-id="${CSS.escape(id)}"] .tiny_codelab-mem-switch [aria-pressed="true"]`)
+                        ?.focus();
+                }
+            });
+            group.append(button);
+        });
+        return group;
+    }
+
+    /**
+     * The ids of the objects the variables of the frames point to (their nodes are outlined).
+     *
+     * @returns {Set<string>}
+     */
+    pointedIds() {
+        return new Set(this.view.frames.flatMap((frame) => frame.rows.filter((row) => 'r' in row.ref)
+            .map((row) => row.ref.r)));
+    }
+
+    /**
+     * A text list of the edges for screen readers.
+     *
+     * @param {string[]} items
+     * @returns {HTMLElement}
+     */
+    edgeList(items) {
+        const list = el('ul', 'sr-only visually-hidden');
+        items.slice(0, MAX_CELLS).forEach((item) => list.append(el('li', '', item)));
+        return list;
+    }
+
+    /**
+     * A binary tree, top down: each node at its place in an in-order walk, null children as small dots, the nodes that
+     * changed since the stop before marked and the nodes variables point to outlined (with their arrows).
+     *
+     * @param {Object} tree of findTrees
+     * @returns {HTMLElement}
+     */
+    tree(tree) {
+        const longest = Math.max(...tree.nodes.map((node) => node.label.length), 1);
+        const nodeWidth = Math.min(90, Math.max(30, longest * 8 + 14));
+        const colWidth = nodeWidth + 10;
+        const rowHeight = 54;
+        const pad = 6;
+        const pos = (x, depth) => ({x: pad + x * colWidth + colWidth / 2, y: pad + 14 + depth * rowHeight});
+        const width = pad * 2 + tree.width * colWidth;
+        const height = pad * 2 + 28 + (tree.depth + 0.7) * rowHeight;
+        const svg = svgEl('svg', {width, height, viewBox: `0 0 ${width} ${height}`, role: 'img',
+            'class': 'tiny_codelab-mem-tree'});
+        const byId = Object.fromEntries(tree.nodes.map((node) => [node.id, node]));
+        const root = tree.nodes.find((node) => node.depth === 0);
+        svg.setAttribute('aria-label', this.s.memtree.replace('{$a->count}', String(tree.nodes.length))
+            .replace('{$a->root}', root.label));
+        tree.edges.forEach((edge) => {
+            const a = pos(byId[edge.from].x, byId[edge.from].depth);
+            const b = pos(byId[edge.to].x, byId[edge.to].depth);
+            svg.append(svgEl('line', {x1: a.x, y1: a.y + 14, x2: b.x, y2: b.y - 14, 'class': 'tiny_codelab-mem-gedge'}));
+        });
+        tree.nulls.forEach((dot) => {
+            const a = pos(byId[dot.from].x, byId[dot.from].depth);
+            const b = pos(dot.x, dot.depth);
+            svg.append(svgEl('line', {x1: a.x, y1: a.y + 14, x2: b.x, y2: b.y, 'class': 'tiny_codelab-mem-gnull'}),
+                svgEl('circle', {cx: b.x, cy: b.y, r: 3, 'class': 'tiny_codelab-mem-gnulldot'}));
+        });
+        const pointed = this.pointedIds();
+        tree.nodes.forEach((node) => {
+            const p = pos(node.x, node.depth);
+            const classes = ['tiny_codelab-mem-gnode'];
+            if (this.view.changed[node.id]) {
+                classes.push('tiny_codelab-mem-gchanged');
+            }
+            if (pointed.has(node.id)) {
+                classes.push('tiny_codelab-mem-gcurrent');
+            }
+            const g = svgEl('g', {'class': classes.join(' '), 'data-id': node.id});
+            const title = svgEl('title');
+            title.textContent = node.title;
+            g.append(title, svgEl('rect', {x: p.x - nodeWidth / 2, y: p.y - 14, width: nodeWidth, height: 28, rx: 14}));
+            const label = svgEl('text', {x: p.x, y: p.y + 4, 'text-anchor': 'middle'});
+            label.textContent = node.label;
+            g.append(label);
+            svg.append(g);
+        });
+        const box = el('div', 'tiny_codelab-mem-graphbox');
+        box.append(svg, this.edgeList(tree.edges.map((edge) => this.s.memedge.replace('{$a->from}', byId[edge.from].label)
+            .replace('{$a->to}', byId[edge.to].label))));
+        return box;
+    }
+
+    /**
+     * A graph: nodes on a circle (or by a force layout), arrows for a directed graph, weights in the middle of the
+     * edges, the nodes of integer variables (u, v, cur) named, visited nodes filled and distances under the nodes.
+     *
+     * @param {string} id
+     * @param {Object} graph of findGraphs
+     * @returns {HTMLElement}
+     */
+    graph(id, graph) {
+        const count = graph.keys.length;
+        const size = count <= 12 ? 260 : Math.min(560, 200 + count * 12);
+        const points = graphLayout(count, graph.edges, size);
+        const svg = svgEl('svg', {width: size, height: size, viewBox: `0 0 ${size} ${size}`, role: 'img',
+            'class': 'tiny_codelab-mem-graph'});
+        svg.setAttribute('aria-label', this.s.memgraph.replace('{$a->nodes}', String(count))
+            .replace('{$a->edges}', String(graph.edges.length)));
+        const head = `tiny_codelab-mem-ghead-${++graphCount}`;
+        if (graph.directed) {
+            const marker = svgEl('marker', {id: head, viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 7,
+                markerHeight: 7, orient: 'auto'});
+            marker.append(svgEl('path', {d: 'M0,0 L8,4 L0,8 z'}));
+            const defs = svgEl('defs');
+            defs.append(marker);
+            svg.append(defs);
+        }
+        graph.edges.forEach((edge) => this.graphEdge(svg, graph, points, edge, head));
+        const changed = this.graphChanges(id, graph);
+        graph.keys.forEach((key, i) => svg.append(this.graphNode(graph, points[i], key, i, changed)));
+        const box = el('div', 'tiny_codelab-mem-graphbox');
+        box.append(svg, this.edgeList(graph.edges.map((edge) => {
+            const textOf = edge.w === null ? this.s.memedge : this.s.memedgeweight;
+            return textOf.replace('{$a->from}', graph.keys[edge.from]).replace('{$a->to}', graph.keys[edge.to])
+                .replace('{$a->weight}', String(edge.w));
+        })));
+        return box;
+    }
+
+    /**
+     * One edge of a graph: a line, or an arrow for a directed graph (two curves when both directions exist), with its
+     * weight in the middle.
+     *
+     * @param {SVGElement} svg
+     * @param {Object} graph
+     * @param {Array<{x: number, y: number}>} points
+     * @param {{from: number, to: number, w: ?string}} edge
+     * @param {string} head the id of the arrow head
+     */
+    graphEdge(svg, graph, points, edge, head) {
+        if (edge.from === edge.to) {
+            return;
+        }
+        const r = 15;
+        const a = points[edge.from];
+        const b = points[edge.to];
+        const d = Math.max(Math.hypot(b.x - a.x, b.y - a.y), 1);
+        const ux = (b.x - a.x) / d;
+        const uy = (b.y - a.y) / d;
+        const back = graph.directed && graph.edges.some((e) => e.from === edge.to && e.to === edge.from);
+        const bend = back ? 14 : 0;
+        const end = r + (graph.directed ? 2 : 0);
+        const x1 = a.x + ux * r;
+        const y1 = a.y + uy * r;
+        const x2 = b.x - ux * end;
+        const y2 = b.y - uy * end;
+        const attrs = {d: `M${x1},${y1} Q${(x1 + x2) / 2 - uy * bend},${(y1 + y2) / 2 + ux * bend} ${x2},${y2}`,
+            'class': 'tiny_codelab-mem-gedge'};
+        if (graph.directed) {
+            attrs['marker-end'] = `url(#${head})`;
+        }
+        svg.append(svgEl('path', attrs));
+        if (edge.w !== null) {
+            const w = svgEl('text', {x: (x1 + x2) / 2 - uy * bend * 0.6, y: (y1 + y2) / 2 + ux * bend * 0.6 + 4,
+                'text-anchor': 'middle', 'class': 'tiny_codelab-mem-gweight'});
+            w.textContent = shortLabel(edge.w);
+            svg.append(w);
+        }
+    }
+
+    /**
+     * One node of a graph with its key, and under it its distance and the variables that name it.
+     *
+     * @param {Object} graph
+     * @param {{x: number, y: number}} p
+     * @param {string} key
+     * @param {number} i
+     * @param {Set<number>} changed
+     * @returns {SVGElement}
+     */
+    graphNode(graph, p, key, i, changed) {
+        const classes = ['tiny_codelab-mem-gnode'];
+        if (graph.marks.visited.has(i)) {
+            classes.push('tiny_codelab-mem-gvisited');
+        }
+        if (graph.marks.names[i]) {
+            classes.push('tiny_codelab-mem-gcurrent');
+        }
+        if (changed.has(i)) {
+            classes.push('tiny_codelab-mem-gchanged');
+        }
+        const g = svgEl('g', {'class': classes.join(' ')});
+        if (graph.rowIds[i]) {
+            // Variables that point to the row of this node (nbrs = adj[u]) get their arrow here.
+            g.setAttribute('data-id', graph.rowIds[i]);
+        }
+        g.append(svgEl('circle', {cx: p.x, cy: p.y, r: 15}));
+        const label = svgEl('text', {x: p.x, y: p.y + 4, 'text-anchor': 'middle'});
+        label.textContent = shortLabel(key);
+        g.append(label);
+        const under = [graph.marks.dist[i], (graph.marks.names[i] || []).join(', ')].filter(Boolean).join(' ');
+        if (under) {
+            const note = svgEl('text', {x: p.x, y: p.y + 27, 'text-anchor': 'middle', 'class': 'tiny_codelab-mem-gnote'});
+            note.textContent = under;
+            g.append(note);
+        }
+        return g;
+    }
+
+    /**
+     * The nodes of a graph whose row changed since the stop before (its list of neighbours or its matrix row).
+     *
+     * @param {string} id
+     * @param {Object} graph
+     * @returns {Set<number>}
+     */
+    graphChanges(id, graph) {
+        const found = new Set(this.view.changed[id] || []);
+        graph.rowIds.forEach((rowId, i) => {
+            if (rowId !== null && this.view.changed[rowId]) {
+                found.add(i);
+            }
+        });
+        (this.view.matrices?.[id]?.changed || new Set()).forEach((cell) => found.add(Number(cell.split(',')[0])));
+        return found;
     }
 
     /**

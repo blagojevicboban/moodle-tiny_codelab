@@ -68,7 +68,8 @@ export const showVariables = (panel, vars, previous, title, empty) => {
 const KEYS = ['stepover', 'stepout', 'autostep', 'autostop', 'speed', 'callstack', 'tracetable', 'traceline', 'variables',
     'novariables', 'mainprogram', 'stepback', 'stepforward', 'stepagain', 'timeline', 'timelinepos', 'timelineend',
     'timelinepast', 'timelinepastended', 'memory', 'memref', 'memmore', 'memshared', 'memleak_summary', 'memleak_item',
-    'calltree', 'calltreesummary', 'calltreemore', 'watch', 'watch_add', 'watch_placeholder', 'watch_remove'];
+    'memtree', 'memgraph', 'memedge', 'memedgeweight', 'memshowtable', 'memshowgraph', 'memgraphlarge', 'calltree',
+    'calltreesummary', 'calltreemore', 'watch', 'watch_add', 'watch_placeholder', 'watch_remove'];
 let strings = null;
 
 /** Most rows the trace table shows. */

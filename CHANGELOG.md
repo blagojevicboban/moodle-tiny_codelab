@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.43.0 (2026-12-01)
+
+- Trees and graphs in the memory view (tiny_codelab/memgraph): objects with left and right fields (also l and r,
+  lchild and rchild) are drawn as a binary tree, top down, with null children as small dots, the nodes changed in the
+  last step marked and the nodes variables point to outlined with their arrows. C, C++ and Python alike, as the
+  structs of C are followed through their pointers.
+- A variable named adj, graph, g or edges that holds an adjacency list (a list of lists of indexes, pairs of index
+  and weight, or a dict of lists of its keys) is drawn as a graph: on a circle up to 12 nodes, otherwise by a force
+  layout without randomness; arrows for a directed graph, weights on the edges; integer variables such as u, v and cur
+  are written at their node, visited nodes (visited, seen) are filled and distances (dist) are written under the nodes.
+- A square matrix named adj, graph, g, m or w keeps its table with a Table and Graph switch; 0 and INF are no edge.
+- Each tree and graph has a label and a list of its edges for screen readers; more than 60 nodes stay a table.
+
 ## 1.42.0 (2026-12-01)
 
 - Error explanations for Python, Java and C# (tiny_codelab/errorhint): 20 Python, 19 Java and 20 C# compiler and run
