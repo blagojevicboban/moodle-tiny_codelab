@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.39.0 (2026-12-01)
+
+- SQL transactions (tiny_codelab/sqltxn, template tiny_codelab/sqltxn): two sessions, A and B, on one database of the
+  CodeLab runner 0.29.0 side by side; a statement that waits for a lock of the other session shows waiting until
+  that session runs COMMIT or ROLLBACK.
+- Query plan (tiny_codelab/sqlplan, template tiny_codelab/sqlplan): MariaDB ANALYZE of the last SELECT, each line
+  explained (every row, a whole index, through an index, rows expected and read, sorting, temporary tables) and a
+  tip about CREATE INDEX when a large table is read row by row.
+- Explanations of three more MariaDB errors: lock wait timeout (1205), deadlock (1213) and statement time (1969).
+- Product names stay Latin in the Serbian Cyrillic strings.
+
 ## 1.38.0 (2026-12-01)
 
 - SQL step by step (tiny_codelab/sqlstep, template tiny_codelab/sqlstep): the last SELECT of the code is shown in the

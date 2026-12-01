@@ -1,0 +1,50 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tiny_codelab/sqlplan
+
+    The plan of a SELECT from MariaDB's ANALYZE: the plan table, an explanation of each line and a tip about indexes
+    (tiny_codelab/sqlplan).
+
+    Context variables required for this template:
+    * title - heading of the panel
+    * message - a note instead of the plan (running, no SELECT), optional
+    * plan - the plan table as the mariadb client prints it
+    * lines - list of {text} explaining the plan
+    * tip - the tip about indexes, optional
+    * error - an error of the run, optional
+
+    Example context (json):
+    {
+        "title": "Query plan",
+        "plan": "+----+-------+------+\n| id | table | type |\n+----+-------+------+\n|  1 | m     | ALL  |\n+----+-------+------+",
+        "lines": [{"text": "m: reads every row of the table."}],
+        "tip": "An index on the columns of WHERE turns a full read into a lookup."
+    }
+}}
+<div class="tiny_codelab-sqlplan">
+    <div class="tiny_codelab-sqlplan-title fw-bold mb-2">{{title}}</div>
+    {{#message}}<div class="small text-muted">{{message}}</div>{{/message}}
+    {{#plan}}<pre class="tiny_codelab-sqlstep-output small mb-2">{{plan}}</pre>{{/plan}}
+    {{#lines.0}}
+    <ul class="tiny_codelab-sqlplan-lines small mb-2 ps-3">
+        {{#lines}}<li>{{text}}</li>{{/lines}}
+    </ul>
+    {{/lines.0}}
+    {{#tip}}<div class="tiny_codelab-sqlplan-tip alert alert-info small py-1 px-2 mb-0">{{tip}}</div>{{/tip}}
+    {{#error}}<pre class="tiny_codelab-sqlstep-error small text-danger mb-0">{{error}}</pre>{{/error}}
+</div>

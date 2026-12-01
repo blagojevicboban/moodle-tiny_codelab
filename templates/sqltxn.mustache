@@ -1,0 +1,65 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tiny_codelab/sqltxn
+
+    SQL transactions: two sessions (A and B) on one database side by side, each with its statements, a button that runs
+    them and its output (tiny_codelab/sqltxn).
+
+    Context variables required for this template:
+    * title - heading of the panel
+    * intro - what the panel is for
+    * start - label of the button that starts the sessions
+    * stop - label of the button that ends them
+    * panes - list of {id, name, runin, code}
+
+    Example context (json):
+    {
+        "title": "Transactions: two sessions on one database",
+        "intro": "Run statements in session A and session B.",
+        "start": "Start the sessions",
+        "stop": "End",
+        "panes": [
+            {"id": "A", "name": "Session A", "runin": "Run in A", "code": "START TRANSACTION;"},
+            {"id": "B", "name": "Session B", "runin": "Run in B", "code": "SELECT * FROM book;"}
+        ]
+    }
+}}
+<div class="tiny_codelab-sqltxn">
+    <div class="tiny_codelab-sqltxn-title fw-bold">{{title}}</div>
+    <p class="tiny_codelab-sqltxn-intro small text-muted mb-2">{{intro}}</p>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <button type="button" class="btn btn-sm btn-primary" data-action="txn-start">{{start}}</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-action="txn-stop" hidden>{{stop}}</button>
+        <span class="small text-muted" data-region="txn-status" role="status" aria-live="polite"></span>
+    </div>
+    <div class="tiny_codelab-sqltxn-panes">
+        {{#panes}}
+        <div class="tiny_codelab-sqltxn-pane" data-pane="{{id}}">
+            <div class="d-flex align-items-baseline gap-2 mb-1">
+                <span class="fw-bold">{{name}}</span>
+                <span class="small text-warning-emphasis" data-region="txn-state" role="status" aria-live="polite"></span>
+            </div>
+            <label class="visually-hidden" for="tiny_codelab-sqltxn-{{uniqid}}-{{id}}">{{name}}</label>
+            <textarea id="tiny_codelab-sqltxn-{{uniqid}}-{{id}}" class="form-control form-control-sm font-monospace mb-1"
+                rows="4" spellcheck="false" data-region="txn-code">{{code}}</textarea>
+            <button type="button" class="btn btn-sm btn-secondary mb-1" data-action="txn-run" disabled>{{runin}}</button>
+            <pre class="tiny_codelab-sqltxn-out small mb-0" data-region="txn-out" aria-live="polite"></pre>
+        </div>
+        {{/panes}}
+    </div>
+</div>

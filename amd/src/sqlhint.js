@@ -47,6 +47,8 @@ export const SQL_ERRORS = {
     '1136': 'column_count',
     '1140': 'mix_group',
     '1146': 'no_table',
+    '1205': 'lock_wait',
+    '1213': 'deadlock',
     '1241': 'operand_columns',
     '1242': 'subquery_rows',
     '1264': 'out_of_range',
@@ -57,6 +59,7 @@ export const SQL_ERRORS = {
     '1451': 'fk_parent', '1217': 'fk_parent',
     '1452': 'fk_child', '1216': 'fk_child',
     '1630': 'no_function',
+    '1969': 'statement_time',
     '3819': 'check_failed', '4025': 'check_failed',
 };
 

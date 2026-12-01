@@ -1786,3 +1786,27 @@ pre.codelab-erlayout {
 .filter_codelab-dark .tiny_codelab-sqlstep-query {
     color: #9cdcfe;
 }
+
+/* SQL transactions (tiny_codelab/sqltxn): two panes side by side, one under the other on a phone. */
+.tiny_codelab-sqltxn-panes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: .75rem;
+}
+
+.tiny_codelab-sqltxn-out {
+    min-height: 4rem;
+    max-height: 18rem;
+    overflow: auto;
+    padding: .4rem .6rem;
+    border-radius: .25rem;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    white-space: pre;
+}
+
+.filter_codelab-dark .tiny_codelab-sqltxn-out {
+    background: #252526;
+    border-color: #3c3c3c;
+    color: #d4d4d4;
+}

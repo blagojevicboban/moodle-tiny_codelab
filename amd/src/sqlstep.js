@@ -75,6 +75,18 @@ const statementsOf = (sql) => {
 };
 
 /**
+ * The last SELECT of a script and the code before it.
+ *
+ * @param {string} sql
+ * @returns {?{before: string, query: string}}
+ */
+export const lastSelect = (sql) => {
+    const code = String(sql || '');
+    const select = [...statementsOf(code)].reverse().find((s) => s.tokens[0]?.upper === 'SELECT');
+    return select ? {before: code.slice(0, select.start).trim(), query: code.slice(select.start, select.end).trim()} : null;
+};
+
+/**
  * The parts of a SELECT at the top level (outside parentheses): the text of each clause without its keyword.
  *
  * @param {string} sql the whole script
