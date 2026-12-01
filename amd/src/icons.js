@@ -32,13 +32,17 @@ const PATHS = {
     // Panels below or beside the code (tiny_codelab/layout), as the panel position of VS Code.
     panelbottom: 'M2 3h12v10H2zM2 9.5h12',
     panelside: 'M2 3h12v10H2zM9.5 3v10',
+    // Editor settings (tiny_codelab/editorprefs) and download of the files (tiny_codelab/zip).
+    settings: 'M2 4.5h6M11 4.5h3M2 11.5h2M7 11.5h7M9.5 3v3M5.5 10v3',
+    download: 'M8 2.5v7.5M4.75 7L8 10.25 11.25 7M2.5 13.5h11',
 };
 
 /**
  * Put an icon in a button and name the button.
  *
  * @param {HTMLButtonElement} button
- * @param {string} name fullscreen, exitfullscreen, reset, copy, copied, theme, panelbottom or panelside
+ * @param {string} name fullscreen, exitfullscreen, reset, copy, copied, theme, panelbottom, panelside, settings or
+ *     download
  * @param {string} label what the button does (title and aria-label)
  * @returns {HTMLButtonElement} the button
  */
