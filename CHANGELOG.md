@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.41.0 (2026-12-01)
+
+- Relational algebra to SQL (tiny_codelab/relalg, template tiny_codelab/relalg): selection, projection, rename, natural
+  and theta join, product, union, difference and intersection, written with symbols (buttons) or words, become SQL for
+  MariaDB and run on the tables of the example; projection keeps distinct rows; errors tell where reading stopped.
+
 ## 1.40.0 (2026-12-01)
 
 - Sample data generator (tiny_codelab/sqlgen): Generate in the ER data form fills N rows from the name and type of each
