@@ -42,6 +42,9 @@ final class backend_test extends \advanced_testcase {
         $this->assertSame(backend::AUTO, backend::mode());
         $this->assertFalse(backend::on_runner('c'));
         $this->assertTrue(backend::on_runner('mysql'));
+        // HTML/CSS/JS of qtype_codelab: graded on the runner only, never offered for examples.
+        $this->assertTrue(backend::on_runner('web'));
+        $this->assertNotContains('web', languages::all());
         $this->assertTrue(backend::fallback());
         $this->assertNotInstanceOf(runner_client::class, backend::languages_client());
 

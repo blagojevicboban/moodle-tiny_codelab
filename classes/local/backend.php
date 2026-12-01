@@ -52,7 +52,7 @@ class backend {
      * @return bool
      */
     public static function on_runner(string $lang): bool {
-        if (in_array($lang, interactive::ONLY, true)) {
+        if (in_array($lang, interactive::ONLY, true) || in_array($lang, interactive::GRADED, true)) {
             return true;
         }
         return match (self::mode()) {

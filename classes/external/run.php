@@ -42,7 +42,7 @@ class run extends external_api {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'contextid' => new external_value(PARAM_INT, 'Context of the page with the program'),
-            'lang' => new external_value(PARAM_ALPHA, 'Language: c, cpp, python, java, csharp, javascript, pascal or php'),
+            'lang' => new external_value(PARAM_ALPHA, 'Language: c, cpp, python, java, csharp, javascript, pascal, php, a language of the runner, or web (grading)'),
             'code' => new external_value(PARAM_RAW, 'Program'),
             'stdin' => new external_value(PARAM_RAW, 'Standard input', VALUE_DEFAULT, ''),
             'files' => new external_multiple_structure(
@@ -102,6 +102,12 @@ class run extends external_api {
         if ($runner && !in_array($params['lang'], interactive::languages(), true)) {
             return self::result(['status' => 'nolanguage']);
         }
+        // HTML/CSS/JS tests of qtype_codelab (Run tests in an attempt): graded on the runner only.
+        $graded = in_array($params['lang'], interactive::GRADED, true);
+        if ($graded && !interactive::graded_available($params['lang'])) {
+            return self::result(['status' => 'nolanguage']);
+        }
+        $runner = $runner || $graded;
         if (!$runner && !isset(jobe::LANGUAGES[$params['lang']])) {
             throw new \invalid_parameter_exception('Unknown language');
         }

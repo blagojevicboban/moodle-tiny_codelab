@@ -33,6 +33,12 @@ class interactive {
     const ONLY = ['mysql', 'typescript', 'bash', 'go', 'rust', 'r', 'ruby', 'lua', 'kotlin', 'perl', 'octave',
         'julia', 'scheme', 'dart', 'scala', 'elixir', 'swift', 'haskell'];
 
+    /**
+     * Languages only for grading on the runner (qtype_codelab), never offered for examples: web, HTML/CSS/JS answers
+     * checked with assertions in jsdom (runner 0.30.0).
+     */
+    const GRADED = ['web'];
+
     /** Seconds a token may wait before the browser opens the session. */
     const TOKEN_SECONDS = 60;
 
@@ -111,6 +117,21 @@ class interactive {
             return $cloud['secret'];
         }
         return trim((string) get_config('tiny_codelab', 'runnersecret'));
+    }
+
+    /**
+     * Whether a language only for grading (GRADED) can be graded here: the runner is set up and reports it (or cannot
+     * be asked).
+     *
+     * @param string $lang
+     * @return bool
+     */
+    public static function graded_available(string $lang): bool {
+        if (!in_array($lang, self::GRADED, true) || self::url() === '') {
+            return false;
+        }
+        $info = languages::server();
+        return !$info['ok'] || isset($info['versions'][$lang]);
     }
 
     /**

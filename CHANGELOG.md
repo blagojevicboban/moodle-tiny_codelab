@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.45.0 (2026-12-02)
+
+- The language web, only for grading: HTML/CSS/JS answers of qtype_codelab are checked with JavaScript assertions in
+  jsdom on the CodeLab runner 0.30.0 (interactive::GRADED). The run service and the grading send it to the runner when
+  the runner reports it; it is never offered for examples, which keep the Web Lab preview.
+
 ## 1.44.0 (2026-12-01)
 
 - Charts of matplotlib with Python in the browser (tiny_codelab/chart): a program that imports matplotlib, numpy,
