@@ -1746,3 +1746,43 @@ pre.codelab-erlayout {
         stroke: #9b9a93;
     }
 }
+
+/* SQL step by step (tiny_codelab/sqlstep). */
+.tiny_codelab-sqlstep-panel {
+    margin-top: .5rem;
+    padding: .75rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: .375rem;
+    background: #f8fafc;
+}
+
+.tiny_codelab-sqlstep-query,
+.tiny_codelab-sqlstep-output {
+    padding: .4rem .6rem;
+    border-radius: .25rem;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    white-space: pre;
+    overflow-x: auto;
+}
+
+.tiny_codelab-sqlstep-query {
+    color: #1e3a8a;
+}
+
+.filter_codelab-dark .tiny_codelab-sqlstep-panel {
+    background: #1e1e1e;
+    border-color: #3c3c3c;
+    color: #d4d4d4;
+}
+
+.filter_codelab-dark .tiny_codelab-sqlstep-query,
+.filter_codelab-dark .tiny_codelab-sqlstep-output {
+    background: #252526;
+    border-color: #3c3c3c;
+    color: #d4d4d4;
+}
+
+.filter_codelab-dark .tiny_codelab-sqlstep-query {
+    color: #9cdcfe;
+}

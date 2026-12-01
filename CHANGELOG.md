@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.38.0 (2026-12-01)
+
+- SQL step by step (tiny_codelab/sqlstep, template tiny_codelab/sqlstep): the last SELECT of the code is shown in the
+  order the database works it out (FROM and JOIN, WHERE, GROUP BY with the size of each group, HAVING and SELECT,
+  ORDER BY, LIMIT), each step with its query and its result table. All steps run in one batch run on the CodeLab
+  runner with a marker before each; subqueries stay whole; UNION and WITH are reported. Strings in all 29 languages.
+
 ## 1.37.0 (2026-12-01)
 
 - SQL typing help that knows the schema (tiny_codelab/sqlcomplete): tables and columns from the hidden setup and from

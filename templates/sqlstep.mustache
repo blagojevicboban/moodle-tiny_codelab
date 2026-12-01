@@ -1,0 +1,64 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tiny_codelab/sqlstep
+
+    SQL step by step: the steps of a SELECT in the order the database works it out, each with its query and its result
+    table (tiny_codelab/sqlstep).
+
+    Context variables required for this template:
+    * title - heading of the panel
+    * message - a note instead of the steps (running, no SELECT, UNION), optional
+    * steps - list of steps: num, name (what the step does), query, output (result table), ran, rows (number of rows),
+      preview (note that only the first rows are shown), error (error of the step that stopped the run), notrun
+
+    Example context (json):
+    {
+        "title": "SQL step by step",
+        "steps": [
+            {"num": 1, "name": "FROM and JOIN: the rows of the tables", "query": "SELECT *\nFROM book\nLIMIT 50",
+             "output": "+----+\n| id |\n+----+\n|  1 |\n+----+", "ran": true, "rows": "1 row", "preview": "",
+             "error": "", "notrun": ""},
+            {"num": 2, "name": "WHERE: the rows that pass the condition", "query": "SELECT *\nFROM book\nWHERE id > 5",
+             "output": "", "ran": false, "rows": "", "preview": "", "error": "ERROR 1054 (42S22) at line 3", "notrun": ""}
+        ]
+    }
+}}
+<div class="tiny_codelab-sqlstep">
+    <div class="tiny_codelab-sqlstep-title fw-bold mb-2">{{title}}</div>
+    {{#message}}
+    <div class="tiny_codelab-sqlstep-message text-muted small">{{message}}</div>
+    {{/message}}
+    {{#steps.0}}
+    <ol class="tiny_codelab-sqlstep-list list-unstyled mb-0">
+        {{#steps}}
+        <li class="tiny_codelab-sqlstep-step mb-3">
+            <div class="tiny_codelab-sqlstep-head d-flex flex-wrap align-items-baseline gap-2">
+                <span class="tiny_codelab-sqlstep-num badge bg-primary">{{num}}</span>
+                <span class="tiny_codelab-sqlstep-name">{{name}}</span>
+                {{#rows}}<span class="tiny_codelab-sqlstep-rows small text-muted">{{rows}}</span>{{/rows}}
+                {{#preview}}<span class="tiny_codelab-sqlstep-preview small text-muted">{{preview}}</span>{{/preview}}
+            </div>
+            <pre class="tiny_codelab-sqlstep-query small mb-1">{{query}}</pre>
+            {{#ran}}<pre class="tiny_codelab-sqlstep-output small mb-0">{{output}}</pre>{{/ran}}
+            {{#error}}<pre class="tiny_codelab-sqlstep-error small text-danger mb-0">{{error}}</pre>{{/error}}
+            {{#notrun}}<div class="tiny_codelab-sqlstep-notrun small text-muted">{{notrun}}</div>{{/notrun}}
+        </li>
+        {{/steps}}
+    </ol>
+    {{/steps.0}}
+</div>
