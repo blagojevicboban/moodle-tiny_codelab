@@ -1350,6 +1350,11 @@ pre.codelab-erlayout {
     gap: .5rem;
 }
 
+/* Number of generated sample rows: about five digits wide (size is not allowed on a number input). */
+.tiny_codelab-er-gencount {
+    width: 5.5rem;
+}
+
 .tiny_codelab-er-toolbar {
     display: flex;
     flex-wrap: wrap;
