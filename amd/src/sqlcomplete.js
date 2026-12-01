@@ -170,7 +170,12 @@ export const sqlCompletions = ({text, offset, setup = ''}) => {
     } catch (e) {
         model = {tables: []};
     }
-    const tables = model.tables || [];
+    // Views can be read like tables: their columns are offered too.
+    const views = (model.views || []).map((v) => ({
+        name: v.name,
+        columns: (v.columns || []).map((name) => ({name, type: 'VIEW'})),
+    }));
+    const tables = [...(model.tables || []), ...views];
     const byName = new Map(tables.map((t) => [t.name.toLowerCase(), t]));
     const before = code.slice(0, offset);
     const columnItems = (table, sortText, qualify = false) => table.columns.map((col) => ({

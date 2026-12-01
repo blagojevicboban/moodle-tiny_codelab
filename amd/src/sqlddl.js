@@ -172,6 +172,19 @@ export const tokenizeSql = (sql) => {
 };
 
 /**
+ * The new delimiter of a DELIMITER line of the mariadb client, and where the line ends.
+ *
+ * @param {string} sql
+ * @param {Object} tok the token DELIMITER
+ * @returns {{delimiter: string, eol: number}}
+ */
+const readDelimiter = (sql, tok) => {
+    const nl = sql.indexOf('\n', tok.end);
+    const eol = nl < 0 ? sql.length : nl;
+    return {delimiter: sql.slice(tok.end, eol).trim() || ';', eol};
+};
+
+/**
  * Split non-comment tokens into top-level statements separated by semicolons.
  *
  * @param {string} sql
@@ -182,34 +195,41 @@ export const splitStatements = (sql, tokens) => {
     const stmts = [];
     let current = [];
     let depth = 0;
+    // The mariadb client command DELIMITER // lets a procedure or trigger body keep its semicolons.
+    let delimiter = ';';
+    let skipUntil = -1;
+    const flush = (end) => {
+        if (current.length) {
+            const start = current[0].start;
+            stmts.push({tokens: current, start, end, raw: sql.slice(start, end)});
+            current = [];
+        }
+    };
 
     for (const tok of tokens) {
-        if (tok.type === 'comment') {
+        if (tok.type === 'comment' || tok.start < skipUntil) {
             continue;
         }
-        if (tok.type === 'punct' && tok.value === '(') {
-            depth++;
-            current.push(tok);
-        } else if (tok.type === 'punct' && tok.value === ')') {
-            if (depth > 0) {
-                depth--;
-            }
-            current.push(tok);
-        } else if (tok.type === 'punct' && tok.value === ';' && depth === 0) {
-            if (current.length) {
-                const start = current[0].start;
-                const end = tok.end;
-                stmts.push({tokens: current, start, end, raw: sql.slice(start, end)});
-                current = [];
-            }
-        } else {
-            current.push(tok);
+        if (!current.length && tok.type === 'word' && tok.upper === 'DELIMITER') {
+            ({delimiter, eol: skipUntil} = readDelimiter(sql, tok));
+            continue;
         }
+        if (delimiter !== ';' && depth === 0 && sql.startsWith(delimiter, tok.start)) {
+            flush(tok.start + delimiter.length);
+            skipUntil = tok.start + delimiter.length;
+            continue;
+        }
+        if (tok.type === 'punct' && tok.value === ';' && depth === 0 && delimiter === ';') {
+            flush(tok.end);
+            continue;
+        }
+        if (tok.type === 'punct') {
+            depth = Math.max(0, depth + (tok.value === '(' ? 1 : 0) - (tok.value === ')' ? 1 : 0));
+        }
+        current.push(tok);
     }
     if (current.length) {
-        const start = current[0].start;
-        const end = current[current.length - 1].end;
-        stmts.push({tokens: current, start, end, raw: sql.slice(start, end)});
+        flush(current[current.length - 1].end);
     }
     return stmts;
 };
@@ -894,6 +914,155 @@ const processCreateStmt = (stmt, src, sourceName, locked, state) => {
 };
 
 /**
+ * The index of the first token with one of the words, or -1.
+ *
+ * @param {Array<Object>} toks
+ * @param {string[]} words upper case
+ * @param {number} [from]
+ * @returns {number}
+ */
+const indexOfWord = (toks, words, from = 0) => {
+    for (let i = from; i < toks.length; i++) {
+        if (toks[i].type === 'word' && words.includes(toks[i].upper)) {
+            return i;
+        }
+    }
+    return -1;
+};
+
+/**
+ * CREATE VIEW: its name, the names of its columns and the tables it reads.
+ *
+ * @param {Object} stmt
+ * @returns {?{name: string, columns: string[], tables: string[]}}
+ */
+export const parseCreateView = (stmt) => {
+    const toks = stmt.tokens;
+    const at = indexOfWord(toks, ['VIEW']);
+    const name = at >= 0 ? readTableName(toks, at + 1) : null;
+    if (!name) {
+        return null;
+    }
+    let i = name.next;
+    let columns = [];
+    if (toks[i]?.value === '(') {
+        const parens = readTokenParens(toks, i);
+        if (parens) {
+            columns = readColumnList(parens.inner);
+            i = parens.closeIdx + 1;
+        }
+    }
+    const select = indexOfWord(toks, ['SELECT'], i);
+    if (select < 0) {
+        return null;
+    }
+    // The SELECT list and the tables of FROM and JOIN at the top level.
+    let depth = 0;
+    let from = -1;
+    const tables = [];
+    for (let k = select + 1; k < toks.length; k++) {
+        const t = toks[k];
+        if (t.value === '(') {
+            depth++;
+        } else if (t.value === ')') {
+            depth = Math.max(0, depth - 1);
+        } else if (depth === 0 && t.type === 'word' && (t.upper === 'FROM' || t.upper === 'JOIN')) {
+            if (from < 0 && t.upper === 'FROM') {
+                from = k;
+            }
+            const tbl = readTableName(toks, k + 1);
+            if (tbl && !tables.some((n) => n.toLowerCase() === tbl.name.toLowerCase())) {
+                tables.push(tbl.name);
+            }
+        }
+    }
+    if (!columns.length) {
+        const list = toks.slice(select + 1, from < 0 ? toks.length : from);
+        columns = splitByComma(list).map((item) => {
+            const as = item.findIndex((t) => t.upper === 'AS');
+            const last = as >= 0 ? item[as + 1] : item[item.length - 1];
+            return last ? unquoteId(last.value) : '';
+        }).filter(Boolean);
+    }
+    return {name: name.name, columns, tables};
+};
+
+/**
+ * CREATE TRIGGER, PROCEDURE or FUNCTION: what kind, its name and, for a trigger, its table, time and event.
+ *
+ * @param {Object} stmt
+ * @returns {?{kind: string, name: string, table: string, timing: string, event: string}}
+ */
+export const parseCreateRoutine = (stmt) => {
+    const toks = stmt.tokens;
+    const at = indexOfWord(toks, ['TRIGGER', 'PROCEDURE', 'FUNCTION']);
+    if (at < 0 || indexOfWord(toks, ['VIEW', 'TABLE']) >= 0 && indexOfWord(toks, ['VIEW', 'TABLE']) < at) {
+        return null;
+    }
+    const kind = toks[at].upper.toLowerCase();
+    let i = at + 1;
+    if (toks[i]?.upper === 'IF' && toks[i + 1]?.upper === 'NOT' && toks[i + 2]?.upper === 'EXISTS') {
+        i += 3;
+    }
+    const name = readTableName(toks, i);
+    if (!name) {
+        return null;
+    }
+    const out = {kind, name: name.name, table: '', timing: '', event: ''};
+    if (kind === 'trigger') {
+        const timing = indexOfWord(toks, ['BEFORE', 'AFTER'], name.next);
+        const on = indexOfWord(toks, ['ON'], name.next);
+        out.timing = timing >= 0 ? toks[timing].upper : '';
+        out.event = timing >= 0 ? (toks[timing + 1]?.upper || '') : '';
+        const tbl = on >= 0 ? readTableName(toks, on + 1) : null;
+        out.table = tbl ? tbl.name : '';
+    }
+    return out;
+};
+
+/**
+ * Views, triggers, procedures and functions: CREATE and DROP.
+ *
+ * @param {Object} stmt
+ * @param {string} first first word, upper case
+ * @param {string} second second word, upper case
+ * @param {{sourceName: string, locked: boolean}} where
+ * @param {Object} state
+ * @returns {boolean} whether the statement was one of them
+ */
+const processObjectStmt = (stmt, first, second, {sourceName, locked}, state) => {
+    if (first === 'CREATE' && indexOfWord(stmt.tokens, ['VIEW']) > 0 && indexOfWord(stmt.tokens, ['TABLE']) < 0) {
+        const view = parseCreateView(stmt);
+        if (view) {
+            state.views = state.views.filter((v) => v.name.toLowerCase() !== view.name.toLowerCase());
+            state.views.push({...view, locked, source: sourceName});
+        }
+        return true;
+    }
+    if (first === 'CREATE' && indexOfWord(stmt.tokens, ['TRIGGER', 'PROCEDURE', 'FUNCTION']) > 0
+            && indexOfWord(stmt.tokens, ['TABLE']) < 0) {
+        const routine = parseCreateRoutine(stmt);
+        if (routine) {
+            const list = routine.kind === 'trigger' ? state.triggers : state.routines;
+            list.push({...routine, locked, source: sourceName});
+        }
+        return true;
+    }
+    if (first === 'DROP' && ['VIEW', 'TRIGGER', 'PROCEDURE', 'FUNCTION'].includes(second)) {
+        const start = stmt.tokens[2]?.upper === 'IF' && stmt.tokens[3]?.upper === 'EXISTS' ? 4 : 2;
+        const target = readTableName(stmt.tokens, start);
+        const key = target ? target.name.toLowerCase() : '';
+        const keep = (item) => item.name.toLowerCase() !== key;
+        state.views = second === 'VIEW' ? state.views.filter(keep) : state.views;
+        state.triggers = second === 'TRIGGER' ? state.triggers.filter(keep) : state.triggers;
+        state.routines = ['PROCEDURE', 'FUNCTION'].includes(second) ? state.routines.filter(keep) : state.routines;
+        return true;
+    }
+
+    return false;
+};
+
+/**
  * Apply one parsed SQL statement to the accumulating DDL model state.
  *
  * @param {Object} stmt
@@ -906,6 +1075,9 @@ const processDdlStmt = (stmt, src, sourceName, locked, state) => {
     const first = stmt.tokens[0]?.upper || '';
     const second = stmt.tokens[1]?.upper || '';
 
+    if (processObjectStmt(stmt, first, second, {sourceName, locked}, state)) {
+        return;
+    }
     if (first === 'CREATE' && (second === 'TABLE' || (second === 'TEMPORARY' && stmt.tokens[2]?.upper === 'TABLE'))) {
         processCreateStmt(stmt, src, sourceName, locked, state);
         return;
@@ -955,10 +1127,13 @@ const processDdlStmt = (stmt, src, sourceName, locked, state) => {
  * @param {Object} [options]
  * @param {string} [options.setup=''] hidden setup/prefix SQL
  * @param {boolean} [options.lockSetup=true] whether tables from setup are marked locked
- * @returns {{tables: Array<Object>, inserts: Array<Object>, errors: string[], hasSyntaxError: boolean}}
+ * @returns {{tables: Array<Object>, inserts: Array<Object>, errors: string[], hasSyntaxError: boolean,
+ *     views: Array<Object>, triggers: Array<Object>, routines: Array<Object>}} views {name, columns, tables}, triggers
+ *     {name, table, timing, event}, routines {kind, name} (procedures and functions)
  */
 export const parseDdl = (sql, {setup = '', lockSetup = true} = {}) => {
-    const state = {tables: [], byName: new Map(), inserts: [], errors: [], hasSyntaxError: false};
+    const state = {tables: [], byName: new Map(), inserts: [], errors: [], hasSyntaxError: false, views: [], triggers: [],
+        routines: []};
 
     const processSource = (src, sourceName, locked) => {
         if (!src || !String(src).trim()) {
@@ -981,7 +1156,8 @@ export const parseDdl = (sql, {setup = '', lockSetup = true} = {}) => {
     processSource(setup, 'setup', lockSetup);
     processSource(sql, 'editor', false);
 
-    return {tables: state.tables, inserts: state.inserts, errors: state.errors, hasSyntaxError: state.hasSyntaxError};
+    return {tables: state.tables, inserts: state.inserts, errors: state.errors, hasSyntaxError: state.hasSyntaxError,
+        views: state.views, triggers: state.triggers, routines: state.routines};
 };
 
 /**
