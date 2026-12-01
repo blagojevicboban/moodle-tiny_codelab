@@ -26,6 +26,7 @@
 
 import {TURTLE_PY} from './turtle';
 import {MAX_FILE_SIZE} from './common';
+import {MAX_CHARTS, MAX_CHART_SIZE, neededPackages} from './chart';
 
 /** Most characters of output passed on; then the program is stopped (an endless print would freeze the page). */
 const MAX_OUTPUT = 200000;
@@ -45,6 +46,42 @@ const HARNESS = [
     '    m = types.ModuleType("turtle")',
     '    exec(compile(__codelab_turtle_src, "<turtle>", "exec"), m.__dict__)',
     '    sys.modules["turtle"] = m',
+    '',
+    '# Charts of matplotlib (tiny_codelab/chart): plt.show() sends each open figure as SVG and closes it.',
+    'def __codelab_mpl_flush():',
+    '    plt = sys.modules.get("matplotlib.pyplot")',
+    '    if plt is None:',
+    '        return',
+    '    import io',
+    '    for num in list(plt.get_fignums()):',
+    '        fig = plt.figure(num)',
+    '        title = ""',
+    '        try:',
+    '            if getattr(fig, "_suptitle", None) is not None:',
+    '                title = fig._suptitle.get_text()',
+    '            for ax in fig.get_axes():',
+    '                if not title and ax.get_title():',
+    '                    title = ax.get_title()',
+    '        except Exception:',
+    '            title = ""',
+    '        buf = io.StringIO()',
+    '        try:',
+    '            fig.savefig(buf, format="svg", bbox_inches="tight")',
+    '            js.codelab.chart(buf.getvalue(), title)',
+    '        finally:',
+    '            plt.close(fig)',
+    '',
+    'def __codelab_mpl_install():',
+    '    import os',
+    '    os.environ["MPLBACKEND"] = "agg"',
+    '    try:',
+    '        import matplotlib',
+    '        matplotlib.use("agg")',
+    '        import matplotlib.pyplot as plt',
+    '    except Exception:',
+    '        return',
+    '    plt.close("all")',
+    '    plt.show = lambda *args, **kwargs: __codelab_mpl_flush()',
     '',
     'def __codelab_input(prompt=""):',
     '    __codelab_tflush()',
@@ -201,6 +238,8 @@ const HARNESS = [
     '    sys.modules.pop("turtle", None)',
     '    if "turtle" in code:',
     '        __codelab_turtle_install()',
+    '    if "matplotlib" in code:',
+    '        __codelab_mpl_install()',
     '    try:',
     '        compiled = compile(code, "<program>", "exec")',
     '    except SyntaxError as e:',
@@ -222,6 +261,11 @@ const HARNESS = [
     '        sys.settrace(None)',
     '        try:',
     '            __codelab_tflush()',
+    '        except Exception:',
+    '            pass',
+    '        # A figure without plt.show() is shown at the end too.',
+    '        try:',
+    '            __codelab_mpl_flush()',
     '        except Exception:',
     '            pass',
     '        sys.stdout.flush()',
@@ -289,6 +333,9 @@ let pendingLine = null;
 let pendingStep = null;
 let written = 0;
 let given = null;
+// Charts of this run (tiny_codelab/chart): at most ${MAX_CHARTS}, each at most ${MAX_CHART_SIZE} characters.
+let charts = 0;
+let chartsNoted = false;
 const decoder = new TextDecoder();
 // After a run: the files it made or changed, also after an error (a program may write a file and then fail).
 const postFiles = () => {
@@ -325,6 +372,19 @@ const setWatchList = (list) => {
 };
 self.codelab = {
     turtle: (events) => postMessage({type: 'turtle', events}),
+    chart: (svg, title) => {
+        if (charts >= ${MAX_CHARTS}) {
+            if (!chartsNoted) {
+                chartsNoted = true;
+                postMessage({type: 'chart', limit: 'count'});
+            }
+        } else if (svg.length > ${MAX_CHART_SIZE}) {
+            postMessage({type: 'chart', limit: 'size'});
+        } else {
+            charts++;
+            postMessage({type: 'chart', svg, title});
+        }
+    },
     mode: 'continue',
     refDepth: 0,
     isBreakpoint: (line) => breakpoints.has(line),
@@ -436,6 +496,17 @@ onmessage = async(e) => {
                 pyodide.setStderr(writer('err'));
             }
             written = 0;
+            charts = 0;
+            chartsNoted = false;
+            // Packages the program imports (matplotlib, numpy, pandas): only then, from the same Pyodide folder.
+            if (m.packages && m.packages.length) {
+                postMessage({type: 'packages', names: m.packages});
+                try {
+                    await pyodide.loadPackagesFromImports(m.code, {messageCallback: () => null, errorCallback: () => null});
+                } catch (err) {
+                    // The import then fails in the program with its own error.
+                }
+            }
             setBreakpointMap(m.breakpoints);
             setWatchList(m.watches);
             self.codelab.mode = m.step ? 'step' : 'continue';
@@ -491,6 +562,9 @@ const stopWorker = () => {
  * @property {function(string, string): void} onOutput text and stream (out or err)
  * @property {function(): void} onInput the program waits for a line (answer with sendInput)
  * @property {function(Array<Object>): void} [onTurtle] events of turtle graphics (tiny_codelab/turtle)
+ * @property {function(string[]): void} [onPackages] packages the program imports are being loaded (matplotlib, numpy)
+ * @property {function({svg?: string, title?: string, limit?: string}): void} [onChart] a chart of matplotlib as SVG
+ *     text, or the note that a limit was reached (tiny_codelab/chart)
  * @property {function(number, string, Object<string, string>, Array, Object, ?string): void} [onLine] Step: line,
  *     function, variables, the call stack (frames of the program, innermost first: func, line, vars, refs), the heap of
  *     the memory view (tiny_codelab/memview) and, at a stop right after a return, the value returned (for the call tree)
@@ -552,6 +626,10 @@ export const runPython = (base, code, handlers, step = false, breakpoints = [], 
             handlers.onWatches?.(JSON.parse(m.watches || '[]'));
         } else if (m.type === 'turtle') {
             handlers.onTurtle?.(JSON.parse(m.events));
+        } else if (m.type === 'packages') {
+            handlers.onPackages?.(m.names);
+        } else if (m.type === 'chart') {
+            handlers.onChart?.({svg: m.svg, title: m.title, limit: m.limit});
         } else if (m.type === 'files') {
             handlers.onFiles?.(m.files);
         } else if (m.type === 'toolong') {
@@ -561,7 +639,7 @@ export const runPython = (base, code, handlers, step = false, breakpoints = [], 
             handlers.onDone(toolong ? {status: 'toolong'} : {status: m.status, message: m.message});
         }
     };
-    own.postMessage({type: 'run', code, step, breakpoints, files, watches});
+    own.postMessage({type: 'run', code, step, breakpoints, files, watches, packages: neededPackages(code)});
     return {
         sendInput: (text) => own.postMessage({type: 'line', text}),
         resume: (mode) => own.postMessage({type: 'resume', mode}),

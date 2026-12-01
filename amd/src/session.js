@@ -29,9 +29,11 @@ import {renderErrorHints} from './errorhint';
 import {Terminal} from './terminal';
 import {DebugPanel} from './debugpanel';
 import {TurtleView} from './turtle';
+import {ChartView} from './chart';
 
 const KEYS = ['loadingpython', 'running_browser', 'paused', 'status_ok', 'status_runtime', 'status_stopped',
-    'status_toolong', 'inputline', 'inputok', 'turtle', 'turtlelimit', 'filesafter', 'filelines', 'filecut'];
+    'status_toolong', 'inputline', 'inputok', 'turtle', 'turtlelimit', 'filesafter', 'filelines', 'filecut',
+    'loadingpackages', 'chart', 'chartsvg', 'chartpng', 'chartlimit', 'chartsize'];
 let strings = null;
 
 /**
@@ -173,6 +175,9 @@ export class PythonSession {
         this.terminal = new Terminal(this.panel, s.inputline, s.inputok);
         // The console was emptied: a drawing of turtle graphics comes back with the first event of this run.
         let turtle = null;
+        // So were the charts of the run before: their images are freed.
+        this.charts?.dispose();
+        this.charts = null;
         this.terminal.setStatus(s.running_browser, 'running');
         this.debug.reset();
         this.editor.highlightLine(null);
@@ -196,6 +201,14 @@ export class PythonSession {
                 if (files.length) {
                     this.panel.append(filesAfterRun(s, files));
                 }
+            },
+            onPackages: (names) => terminal.setStatus(s.loadingpackages.replace('{$a}', names.join(', ')), 'running'),
+            onChart: (chart) => {
+                if (!this.charts) {
+                    this.charts = new ChartView(s);
+                    this.panel.append(this.charts.root);
+                }
+                this.charts.add(chart);
             },
             onTurtle: (events) => {
                 if (!turtle) {

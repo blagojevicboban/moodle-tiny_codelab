@@ -515,6 +515,51 @@ html.tiny_codelab-noscroll body {
 }
 
 /* Turtle graphics of Python in the browser, under the console (tiny_codelab/turtle). */
+/* Charts of matplotlib under the console (tiny_codelab/chart): white like the charts, also in the dark theme. */
+.tiny_codelab-charts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-top: .5rem;
+}
+
+.tiny_codelab-chart {
+    max-width: 100%;
+    margin: 0;
+    padding: .5rem;
+    border: 1px solid #dee2e6;
+    border-radius: .25rem;
+    background: #fff;
+    color: #1d2125;
+}
+
+.tiny_codelab-chart-img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.tiny_codelab-chart-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-top: .35rem;
+    font-size: .875rem;
+}
+
+.tiny_codelab-chart-caption span {
+    margin-right: auto;
+    font-weight: bold;
+}
+
+.tiny_codelab-chart-note {
+    width: 100%;
+    margin: 0;
+    font-size: .875rem;
+    color: #6a737b;
+}
+
 .tiny_codelab-turtle {
     margin-top: .5rem;
 }
@@ -1494,6 +1539,14 @@ tr.tiny_codelab-mem-changed td {
 
 .filter_codelab-dark .tiny_codelab-mem-gnote {
     fill: #fbbf24;
+}
+
+.filter_codelab-dark .tiny_codelab-chart {
+    border-color: #3c3c3c;
+}
+
+.filter_codelab-dark .tiny_codelab-chart-note {
+    color: #cbd5e1;
 }
 
 .filter_codelab-dark .tiny_codelab-cx {

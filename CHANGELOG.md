@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.44.0 (2026-12-01)
+
+- Charts of matplotlib with Python in the browser (tiny_codelab/chart): a program that imports matplotlib, numpy,
+  pandas, scipy, sympy, networkx, sklearn or PIL loads them from the Pyodide folder before it runs (only then, with
+  the status Loading ...); each plt.show() shows the open figures under the console as images, with their title and
+  the buttons Download SVG and Download PNG (drawn at twice the size, on white). A figure left open at the end is shown
+  too, and in Step a chart appears at the plt.show() of that step.
+- The chart is an img of a blob of the SVG, so nothing of it runs as a script; the images are freed when the console is
+  emptied for the next run. At most 10 charts of 2 MB each per run.
+- The same in filter_codelab examples and qtype_codelab questions with Python in the browser, without changes there.
+  A site with its own copy of Pyodide needs the package files of matplotlib and numpy in that folder.
+
 ## 1.43.0 (2026-12-01)
 
 - Trees and graphs in the memory view (tiny_codelab/memgraph): objects with left and right fields (also l and r,
