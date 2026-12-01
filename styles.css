@@ -1982,6 +1982,7 @@ pre.codelab-erlayout {
         font-weight: bold;
         break-after: avoid;
     }
+}
 
 /* ER diagram: views (dashed) and triggers. */
 .tiny_codelab-er-table.is-view .tiny_codelab-er-box {
