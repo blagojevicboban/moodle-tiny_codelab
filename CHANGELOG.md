@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.37.0 (2026-12-01)
+
+- SQL typing help that knows the schema (tiny_codelab/sqlcomplete): tables and columns from the hidden setup and from
+  the code, only the columns of one table after `alias.`, only tables after FROM, JOIN, INTO, UPDATE and REFERENCES,
+  MariaDB functions with their parameters and SQL keywords. Editors take the option `sqlSetup`.
+- Explanations of 29 common MariaDB errors for beginners (tiny_codelab/sqlhint), like the compiler error explanations:
+  the column, table or value of the message is named, and the line of the statement links to the editor. Shown under
+  the console after an SQL run on the interactive server and in batch results; strings in all 29 languages.
+
 ## 1.36.2 (2026-12-01)
 
 - ER diagram: tables can be dragged with the mouse again (the drag stopped after the first move because the diagram

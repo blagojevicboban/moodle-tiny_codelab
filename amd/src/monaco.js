@@ -423,6 +423,7 @@ const attachBreakpoints = (editor, monaco, win, enabled) => {
  * @param {function(): void} [options.onRun] called on Ctrl+Enter
  * @param {string} [options.pyodide] address of Pyodide: Python typing help from Jedi (level 2); '' for level 1
  * @param {boolean} [options.breakpoints] a click left of the line numbers sets or removes a breakpoint (Step)
+ * @param {function(): string} [options.sqlSetup] SQL: the hidden setup, for the typing help with its tables
  * @param {function(): {compiler: string, std: string}} [options.build] C and C++: the compiler profile and the standard
  *     of the example, for the language service of the runner (default: those of the runner)
  * @returns {Promise<CodeEditor>}
@@ -477,6 +478,10 @@ export const createEditor = async(container, options = {}) => {
         ariaLabel: options.label || '',
         padding: {top: PADDING / 2, bottom: PADDING / 2},
     }, options.noassist ? NO_ASSIST : {}));
+    if (typeof options.sqlSetup === 'function') {
+        // SQL typing help: the hidden setup whose tables the code may use (tiny_codelab/sqlcomplete).
+        editor.getModel().codelabSqlSetup = options.sqlSetup;
+    }
 
     // What the tooltips show (tiny_codelab/hover): help and numbers with typing help, values while stepping.
     editor.getModel().codelab = {help: !options.noassist, values: null, build: options.build || null};

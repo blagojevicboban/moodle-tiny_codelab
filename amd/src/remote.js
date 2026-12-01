@@ -33,6 +33,7 @@ import {DebugPanel} from './debugpanel';
 import {editorStack, filesAfterRun} from './session';
 import {parseSanitizer, formatSanitizer} from './sanitizer';
 import {firstErrorLine, renderCompileHints} from './compilehint';
+import {hasSqlError, renderSqlHints} from './sqlhint';
 
 const KEYS = ['compiling', 'running', 'running_server', 'inputline', 'inputok', 'endinput', 'status_ok', 'status_runtime',
     'status_time', 'status_memory', 'status_toolong', 'status_stopped', 'status_compile', 'status_error', 'status_notconfigured',
@@ -443,6 +444,26 @@ export class RemoteSession {
             Array.isArray(message.leaks) ? message.leaks : []);
         if (message.status !== 'ok' && this.sanitize()) {
             this.showSanitizer(s);
+        }
+        if (this.lang() === 'mysql') {
+            this.showSqlHints();
+        }
+    }
+
+    /**
+     * SQL: explain the MariaDB errors of the run under the console, with links to their lines.
+     */
+    async showSqlHints() {
+        const text = this.terminal?.output?.textContent || '';
+        if (!hasSqlError(text)) {
+            return;
+        }
+        const hints = await renderSqlHints(text, {
+            offset: this.offset,
+            onLine: this.editor ? (l) => this.editor.highlightLine(l) : null,
+        });
+        if (hints && this.panel) {
+            this.panel.append(hints);
         }
     }
 

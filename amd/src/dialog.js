@@ -325,6 +325,8 @@ export const openDialog = async(editor) => {
         maxLines: 24,
         label: await getString('editorlabel', component),
         onRun: doRun,
+        // SQL: the tables of the hidden setup field for the typing help.
+        sqlSetup: () => root.querySelector('[data-region="setup"]')?.value || '',
         pyodide,
         // Breakpoints where Step exists: Python in the browser, C, C++ and C# on the interactive server.
         breakpoints: pyodide !== '' || interactive.some((lang) => stepsInteractively(interactive, lang)),

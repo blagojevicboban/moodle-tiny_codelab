@@ -25,6 +25,7 @@ import {component} from './common';
 import {announceEnd, announceStart} from './announce';
 import {filesAfterRun} from './session';
 import {renderCompileHints} from './compilehint';
+import {hasSqlError, renderSqlHints} from './sqlhint';
 
 const STATUSES = ['ok', 'compile', 'runtime', 'time', 'memory', 'illegal', 'busy', 'error', 'notconfigured', 'nolanguage',
     'toolarge', 'ratelimit'];
@@ -106,6 +107,15 @@ export const showResult = async(panel, result) => {
     }
     if (Array.isArray(result.files) && result.files.length) {
         panel.append(filesAfterRun(s, result.files));
+    }
+    // SQL: explanations of MariaDB errors (the hidden setup lines are not known here, so no line numbers).
+    const sqlOutput = `${result.stdout || ''}
+${result.stderr || ''}`;
+    if (hasSqlError(sqlOutput)) {
+        const hints = await renderSqlHints(sqlOutput, {lines: false});
+        if (hints) {
+            panel.append(hints);
+        }
     }
     panel.hidden = false;
     await announceEnd(panel, status.textContent, [result.cmpinfo, result.stdout, result.stderr].filter(Boolean).join('\n'));

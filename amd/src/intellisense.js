@@ -25,6 +25,7 @@ import libraries from './libraries';
 import {languages} from './common';
 import * as Jedi from './jedi';
 import * as LangService from './langservice';
+import {registerSqlAssist} from './sqlcomplete';
 
 /**
  * Parse 'name(a, b)' or 'NAME' into a name and its parameters (null for a property).
@@ -495,6 +496,10 @@ export const registerAssist = (monaco, pyodide = '') => {
     });
 
     Object.entries(ids).forEach(([id, library]) => {
+        if (id === 'mysql') {
+            // SQL has its own help that knows the tables (tiny_codelab/sqlcomplete).
+            return;
+        }
         const python = id === 'python';
         const served = Object.prototype.hasOwnProperty.call(LangService.SERVED, id);
         monaco.languages.registerCompletionItemProvider(id, {
@@ -534,6 +539,7 @@ export const registerAssist = (monaco, pyodide = '') => {
             },
         });
     });
+    registerSqlAssist(monaco);
     markPythonErrors(monaco);
     markServiceErrors(monaco);
     registerServiceHover(monaco);

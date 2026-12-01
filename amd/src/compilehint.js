@@ -160,7 +160,7 @@ export const parseCompilerErrors = (output, maxHints = DEFAULT_MAX_HINTS) => {
  * @param {HTMLElement} target
  * @param {string} text
  */
-const appendFormatted = (target, text) => {
+export const appendFormatted = (target, text) => {
     const parts = String(text || '').split(/(\[\[.*?\]\])/g);
     for (const part of parts) {
         if (!part) {
@@ -185,7 +185,7 @@ const appendFormatted = (target, text) => {
  * @param {?function(number): void} onLine
  * @returns {HTMLElement}
  */
-const lineBadge = (line, template, onLine) => {
+export const lineBadge = (line, template, onLine) => {
     const label = template.replace('{$a}', String(line));
     if (onLine) {
         const btn = document.createElement('button');
