@@ -25,6 +25,7 @@
 import {getStrings} from 'core/str';
 import {component} from './common';
 import {runPython} from './python';
+import {renderErrorHints} from './errorhint';
 import {Terminal} from './terminal';
 import {DebugPanel} from './debugpanel';
 import {TurtleView} from './turtle';
@@ -119,8 +120,11 @@ export class PythonSession {
      *     the hidden lines and marks the editor's lines
      * @param {function(): Array<{name: string, text: string}>} [options.files] the files put in the working folder before
      *     each run (tiny_codelab 1.22)
+     * @param {boolean} [options.errorHints] explain the Python error of a run under the console (false without typing
+     *     help, noassist)
      */
-    constructor({base, editor, panel, vars, onState, program = null, offset = 0, files = null}) {
+    constructor({base, editor, panel, vars, onState, program = null, offset = 0, files = null, errorHints = true}) {
+        this.errorHints = errorHints;
         this.base = base;
         this.files = files || (() => []);
         this.editor = editor;
@@ -175,12 +179,19 @@ export class PythonSession {
         this.mode = step ? 'step' : 'continue';
         this.setState('running');
         const terminal = this.terminal;
+        // The error output of this run, for the explanation of a Python error at the end.
+        let errors = '';
         const breakpoints = (this.editor.getBreakpoints?.() || [])
             .map((bp) => (typeof bp === 'number' ? bp + this.offset : {...bp, line: bp.line + this.offset}));
         this.run = runPython(this.base, this.program(), {
             onLoading: () => terminal.setStatus(s.loadingpython, 'running'),
             onStarted: () => terminal.setStatus(s.running_browser, 'running'),
-            onOutput: (text, stream) => terminal.write(text, stream),
+            onOutput: (text, stream) => {
+                if (stream === 'err' && errors.length < 16384) {
+                    errors += text;
+                }
+                terminal.write(text, stream);
+            },
             onFiles: (files) => {
                 if (files.length) {
                     this.panel.append(filesAfterRun(s, files));
@@ -232,8 +243,27 @@ export class PythonSession {
                 this.run = null;
                 this.setState('idle');
                 this.debug.finish();
+                if (status === 'error' && this.errorHints) {
+                    this.showErrorHints(errors);
+                }
             },
         }, step, breakpoints, this.files(), this.debug.getWatches());
+    }
+
+    /**
+     * Explain the Python error of the run under the console, with a link to its line in the editor.
+     *
+     * @param {string} errors the error output of the run
+     */
+    async showErrorHints(errors) {
+        const hints = await renderErrorHints(errors, {
+            lang: 'python',
+            offset: this.offset,
+            onLine: (line) => this.editor.highlightLine(line),
+        });
+        if (hints) {
+            this.panel.append(hints);
+        }
     }
 
     /**

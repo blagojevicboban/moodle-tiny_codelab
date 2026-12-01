@@ -26,6 +26,7 @@ import {announceEnd, announceStart} from './announce';
 import {filesAfterRun} from './session';
 import {renderCompileHints} from './compilehint';
 import {hasSqlError, renderSqlHints} from './sqlhint';
+import {hasErrorHint, renderErrorHints} from './errorhint';
 
 const STATUSES = ['ok', 'compile', 'runtime', 'time', 'memory', 'illegal', 'busy', 'error', 'notconfigured', 'nolanguage',
     'toolarge', 'ratelimit'];
@@ -82,8 +83,12 @@ export const showRunning = async(panel) => {
  * @param {HTMLElement} panel the console; the status and the start of the output are read by screen readers at the end
  *     (tiny_codelab/announce), or the whole panel when it is live itself (role="status")
  * @param {import('./runner').RunResult} result
+ * @param {Object} [options]
+ * @param {string} [options.lang] language of the run; empty: the explanations of errors find it from the output
+ * @param {boolean} [options.errorHints] explain Python, Java and C# errors (false for blocks and questions without
+ *     typing help, noassist)
  */
-export const showResult = async(panel, result) => {
+export const showResult = async(panel, result, {lang = '', errorHints = true} = {}) => {
     const s = await loadStrings();
     panel.replaceChildren();
     const status = document.createElement('div');
@@ -113,6 +118,14 @@ export const showResult = async(panel, result) => {
 ${result.stderr || ''}`;
     if (hasSqlError(sqlOutput)) {
         const hints = await renderSqlHints(sqlOutput, {lines: false});
+        if (hints) {
+            panel.append(hints);
+        }
+    }
+    // Python, Java and C#: explanations of compiler and run errors (the hidden lines are not known here either).
+    const errorOutput = [result.cmpinfo, result.stdout, result.stderr].filter(Boolean).join('\n');
+    if (errorHints && hasErrorHint(errorOutput, lang)) {
+        const hints = await renderErrorHints(errorOutput, {lang, lines: false});
         if (hints) {
             panel.append(hints);
         }
