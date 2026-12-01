@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.42.0 (2026-12-01)
+
+- Error explanations for Python, Java and C# (tiny_codelab/errorhint): 20 Python, 19 Java and 20 C# compiler and run
+  errors are explained for beginners under the console, with a link to the line, as for C, C++ and MariaDB. The new
+  errorHints option turns them off for blocks and questions without typing help.
+- Print: a page with examples prints as a worksheet, only the code with the file names, without toolbars, consoles,
+  debugger and SQL panels (tiny_codelab/print).
+- Web Lab: the preview can be shown as a phone (375 px), a tablet (768 px) or at full width, and errors of the page
+  name their tab and line, for example app.js, line 4.
+- Download all files of a multi-file example as a ZIP archive (tiny_codelab/zip).
+- Editor settings (tiny_codelab/editorprefs): font size, line spacing and word wrap in a keyboard-accessible menu; every
+  change is read out to screen readers.
+
 ## 1.41.1 (2026-12-01)
 
 - The number field of Generate in the ER data form passes the Mustache HTML check (no size attribute); 1.40.0 and
