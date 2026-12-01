@@ -419,6 +419,22 @@ export class ErDiagram {
         });
 
         this.canvas.addEventListener('pointermove', (e) => {
+            if (this.drag && this.drag.pointerId === e.pointerId) {
+                // Table drag: the canvas holds the pointer capture, because render() replaces the table elements.
+                const d = this.drag;
+                this.positions[d.low] = {
+                    x: Math.round(d.origX + (e.clientX - d.startX) / this.zoom),
+                    y: Math.round(d.origY + (e.clientY - d.startY) / this.zoom),
+                };
+                d.moved = true;
+                if (!this.dragFrame) {
+                    this.dragFrame = requestAnimationFrame(() => {
+                        this.dragFrame = null;
+                        this.render();
+                    });
+                }
+                return;
+            }
             if (this.activePointers.has(e.pointerId)) {
                 this.activePointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
             }
@@ -440,6 +456,14 @@ export class ErDiagram {
         });
 
         const endPointer = (e) => {
+            if (this.drag && this.drag.pointerId === e.pointerId) {
+                const moved = this.drag.moved;
+                this.drag = null;
+                if (moved) {
+                    this.notifyLayout();
+                }
+                return;
+            }
             this.activePointers.delete(e.pointerId);
             if (this.activePointers.size < 2) {
                 this.pinchDist = 0;
@@ -739,10 +763,32 @@ export class ErDiagram {
 
         let rightX = TABLE_W - 10;
         if (tableWarns.length) {
-            const warnG = svgEl('g', {'class': 'tiny_codelab-er-warn-badge'});
+            const warnText = tableWarns.map((w) => formatLintWarning(w, this.strings)).join('\n');
+            const warnG = svgEl('g', {
+                'class': 'tiny_codelab-er-warn-badge',
+                'data-action': 'show-lint',
+                role: 'button',
+                tabindex: '0',
+                'aria-label': warnText,
+            });
             const wt = svgEl('title');
-            wt.textContent = tableWarns.map((w) => formatLintWarning(w, this.strings)).join('\n');
+            wt.textContent = warnText;
             warnG.append(wt);
+            // Click or Enter/Space: open the list of warnings under the toolbar.
+            const showLint = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (this.lintList) {
+                    this.lintList.hidden = false;
+                    this.lintList.scrollIntoView?.({block: 'nearest'});
+                }
+            };
+            warnG.addEventListener('click', showLint);
+            warnG.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    showLint(e);
+                }
+            });
             warnG.append(svgEl('circle', {cx: rightX - 6, cy: 15, r: 8, 'class': 'tiny_codelab-er-warn-circle'}));
             const excl = svgEl('text', {x: rightX - 6, y: 19, 'text-anchor': 'middle', 'class': 'tiny_codelab-er-warn-text'});
             excl.textContent = '!';
@@ -817,44 +863,18 @@ export class ErDiagram {
      */
     wireTableInteraction(g, table) {
         const low = table.name.toLowerCase();
-        let dragging = false;
-        let startX = 0;
-        let startY = 0;
-        let origX = 0;
-        let origY = 0;
 
+        // The drag itself runs on the canvas (wireCanvasPanZoom): render() replaces this element while it moves.
         g.addEventListener('pointerdown', (e) => {
-            if (e.target.closest('[data-action]')) {
+            if (e.target.closest('[data-action]') || e.button > 0) {
                 return;
             }
             e.stopPropagation();
-            dragging = true;
-            startX = e.clientX;
-            startY = e.clientY;
             const cur = this.positions[low] || {x: 0, y: 0};
-            origX = cur.x;
-            origY = cur.y;
-            g.setPointerCapture?.(e.pointerId);
+            this.drag = {low, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, origX: cur.x, origY: cur.y,
+                moved: false};
+            this.canvas.setPointerCapture?.(e.pointerId);
         });
-
-        g.addEventListener('pointermove', (e) => {
-            if (!dragging) {
-                return;
-            }
-            const dx = (e.clientX - startX) / this.zoom;
-            const dy = (e.clientY - startY) / this.zoom;
-            this.positions[low] = {x: Math.round(origX + dx), y: Math.round(origY + dy)};
-            this.render();
-        });
-
-        const stopDrag = () => {
-            if (dragging) {
-                dragging = false;
-                this.notifyLayout();
-            }
-        };
-        g.addEventListener('pointerup', stopDrag);
-        g.addEventListener('pointercancel', stopDrag);
 
         g.addEventListener('dblclick', () => {
             if (this.editable && !table.locked) {

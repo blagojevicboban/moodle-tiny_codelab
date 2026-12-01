@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.36.2 (2026-12-01)
+
+- ER diagram: tables can be dragged with the mouse again (the drag stopped after the first move because the diagram
+  redraws the table under the pointer); the cursor over a table is now move.
+- ER diagram: a click (or Enter) on the warning badge of a table opens the list of Schema Linter warnings.
+
 ## 1.36.1 (2026-12-01)
 
 - Fixed lazy dynamic import of `tiny_codelab/erdiagram` in RequireJS (used full AMD module name instead of relative path):

@@ -1381,6 +1381,14 @@ pre.codelab-erlayout {
     cursor: grabbing;
 }
 
+.tiny_codelab-er-table {
+    cursor: move;
+}
+
+.tiny_codelab-er-warn-badge {
+    cursor: pointer;
+}
+
 .tiny_codelab-er-svg {
     display: block;
     user-select: none;
