@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.41.1 (2026-12-01)
+
+- The number field of Generate in the ER data form passes the Mustache HTML check (no size attribute); 1.40.0 and
+  1.41.0 failed it.
+
 ## 1.41.0 (2026-12-01)
 
 - Relational algebra to SQL (tiny_codelab/relalg, template tiny_codelab/relalg): selection, projection, rename, natural
