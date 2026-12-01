@@ -39,6 +39,7 @@ import {available as pythonAvailable} from './python';
 import {PythonSession} from './session';
 import {RemoteSession, runsInteractively, stepsInteractively} from './remote';
 import {takeImport} from './importcode';
+import {settingsButton} from './editorprefs';
 
 let counter = 0;
 
@@ -193,6 +194,8 @@ export const openDialog = async(editor) => {
     const region = (name) => root.querySelector(`[data-region="${name}"]`);
     const langSelect = region('lang');
     const themeSelect = region('theme');
+    // Font size, line spacing and word wrap of the editors (tiny_codelab/editorprefs).
+    settingsButton().then((button) => region('prefs')?.append(button)).catch(() => null);
     const cc = wireCompiler(root, langSelect, block);
     if (imported) {
         const notice = document.createElement('div');
