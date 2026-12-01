@@ -189,6 +189,7 @@ const NO_ASSIST = {
  * @property {function(): string} getValue
  * @property {function(string): void} setValue
  * @property {function(string): void} insertText put text at the cursor (in place of the selection), as one undo step
+ * @property {function(number, number, string): void} replaceRange replace a character offset range as one undo step
  * @property {function(string): void} setLanguage
  * @property {function(string): void} setTheme
  * @property {function(boolean): void} setReadOnly
@@ -574,6 +575,18 @@ export const createEditor = async(container, options = {}) => {
             editor.executeEdits('tiny_codelab', [{range: editor.getSelection(), text, forceMoveMarkers: true}]);
             editor.pushUndoStop();
             editor.focus();
+        },
+        replaceRange: (startOffset, endOffset, text) => {
+            const model = editor.getModel();
+            if (!model) {
+                return;
+            }
+            const startPos = model.getPositionAt(startOffset);
+            const endPos = model.getPositionAt(endOffset);
+            const range = new monaco.Range(startPos.lineNumber, startPos.column, endPos.lineNumber, endPos.column);
+            editor.pushUndoStop();
+            editor.executeEdits('tiny_codelab_er', [{range, text, forceMoveMarkers: true}]);
+            editor.pushUndoStop();
         },
         setLanguage: (value) => monaco.editor.setModelLanguage(
             editor.getModel(),

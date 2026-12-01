@@ -40,12 +40,13 @@ test('templates of every language: known keys, code, input with a final newline'
     }
 });
 
-test('the main languages have all templates, in order; SQL has none', () => {
+test('the main languages have all templates, in order; SQL has database templates', () => {
+    const progKeys = ['readarray', 'bubble', 'binary', 'matrix', 'record', 'recursion'];
     for (const lang of ['c', 'cpp', 'python', 'java', 'csharp']) {
-        assert.deepEqual(templatesFor(lang).map((t) => t.key), TEMPLATE_KEYS);
+        assert.deepEqual(templatesFor(lang).map((t) => t.key), progKeys);
     }
     assert.deepEqual(templatesFor('pascal').map((t) => t.key), ['readarray', 'recursion']);
-    assert.deepEqual(templatesFor('mysql'), []);
+    assert.deepEqual(templatesFor('mysql').map((t) => t.key), ['sql_school', 'sql_library', 'sql_shop']);
 });
 
 test('C keeps its escapes (printf with a newline)', () => {

@@ -1338,6 +1338,247 @@ tr.tiny_codelab-mem-changed td {
     border-color: #3c3c3c;
 }
 
+/* Hidden ER layout companion block. */
+pre.codelab-erlayout {
+    display: none;
+}
+
+/* Interactive ER diagram panel (tiny_codelab/erdiagram). */
+.tiny_codelab-er {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.tiny_codelab-er-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem;
+}
+
+.tiny_codelab-er-lint {
+    padding: .45rem .65rem;
+    border: 1px solid #f59e0b;
+    border-radius: .375rem;
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.tiny_codelab-er-canvas {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: .375rem;
+    background: #f8fafc;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+}
+
+.tiny_codelab-er-canvas:active {
+    cursor: grabbing;
+}
+
+.tiny_codelab-er-svg {
+    display: block;
+    user-select: none;
+}
+
+.tiny_codelab-er-box {
+    fill: #fff;
+    stroke: #94a3b8;
+    stroke-width: 1.5;
+}
+
+.tiny_codelab-er-head {
+    fill: #1e293b;
+}
+
+.tiny_codelab-er-table.is-locked .tiny_codelab-er-head {
+    fill: #475569;
+}
+
+.tiny_codelab-er-table.is-highlighted .tiny_codelab-er-box {
+    stroke: #0f6cbf;
+    stroke-width: 2.5;
+}
+
+.tiny_codelab-er-table:focus-visible .tiny_codelab-er-box {
+    stroke: #0f6cbf;
+    stroke-width: 2.5;
+}
+
+.tiny_codelab-er-title {
+    fill: #fff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tiny_codelab-er-action {
+    fill: #bfdbfe;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tiny_codelab-er-action:hover {
+    fill: #fff;
+    text-decoration: underline;
+}
+
+.tiny_codelab-er-colname {
+    fill: #0f172a;
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.tiny_codelab-er-coltype {
+    fill: #64748b;
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 11px;
+}
+
+.tiny_codelab-er-col-hl {
+    fill: #dbeafe;
+}
+
+.tiny_codelab-er-badge {
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.tiny_codelab-er-badge.is-pk {
+    fill: #b45309;
+}
+
+.tiny_codelab-er-badge.is-fk {
+    fill: #1d4ed8;
+}
+
+.tiny_codelab-er-edge-path,
+.tiny_codelab-er-marker {
+    stroke: #475569;
+    stroke-width: 1.6;
+}
+
+.tiny_codelab-er-marker-hollow {
+    stroke: #475569;
+    stroke-width: 1.6;
+    fill: #fff;
+}
+
+.tiny_codelab-er-edge.is-highlighted .tiny_codelab-er-edge-path,
+.tiny_codelab-er-edge.is-highlighted .tiny_codelab-er-marker {
+    stroke: #0f6cbf;
+    stroke-width: 2.6;
+}
+
+.tiny_codelab-er-warn-circle {
+    fill: #f59e0b;
+}
+
+.tiny_codelab-er-warn-text {
+    fill: #1e293b;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.tiny_codelab-er-chen-entity {
+    fill: #1e293b;
+    stroke: #0f172a;
+    stroke-width: 1.5;
+}
+
+.tiny_codelab-er-chen-attr {
+    fill: #fff;
+    stroke: #64748b;
+    stroke-width: 1.2;
+}
+
+.tiny_codelab-er-chen-rel {
+    fill: #fef3c7;
+    stroke: #b45309;
+    stroke-width: 1.4;
+}
+
+.tiny_codelab-er-chen-text {
+    fill: #0f172a;
+    font-size: 11px;
+}
+
+.tiny_codelab-er-chen-text.is-pk {
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.filter_codelab-dark .tiny_codelab-er-canvas {
+    border-color: #3c3c3c;
+    background: #1a1d21;
+}
+
+.filter_codelab-dark .tiny_codelab-er-box {
+    fill: #252526;
+    stroke: #52525b;
+}
+
+.filter_codelab-dark .tiny_codelab-er-head {
+    fill: #334155;
+}
+
+.filter_codelab-dark .tiny_codelab-er-colname {
+    fill: #e2e8f0;
+}
+
+.filter_codelab-dark .tiny_codelab-er-coltype {
+    fill: #94a3b8;
+}
+
+.filter_codelab-dark .tiny_codelab-er-col-hl {
+    fill: #1e3a5f;
+}
+
+.filter_codelab-dark .tiny_codelab-er-badge.is-pk {
+    fill: #fbbf24;
+}
+
+.filter_codelab-dark .tiny_codelab-er-badge.is-fk {
+    fill: #60a5fa;
+}
+
+.filter_codelab-dark .tiny_codelab-er-edge-path,
+.filter_codelab-dark .tiny_codelab-er-marker {
+    stroke: #94a3b8;
+}
+
+.filter_codelab-dark .tiny_codelab-er-marker-hollow {
+    stroke: #94a3b8;
+    fill: #1a1d21;
+}
+
+.filter_codelab-dark .tiny_codelab-er-lint {
+    border-color: #b45309;
+    background: #3b2a10;
+    color: #fde68a;
+}
+
+.filter_codelab-dark .tiny_codelab-er-chen-attr {
+    fill: #252526;
+    stroke: #94a3b8;
+}
+
+.filter_codelab-dark .tiny_codelab-er-chen-text {
+    fill: #e2e8f0;
+}
+
+.filter_codelab-dark .tiny_codelab-er-chen-rel {
+    fill: #4b3d12;
+    stroke: #fbbf24;
+}
+
 /* Scrolling regions take the keyboard focus (the console, the trace table, the call tree, the memory view). */
 .tiny_codelab-console:focus-visible,
 .tiny_codelab-trace-scroll:focus-visible,

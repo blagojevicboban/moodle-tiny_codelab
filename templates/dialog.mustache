@@ -79,8 +79,12 @@
     </div>
     <div class="tiny_codelab-editor border rounded mb-2" data-region="editor"></div>
     <div class="mb-2" data-region="setupfield" hidden>
-        <label for="{{uniqid}}-setup" class="form-label mb-1">{{#str}}setup, tiny_codelab{{/str}}</label>
+        <div class="d-flex align-items-center justify-content-between mb-1">
+            <label for="{{uniqid}}-setup" class="form-label mb-0">{{#str}}setup, tiny_codelab{{/str}}</label>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="toggle-er" aria-expanded="false">{{#str}}erdiagram, tiny_codelab{{/str}}</button>
+        </div>
         <textarea id="{{uniqid}}-setup" class="form-control font-monospace" rows="5" spellcheck="false" data-region="setup"></textarea>
+        <div class="tiny_codelab-er-host mt-2" data-region="erhost" hidden></div>
     </div>
     <div class="row g-2 align-items-start">
         <div class="col-md-4">

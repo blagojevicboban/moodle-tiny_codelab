@@ -21,7 +21,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 import {blockClass, langPrefix, themePrefix, ccPrefix, compilers, stdClassOf, stdFromClass, runClass, noAssistClass,
-    stdinClass, setupClass, languages, defaultLanguage, themes, defaultTheme, fileClass, fileClassOf, fileNameOf,
+    stdinClass, setupClass, erLayoutClass, languages, defaultLanguage, themes, defaultTheme, fileClass, fileClassOf, fileNameOf,
     validFileName} from './common';
 
 /** Class of the id of a block: codelab-id- and eight letters or digits, kept when the block is edited. */
@@ -50,7 +50,7 @@ export const newBlockId = () => {
  */
 const companionOf = (pre, className) => {
     let next = pre.nextElementSibling;
-    for (let i = 0; i < 2 && next && next.nodeName === 'PRE' && !next.classList.contains(blockClass); i++) {
+    for (let i = 0; i < 3 && next && next.nodeName === 'PRE' && !next.classList.contains(blockClass); i++) {
         if (next.classList.contains(className)) {
             return next;
         }
@@ -76,6 +76,14 @@ export const stdinOf = (pre) => companionOf(pre, stdinClass);
 export const setupOf = (pre) => companionOf(pre, setupClass);
 
 /**
+ * The ER diagram table layout of a CodeLab block: <pre class="codelab-erlayout"> right after it.
+ *
+ * @param {HTMLElement} pre the <pre class="codelab"> element
+ * @returns {?HTMLElement}
+ */
+export const erLayoutOf = (pre) => companionOf(pre, erLayoutClass);
+
+/**
  * The files of a CodeLab block: the <pre class="codelab-file codelab-file-<name>"> elements that follow it, after its
  * setup and input, up to the next element that is none of these.
  *
@@ -91,7 +99,8 @@ export const filesOf = (pre) => {
             if (name && !files.some((f) => f.name === name)) {
                 files.push({name, text: next.textContent, element: next});
             }
-        } else if (!next.classList.contains(stdinClass) && !next.classList.contains(setupClass)) {
+        } else if (!next.classList.contains(stdinClass) && !next.classList.contains(setupClass) &&
+                !next.classList.contains(erLayoutClass)) {
             break;
         }
         next = next.nextElementSibling;
@@ -126,6 +135,7 @@ export const readBlock = (pre) => {
         code: pre.textContent.replace(/\n$/, ''),
         stdin: stdinOf(pre) ? stdinOf(pre).textContent : '',
         setup: setupOf(pre) ? setupOf(pre).textContent : '',
+        erlayout: erLayoutOf(pre) ? erLayoutOf(pre).textContent : '',
         // Stable across moves of the block on the page (tiny_codelab 1.18); '' for older blocks.
         id: idClass ? idClass.slice(idPrefix.length) : '',
         // Input files of a Python program (tiny_codelab 1.22).
@@ -164,7 +174,7 @@ export const blockHtml = (block) => {
     pre.className = classes.join(' ');
     pre.textContent = block.code;
     let html = pre.outerHTML;
-    for (const [className, text] of [[setupClass, block.setup], [stdinClass, block.stdin]]) {
+    for (const [className, text] of [[setupClass, block.setup], [erLayoutClass, block.erlayout], [stdinClass, block.stdin]]) {
         if (text) {
             const companion = document.createElement('pre');
             companion.className = className;

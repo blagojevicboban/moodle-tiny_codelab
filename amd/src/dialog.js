@@ -28,7 +28,8 @@ import {getContextId} from 'editor_tiny/options';
 import {component, languages, defaultLanguage, setupLanguages, browserOnlyLanguages, defaultTheme, MAX_FILES,
     filesProblem, cStandards, cppStandards} from './common';
 import {TEMPLATE_KEYS, templatesFor} from './codetemplates';
-import {readBlock, blockHtml, isBlock, stdinOf, setupOf, filesOf, newBlockId} from './embed';
+import {readBlock, blockHtml, isBlock, stdinOf, setupOf, erLayoutOf, filesOf, newBlockId} from './embed';
+import {parseLayoutMap, serializeLayoutMap} from './sqlddl';
 import {createEditor} from './monaco';
 import {run} from './runner';
 import {showRunning, showResult, showError} from './console';
@@ -74,6 +75,70 @@ const wireCompiler = (root, langSelect, block) => {
         update,
         compiler: () => (langSelect.value === 'c' || langSelect.value === 'cpp' ? ccSelect.value : ''),
         std: () => (langSelect.value === 'c' || langSelect.value === 'cpp' ? stdSelect.value : ''),
+    };
+};
+
+/**
+ * Lazy-loaded ER diagram editor bound to the hidden SQL setup textarea in the TinyMCE dialog.
+ *
+ * @param {HTMLElement} root
+ * @param {Object} block
+ * @returns {{erLayout: function(): string, refresh: function(): void}}
+ */
+const wireSetupEr = (root, block) => {
+    const setupArea = root.querySelector('[data-region="setup"]');
+    const erHost = root.querySelector('[data-region="erhost"]');
+    const toggleBtn = root.querySelector('[data-action="toggle-er"]');
+    let erLayoutValue = block.erlayout || '';
+    let diagram = null;
+    let timer = null;
+
+    toggleBtn?.addEventListener('click', async() => {
+        if (!erHost.hidden) {
+            erHost.hidden = true;
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            return;
+        }
+        erHost.hidden = false;
+        toggleBtn.setAttribute('aria-expanded', 'true');
+        if (!diagram) {
+            const {ErDiagram} = await import('./erdiagram');
+            diagram = new ErDiagram({
+                host: erHost,
+                editable: true,
+                lockSetup: false,
+                initialLayout: parseLayoutMap(erLayoutValue),
+                onLayoutChange: (map) => {
+                    erLayoutValue = serializeLayoutMap(map);
+                },
+                onSqlEdit: ({sql}) => {
+                    setupArea.value = sql;
+                },
+                getSql: () => setupArea.value,
+                getSetup: () => '',
+            });
+            await diagram.init();
+        } else {
+            diagram.update(setupArea.value, '');
+            diagram.fitToView();
+        }
+    });
+
+    setupArea?.addEventListener('input', () => {
+        if (!diagram || erHost.hidden) {
+            return;
+        }
+        clearTimeout(timer);
+        timer = setTimeout(() => diagram.update(setupArea.value, ''), 300);
+    });
+
+    return {
+        erLayout: () => erLayoutValue,
+        refresh: () => {
+            if (diagram && !erHost.hidden) {
+                diagram.update(setupArea.value, '');
+            }
+        },
     };
 };
 
@@ -141,6 +206,7 @@ export const openDialog = async(editor) => {
     region('stdin').value = block.stdin || '';
     // SQL: the tables and data, run before the reader's code and not shown to readers.
     region('setup').value = block.setup || '';
+    const setupEr = wireSetupEr(root, block);
     const showSetup = () => {
         region('setupfield').hidden = !setupLanguages.includes(langSelect.value) && region('setup').value === '';
     };
@@ -326,8 +392,12 @@ export const openDialog = async(editor) => {
         }
         if (code.getValue().trim() === '') {
             code.setValue(chosen.code);
-            if (region('stdin').value.trim() === '') {
+            if (region('stdin').value.trim() === '' && chosen.stdin) {
                 region('stdin').value = chosen.stdin;
+            }
+            if (chosen.setup && region('setup').value.trim() === '') {
+                region('setup').value = chosen.setup;
+                setupEr.refresh();
             }
         } else {
             code.insertText(chosen.code);
@@ -390,10 +460,12 @@ export const openDialog = async(editor) => {
             code: code.getValue(),
             stdin: region('stdin').value,
             setup: setupLanguages.includes(langSelect.value) ? region('setup').value : '',
+            erlayout: setupLanguages.includes(langSelect.value) ? setupEr.erLayout() : '',
             files: files(),
         });
         if (existing) {
-            for (const old of [stdinOf(existing), setupOf(existing), ...filesOf(existing).map((f) => f.element)]) {
+            for (const old of [stdinOf(existing), setupOf(existing), erLayoutOf(existing),
+                ...filesOf(existing).map((f) => f.element)]) {
                 if (old) {
                     editor.dom.remove(old);
                 }

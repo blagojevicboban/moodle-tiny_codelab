@@ -24,7 +24,10 @@
  */
 
 /** Order of the templates in the list. */
-export const TEMPLATE_KEYS = ['readarray', 'bubble', 'binary', 'matrix', 'record', 'recursion'];
+export const TEMPLATE_KEYS = [
+    'readarray', 'bubble', 'binary', 'matrix', 'record', 'recursion',
+    'sql_school', 'sql_library', 'sql_shop',
+];
 
 const ARRAY_IN = '5\n3 8 1 9 4\n';
 const BINARY_IN = '7\n2 5 8 12 16 23 38\n16\n';
@@ -741,6 +744,163 @@ begin
     writeln(fact(n));
 end.
 `},
+    },
+    mysql: {
+        'sql_school': {
+            stdin: '',
+            setup: String.raw`CREATE TABLE student (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(80) NOT NULL,
+    class_name VARCHAR(10) NOT NULL
+);
+
+CREATE TABLE subject (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(80) NOT NULL UNIQUE
+);
+
+CREATE TABLE grade (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id INT NOT NULL,
+    subject_id INT NOT NULL,
+    value INT NOT NULL,
+    FOREIGN KEY (student_id) REFERENCES student (id) ON DELETE CASCADE,
+    FOREIGN KEY (subject_id) REFERENCES subject (id) ON DELETE CASCADE
+);
+
+INSERT INTO student (id, name, class_name) VALUES
+    (1, 'Ana Petrovic', '3-1'),
+    (2, 'Marko Ilic', '3-1'),
+    (3, 'Jelena Savic', '3-2');
+
+INSERT INTO subject (id, title) VALUES
+    (1, 'Baze podataka'),
+    (2, 'Programiranje');
+
+INSERT INTO grade (id, student_id, subject_id, value) VALUES
+    (1, 1, 1, 5),
+    (2, 1, 2, 5),
+    (3, 2, 1, 4),
+    (4, 3, 2, 5);
+`,
+            code: String.raw`SELECT s.name, sub.title, g.value
+FROM student s
+JOIN grade g ON s.id = g.student_id
+JOIN subject sub ON sub.id = g.subject_id
+ORDER BY s.name, sub.title;
+`,
+        },
+        'sql_library': {
+            stdin: '',
+            setup: String.raw`CREATE TABLE author (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(80) NOT NULL
+);
+
+CREATE TABLE book (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(120) NOT NULL,
+    author_id INT NOT NULL,
+    year_published INT,
+    FOREIGN KEY (author_id) REFERENCES author (id) ON DELETE CASCADE
+);
+
+CREATE TABLE member (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(80) NOT NULL,
+    email VARCHAR(120) UNIQUE
+);
+
+CREATE TABLE loan (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    book_id INT NOT NULL,
+    member_id INT NOT NULL,
+    loan_date DATE NOT NULL,
+    FOREIGN KEY (book_id) REFERENCES book (id) ON DELETE CASCADE,
+    FOREIGN KEY (member_id) REFERENCES member (id) ON DELETE CASCADE
+);
+
+INSERT INTO author (id, name) VALUES
+    (1, 'Ivo Andric'),
+    (2, 'Mesa Selimovic');
+
+INSERT INTO book (id, title, author_id, year_published) VALUES
+    (1, 'Na Drini cuprija', 1, 1945),
+    (2, 'Prokleta avlija', 1, 1954),
+    (3, 'Dervis i smrt', 2, 1966);
+
+INSERT INTO member (id, full_name, email) VALUES
+    (1, 'Milan Jovanovic', 'milan@example.com'),
+    (2, 'Sara Nikolic', 'sara@example.com');
+
+INSERT INTO loan (id, book_id, member_id, loan_date) VALUES
+    (1, 1, 1, '2026-10-01'),
+    (2, 3, 2, '2026-10-05');
+`,
+            code: String.raw`SELECT b.title, a.name AS author, m.full_name AS borrower, l.loan_date
+FROM loan l
+JOIN book b ON b.id = l.book_id
+JOIN author a ON a.id = b.author_id
+JOIN member m ON m.id = l.member_id
+ORDER BY l.loan_date;
+`,
+        },
+        'sql_shop': {
+            stdin: '',
+            setup: String.raw`CREATE TABLE customer (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(80) NOT NULL,
+    city VARCHAR(60)
+);
+
+CREATE TABLE product (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(80) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL
+);
+
+CREATE TABLE orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    order_date DATE NOT NULL,
+    FOREIGN KEY (customer_id) REFERENCES customer (id) ON DELETE CASCADE
+);
+
+CREATE TABLE order_item (
+    order_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL DEFAULT 1,
+    PRIMARY KEY (order_id, product_id),
+    FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES product (id) ON DELETE RESTRICT
+);
+
+INSERT INTO customer (id, name, city) VALUES
+    (1, 'Nikola Kostic', 'Pirot'),
+    (2, 'Mina Djordjevic', 'Nis');
+
+INSERT INTO product (id, name, price) VALUES
+    (1, 'Tastatura', 3500.00),
+    (2, 'Mis', 1800.00);
+
+INSERT INTO orders (id, customer_id, order_date) VALUES
+    (1, 1, '2026-11-10'),
+    (2, 2, '2026-11-12');
+
+INSERT INTO order_item (order_id, product_id, quantity) VALUES
+    (1, 1, 1),
+    (1, 2, 2),
+    (2, 1, 1);
+`,
+            code: String.raw`SELECT c.name, o.order_date, SUM(oi.quantity * p.price) AS total
+FROM orders o
+JOIN customer c ON c.id = o.customer_id
+JOIN order_item oi ON oi.order_id = o.id
+JOIN product p ON p.id = oi.product_id
+GROUP BY o.id, c.name, o.order_date
+ORDER BY o.order_date;
+`,
+        },
     },
 };
 

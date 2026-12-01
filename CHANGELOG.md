@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.36.0 (2026-12-01)
+
+- Interactive SQL ER diagram viewer and editor (tiny_codelab/sqlddl, tiny_codelab/erdiagram, tiny_codelab/ermodals):
+  renders Crow's Foot and Chen notations from CREATE TABLE, ALTER TABLE and DROP TABLE scripts with topological
+  auto-layout, drag and drop, pan/zoom/pinch, keyboard accessibility, Light/Dark themes and SVG/PNG export.
+- Bidirectional SQL and ER synchronization: visual table, column, relationship (1:1, 1:N, N:M with automatic junction
+  table) and sample INSERT row editing updates only the affected DDL statement span with Monaco Undo/Redo while keeping
+  comments, INSERT data and SELECT queries untouched.
+- Teacher ER diagram editor in the TinyMCE CodeLab dialog next to the hidden SQL setup, with layout saved in a hidden
+  companion block (codelab-erlayout) that is never sent to the runner.
+- Pedagogical SQL tools: Query-to-ER JOIN highlighting, Schema Linter warnings (missing PK, FK/PK type mismatch,
+  VARCHAR without length, circular FK, INSERT mismatch, locked setup table edits), and three starter SQL database
+  templates (School gradebook, Library database, Online shop).
+
 ## 1.35.2 (2026-11-30)
 
 - The address of the interactive server (and of a Cloud key) must be wss://. ws:// is accepted only for localhost and

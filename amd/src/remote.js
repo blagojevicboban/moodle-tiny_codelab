@@ -27,6 +27,7 @@
 import Ajax from 'core/ajax';
 import {getStrings} from 'core/str';
 import {component} from './common';
+import {stripLayoutComments} from './sqlddl';
 import {Terminal} from './terminal';
 import {DebugPanel} from './debugpanel';
 import {editorStack, filesAfterRun} from './session';
@@ -190,8 +191,11 @@ export class RemoteSession {
             const std = this.std();
             const san = this.sanitize();
             const watches = this.debug?.getWatches?.() || [];
-            ws.send(JSON.stringify({type: 'start', lang: this.lang(), code: this.program(), stdin,
-                debug, step, breakpoints, setup: this.setup(),
+            const lang = this.lang();
+            const code = lang === 'mysql' ? stripLayoutComments(this.program()) : this.program();
+            const setupSql = lang === 'mysql' ? stripLayoutComments(this.setup()) : this.setup();
+            ws.send(JSON.stringify({type: 'start', lang, code, stdin,
+                debug, step, breakpoints, setup: setupSql,
                 ...(watches.length ? {watches} : {}),
                 ...(inputFiles.length ? {files: inputFiles} : {}),
                 ...(cc ? {compiler: cc} : {}),

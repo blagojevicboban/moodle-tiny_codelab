@@ -23,6 +23,7 @@
  */
 import {getStrings} from 'core/str';
 import {component} from './common';
+import {parseLayoutMap, serializeLayoutMap} from './sqlddl';
 
 const MAX_SAMPLE_ROWS = 5;
 const CREATE_RE = /\bCREATE\s+(?:TEMPORARY\s+)?TABLE\b/i;
@@ -376,7 +377,7 @@ export const parseSqlSchema = (sql) => {
  */
 const loadStrings = async() => {
     if (!cachedStrings) {
-        const keys = ['sqlschema', 'sqlschemarows', 'sqlschemamore', 'sqlschemafk'];
+        const keys = ['sqlschema', 'sqlschemarows', 'sqlschemamore', 'sqlschemafk', 'erdiagram'];
         const values = await getStrings(keys.map((key) => ({key, component})));
         cachedStrings = Object.fromEntries(keys.map((key, i) => [key, values[i]]));
     }
@@ -501,4 +502,170 @@ export const renderSqlSchema = async(panel, sql) => {
     tables.forEach((t) => grid.append(buildCard(t, s)));
     panel.append(grid);
     return true;
+};
+
+/**
+ * Safely read student ER layout coordinates from sessionStorage.
+ *
+ * @param {string} key
+ * @returns {Object<string, {x: number, y: number}>}
+ */
+const readSessionLayout = (key) => {
+    if (!key) {
+        return {};
+    }
+    try {
+        return parseLayoutMap(window.sessionStorage.getItem(`codelab_er_${key}`) || '');
+    } catch (e) {
+        return {};
+    }
+};
+
+/**
+ * Safely write student ER layout coordinates to sessionStorage.
+ *
+ * @param {string} key
+ * @param {Object<string, {x: number, y: number}>} map
+ */
+const writeSessionLayout = (key, map) => {
+    if (!key) {
+        return;
+    }
+    try {
+        window.sessionStorage.setItem(`codelab_er_${key}`, serializeLayoutMap(map));
+    } catch (e) {
+        // Storage disabled or full: ignore silently.
+    }
+};
+
+/**
+ * Mount the unified SQL panel with a "Tables | ER diagram" switcher, lazy-loaded ER diagram,
+ * debounced SQL -> ER updates and Monaco Undo/Redo ER -> SQL synchronization.
+ *
+ * @param {HTMLElement} panel
+ * @param {Object} options
+ * @param {string} [options.setup=''] hidden SQL setup/prefix
+ * @param {function(): string} [options.getCode] returns current editor SQL
+ * @param {?Object} [options.editor=null] CodeEditor instance (monaco.js)
+ * @param {boolean} [options.editable=false] whether ER diagram edits are enabled
+ * @param {string} [options.erlayout=''] teacher-saved layout string
+ * @param {string} [options.storageKey=''] sessionStorage key for student layout persistence
+ * @returns {Promise<{refresh: function(): void}>}
+ */
+export const mountSqlSchemaPanel = async(panel, {
+    setup = '',
+    getCode = () => '',
+    editor = null,
+    editable = false,
+    erlayout = '',
+    storageKey = '',
+} = {}) => {
+    const s = await loadStrings();
+    panel.replaceChildren();
+
+    const nav = document.createElement('div');
+    nav.className = 'tiny_codelab-sqlschema-tabs btn-group btn-group-sm mb-2';
+    nav.setAttribute('role', 'tablist');
+
+    const tabTables = document.createElement('button');
+    tabTables.type = 'button';
+    tabTables.className = 'btn btn-outline-secondary active';
+    tabTables.setAttribute('role', 'tab');
+    tabTables.setAttribute('aria-selected', 'true');
+    tabTables.textContent = s.sqlschema;
+
+    const tabEr = document.createElement('button');
+    tabEr.type = 'button';
+    tabEr.className = 'btn btn-outline-secondary';
+    tabEr.setAttribute('role', 'tab');
+    tabEr.setAttribute('aria-selected', 'false');
+    tabEr.textContent = s.erdiagram;
+
+    nav.append(tabTables, tabEr);
+
+    const tablesHost = document.createElement('div');
+    const erHost = document.createElement('div');
+    erHost.hidden = true;
+    panel.append(nav, tablesHost, erHost);
+
+    let activeTab = 'tables';
+    let diagram = null;
+    let debounceTimer = null;
+
+    const refreshTables = async() => {
+        const combined = [setup, getCode()].filter(Boolean).join('\n');
+        await renderSqlSchema(tablesHost, combined);
+    };
+
+    const openEr = async() => {
+        if (!diagram) {
+            const {ErDiagram} = await import('./erdiagram');
+            const initialLayout = {...parseLayoutMap(erlayout), ...readSessionLayout(storageKey)};
+            diagram = new ErDiagram({
+                host: erHost,
+                editable,
+                lockSetup: true,
+                initialLayout,
+                onLayoutChange: (map) => writeSessionLayout(storageKey, map),
+                onSqlEdit: (edit) => {
+                    if (!editor) {
+                        return;
+                    }
+                    if (edit.range) {
+                        editor.replaceRange(edit.range.start, edit.range.end, edit.replacement);
+                    } else {
+                        editor.replaceRange(0, editor.getValue().length, edit.sql);
+                    }
+                },
+                getSql: () => getCode(),
+                getSetup: () => setup,
+            });
+            await diagram.init();
+        } else {
+            diagram.update(getCode(), setup);
+        }
+    };
+
+    tabTables.addEventListener('click', async() => {
+        activeTab = 'tables';
+        tabTables.classList.add('active');
+        tabTables.setAttribute('aria-selected', 'true');
+        tabEr.classList.remove('active');
+        tabEr.setAttribute('aria-selected', 'false');
+        tablesHost.hidden = false;
+        erHost.hidden = true;
+        await refreshTables();
+    });
+
+    tabEr.addEventListener('click', async() => {
+        activeTab = 'er';
+        tabEr.classList.add('active');
+        tabEr.setAttribute('aria-selected', 'true');
+        tabTables.classList.remove('active');
+        tabTables.setAttribute('aria-selected', 'false');
+        tablesHost.hidden = true;
+        erHost.hidden = false;
+        await openEr();
+    });
+
+    const refresh = () => {
+        if (activeTab === 'er' && diagram) {
+            diagram.update(getCode(), setup);
+        } else if (activeTab === 'tables') {
+            refreshTables();
+        }
+    };
+
+    if (editor && editor.onChange) {
+        editor.onChange(() => {
+            if (panel.hidden) {
+                return;
+            }
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(refresh, 300);
+        });
+    }
+
+    await refreshTables();
+    return {refresh};
 };

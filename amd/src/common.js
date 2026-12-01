@@ -65,6 +65,8 @@ export const stdFromClass = (className) => {
 export const stdinClass = 'codelab-stdin';
 /** Hidden code run before the block (the tables and data of SQL): <pre class="codelab-setup"> right after the block. */
 export const setupClass = 'codelab-setup';
+/** Hidden ER diagram table layout coordinates: <pre class="codelab-erlayout"> right after the block. */
+export const erLayoutClass = 'codelab-erlayout';
 
 /**
  * Files of a block (read by a Python program in the browser): <pre class="codelab-file codelab-file-input-txt"> after

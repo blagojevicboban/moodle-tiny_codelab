@@ -1,0 +1,100 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tiny_codelab/er_relation_form
+
+    Modal form body for adding a foreign-key relationship (1:N, 1:1 or N:M) in the ER diagram.
+
+    Context variables required for this template:
+    * uniqid - unique identifier prefix
+    * fromTables - mutable tables [{name, selected}]
+    * toTables - all tables [{name, selected}]
+    * junctionName - default junction table name for N:M
+
+    Example context (json):
+    {
+        "uniqid": "err1",
+        "fromTables": [{"name": "book", "selected": true}],
+        "toTables": [{"name": "author", "selected": true}, {"name": "book", "selected": false}],
+        "junctionName": "book_author"
+    }
+}}
+<div class="tiny_codelab-er-form">
+    <div class="row g-2 mb-2">
+        <div class="col-md-6">
+            <label for="{{uniqid}}-from" class="form-label">{{#str}}erfromtable, tiny_codelab{{/str}}</label>
+            <select id="{{uniqid}}-from" class="form-select font-monospace" data-region="from-table">
+                {{#fromTables}}
+                <option value="{{name}}"{{#selected}} selected{{/selected}}>{{name}}</option>
+                {{/fromTables}}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label for="{{uniqid}}-fromcol" class="form-label">{{#str}}erfromcol, tiny_codelab{{/str}}</label>
+            <input type="text" id="{{uniqid}}-fromcol" class="form-control font-monospace" data-region="from-col" spellcheck="false">
+        </div>
+    </div>
+    <div class="row g-2 mb-2">
+        <div class="col-md-6">
+            <label for="{{uniqid}}-to" class="form-label">{{#str}}ertotable, tiny_codelab{{/str}}</label>
+            <select id="{{uniqid}}-to" class="form-select font-monospace" data-region="to-table">
+                {{#toTables}}
+                <option value="{{name}}"{{#selected}} selected{{/selected}}>{{name}}</option>
+                {{/toTables}}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label for="{{uniqid}}-tocol" class="form-label">{{#str}}ertocol, tiny_codelab{{/str}}</label>
+            <select id="{{uniqid}}-tocol" class="form-select font-monospace" data-region="to-col"></select>
+        </div>
+    </div>
+    <div class="row g-2 mb-2">
+        <div class="col-md-4">
+            <label for="{{uniqid}}-card" class="form-label">{{#str}}ercardinality, tiny_codelab{{/str}}</label>
+            <select id="{{uniqid}}-card" class="form-select" data-region="cardinality">
+                <option value="1:N" selected>1 : N</option>
+                <option value="1:1">1 : 1 (UNIQUE)</option>
+                <option value="N:M">N : M</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="{{uniqid}}-ondelete" class="form-label">ON DELETE</label>
+            <select id="{{uniqid}}-ondelete" class="form-select" data-region="on-delete">
+                <option value="">--</option>
+                <option value="CASCADE">CASCADE</option>
+                <option value="SET NULL">SET NULL</option>
+                <option value="RESTRICT">RESTRICT</option>
+                <option value="NO ACTION">NO ACTION</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="{{uniqid}}-onupdate" class="form-label">ON UPDATE</label>
+            <select id="{{uniqid}}-onupdate" class="form-select" data-region="on-update">
+                <option value="">--</option>
+                <option value="CASCADE">CASCADE</option>
+                <option value="SET NULL">SET NULL</option>
+                <option value="RESTRICT">RESTRICT</option>
+                <option value="NO ACTION">NO ACTION</option>
+            </select>
+        </div>
+    </div>
+    <div class="mb-2" data-region="junction-wrap" hidden>
+        <label for="{{uniqid}}-junction" class="form-label">{{#str}}erjunctionname, tiny_codelab{{/str}}</label>
+        <input type="text" id="{{uniqid}}-junction" class="form-control font-monospace" data-region="junction-name" value="{{junctionName}}" spellcheck="false">
+    </div>
+    <div class="text-danger small mt-2" data-region="form-error" role="alert" hidden></div>
+</div>

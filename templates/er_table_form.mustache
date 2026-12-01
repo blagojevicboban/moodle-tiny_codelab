@@ -1,0 +1,93 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tiny_codelab/er_table_form
+
+    Modal form body for adding or editing a table and its columns in the ER diagram.
+
+    Context variables required for this template:
+    * uniqid - unique identifier prefix
+    * name - current table name
+    * isEdit - true when editing an existing table
+    * columns - list of {name, type, pk, notNull, unique, autoIncrement, defaultValue}
+
+    Example context (json):
+    {
+        "uniqid": "ert1",
+        "name": "book",
+        "isEdit": true,
+        "columns": [
+            {"name": "id", "type": "INT", "pk": true, "notNull": true, "unique": false, "autoIncrement": true, "defaultValue": ""},
+            {"name": "title", "type": "VARCHAR(100)", "pk": false, "notNull": true, "unique": false, "autoIncrement": false, "defaultValue": ""}
+        ]
+    }
+}}
+<div class="tiny_codelab-er-form">
+    <div class="mb-3">
+        <label for="{{uniqid}}-tname" class="form-label">{{#str}}ertablename, tiny_codelab{{/str}}</label>
+        <input type="text" id="{{uniqid}}-tname" class="form-control font-monospace" data-region="table-name" value="{{name}}" required spellcheck="false">
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-2">
+            <thead>
+                <tr>
+                    <th>{{#str}}ercolname, tiny_codelab{{/str}}</th>
+                    <th>{{#str}}ercoltype, tiny_codelab{{/str}}</th>
+                    <th class="text-center">PK</th>
+                    <th class="text-center">NN</th>
+                    <th class="text-center">UQ</th>
+                    <th class="text-center">AI</th>
+                    <th>{{#str}}ercoldefault, tiny_codelab{{/str}}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody data-region="col-rows">
+                {{#columns}}
+                <tr data-region="col-row">
+                    <td><input type="text" class="form-control form-control-sm font-monospace" data-field="name" value="{{name}}" spellcheck="false" aria-label="{{#str}}ercolname, tiny_codelab{{/str}}"></td>
+                    <td><input type="text" class="form-control form-control-sm font-monospace" data-field="type" value="{{type}}" list="{{uniqid}}-types" spellcheck="false" aria-label="{{#str}}ercoltype, tiny_codelab{{/str}}"></td>
+                    <td class="text-center"><input type="checkbox" class="form-check-input" data-field="pk"{{#pk}} checked{{/pk}} aria-label="PK"></td>
+                    <td class="text-center"><input type="checkbox" class="form-check-input" data-field="notNull"{{#notNull}} checked{{/notNull}} aria-label="NOT NULL"></td>
+                    <td class="text-center"><input type="checkbox" class="form-check-input" data-field="unique"{{#unique}} checked{{/unique}} aria-label="UNIQUE"></td>
+                    <td class="text-center"><input type="checkbox" class="form-check-input" data-field="autoIncrement"{{#autoIncrement}} checked{{/autoIncrement}} aria-label="AUTO_INCREMENT"></td>
+                    <td><input type="text" class="form-control form-control-sm font-monospace" data-field="defaultValue" value="{{defaultValue}}" spellcheck="false" aria-label="{{#str}}ercoldefault, tiny_codelab{{/str}}"></td>
+                    <td><button type="button" class="btn btn-sm btn-outline-danger" data-action="remove-col" aria-label="{{#str}}erremovecol, tiny_codelab{{/str}}">&times;</button></td>
+                </tr>
+                {{/columns}}
+            </tbody>
+        </table>
+    </div>
+    <datalist id="{{uniqid}}-types">
+        <option value="INT"></option>
+        <option value="BIGINT"></option>
+        <option value="VARCHAR(50)"></option>
+        <option value="VARCHAR(100)"></option>
+        <option value="VARCHAR(255)"></option>
+        <option value="TEXT"></option>
+        <option value="DECIMAL(10, 2)"></option>
+        <option value="DATE"></option>
+        <option value="DATETIME"></option>
+        <option value="BOOLEAN"></option>
+    </datalist>
+    <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-sm btn-secondary" data-action="add-col">{{#str}}eraddcol, tiny_codelab{{/str}}</button>
+        {{#isEdit}}
+        <button type="button" class="btn btn-sm btn-outline-danger ms-auto" data-action="delete-table">{{#str}}erdeletetable, tiny_codelab{{/str}}</button>
+        {{/isEdit}}
+    </div>
+    <div class="text-danger small mt-2" data-region="form-error" role="alert" hidden></div>
+</div>

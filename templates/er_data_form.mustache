@@ -1,0 +1,47 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tiny_codelab/er_data_form
+
+    Modal form body for editing sample INSERT INTO rows of a table.
+
+    Context variables required for this template:
+    * tableName - name of the table
+    * columns - list of {name, type}
+
+    Example context (json):
+    {
+        "tableName": "author",
+        "columns": [{"name": "id", "type": "INT"}, {"name": "name", "type": "VARCHAR(60)"}]
+    }
+}}
+<div class="tiny_codelab-er-form">
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-2">
+            <thead>
+                <tr>
+                    {{#columns}}
+                    <th class="font-monospace">{{name}} <span class="text-muted fw-normal small">{{type}}</span></th>
+                    {{/columns}}
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody data-region="data-rows"></tbody>
+        </table>
+    </div>
+    <button type="button" class="btn btn-sm btn-secondary" data-action="add-row">{{#str}}eraddrow, tiny_codelab{{/str}}</button>
+</div>
