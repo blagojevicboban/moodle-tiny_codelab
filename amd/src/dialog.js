@@ -102,7 +102,7 @@ const wireSetupEr = (root, block) => {
         erHost.hidden = false;
         toggleBtn.setAttribute('aria-expanded', 'true');
         if (!diagram) {
-            const {ErDiagram} = await import('./erdiagram');
+            const {ErDiagram} = await import('tiny_codelab/erdiagram');
             diagram = new ErDiagram({
                 host: erHost,
                 editable: true,

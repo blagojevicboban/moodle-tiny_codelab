@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.36.1 (2026-12-01)
+
+- Fixed lazy dynamic import of `tiny_codelab/erdiagram` in RequireJS (used full AMD module name instead of relative path):
+  in 1.36.0 the ER diagram tab and the dialog's ER button failed with "No define call for erdiagram".
+- ER diagram: a new table (+ Table, + Relation N:M or a typed CREATE TABLE) is placed below any table it would cover
+  instead of on top of it.
+- ER diagram: when a new table lands outside the visible part of the canvas, the diagram fits itself again.
+
 ## 1.36.0 (2026-12-01)
 
 - Interactive SQL ER diagram viewer and editor (tiny_codelab/sqlddl, tiny_codelab/erdiagram, tiny_codelab/ermodals):

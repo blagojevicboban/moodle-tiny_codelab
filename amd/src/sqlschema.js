@@ -599,7 +599,7 @@ export const mountSqlSchemaPanel = async(panel, {
 
     const openEr = async() => {
         if (!diagram) {
-            const {ErDiagram} = await import('./erdiagram');
+            const {ErDiagram} = await import('tiny_codelab/erdiagram');
             const initialLayout = {...parseLayoutMap(erlayout), ...readSessionLayout(storageKey)};
             diagram = new ErDiagram({
                 host: erHost,

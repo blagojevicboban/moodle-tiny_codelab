@@ -473,26 +473,70 @@ export class ErDiagram {
         }
         this.queryHighlight = extractQueryJoins(sql, this.model.tables);
         this.lintWarnings = lintSchema(this.model);
-        this.ensurePositions();
+        const added = this.ensurePositions();
         this.renderLintBar();
         this.render();
         if (!this.hasFitted && this.model.tables.length) {
             this.hasFitted = true;
             requestAnimationFrame(() => this.fitToView());
+        } else if (added.length && !added.every((low) => this.isTableVisible(low))) {
+            // A new table (+ Table, + Relation N:M or typed CREATE TABLE) outside the visible part: show all again.
+            requestAnimationFrame(() => this.fitToView());
         }
     }
 
     /**
-     * Assign auto-layout coordinates to any table not yet positioned.
+     * Assign auto-layout coordinates to any table not yet positioned, moving it down below any table it would cover.
+     *
+     * @returns {string[]} lower-case names of the tables placed now
      */
     ensurePositions() {
         const auto = computeAutoLayout(this.model.tables);
+        const heightOf = new Map(this.model.tables.map((t) => [t.name.toLowerCase(), tableHeight(t)]));
+        const placed = this.model.tables.map((t) => t.name.toLowerCase()).filter((low) => this.positions[low]);
+        const added = [];
         for (const t of this.model.tables) {
             const low = t.name.toLowerCase();
-            if (!this.positions[low]) {
-                this.positions[low] = auto[low] || {x: 24, y: 24};
+            if (this.positions[low]) {
+                continue;
             }
+            const pos = {...(auto[low] || {x: 24, y: 24})};
+            const h = heightOf.get(low);
+            for (let guard = 0; guard < 200; guard++) {
+                const hit = placed.find((other) => {
+                    const o = this.positions[other];
+                    return pos.x < o.x + TABLE_W + PAD_X / 2 && o.x < pos.x + TABLE_W + PAD_X / 2 &&
+                        pos.y < o.y + heightOf.get(other) + PAD_Y / 2 && o.y < pos.y + h + PAD_Y / 2;
+                });
+                if (!hit) {
+                    break;
+                }
+                pos.y = this.positions[hit].y + heightOf.get(hit) + PAD_Y;
+            }
+            this.positions[low] = pos;
+            placed.push(low);
+            added.push(low);
         }
+        return added;
+    }
+
+    /**
+     * Whether a table lies wholly inside the visible canvas at the current pan and zoom.
+     *
+     * @param {string} low lower-case table name
+     * @returns {boolean}
+     */
+    isTableVisible(low) {
+        const pos = this.positions[low];
+        const table = this.model.tables.find((t) => t.name.toLowerCase() === low);
+        if (!pos || !table || !this.canvas) {
+            return true;
+        }
+        const rect = this.canvas.getBoundingClientRect();
+        const left = pos.x * this.zoom + this.panX;
+        const top = pos.y * this.zoom + this.panY;
+        return left >= 0 && top >= 0 && left + TABLE_W * this.zoom <= rect.width &&
+            top + tableHeight(table) * this.zoom <= rect.height;
     }
 
     /**
