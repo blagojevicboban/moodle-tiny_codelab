@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.40.0 (2026-12-01)
+
+- Sample data generator (tiny_codelab/sqlgen): Generate in the ER data form fills N rows from the name and type of each
+  column (names, cities, e-mails, phones, dates, prices, grades); keys go on after the existing ones and foreign keys
+  take the keys of the table they refer to.
+- Import CSV in the ER diagram: a CSV file (comma, semicolon or tab, quotes, decimal commas) becomes a new table with
+  guessed column types and its rows as INSERT INTO.
+- Views, triggers, procedures and functions: the SQL parser follows DELIMITER of the mariadb client; CREATE VIEW is a
+  dashed card with lines to the tables it reads, triggers are a TRG badge on their table, procedures and functions are
+  listed under the diagram; views are offered by the SQL typing help.
+
 ## 1.39.0 (2026-12-01)
 
 - SQL transactions (tiny_codelab/sqltxn, template tiny_codelab/sqltxn): two sessions, A and B, on one database of the

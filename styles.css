@@ -1810,3 +1810,25 @@ pre.codelab-erlayout {
     border-color: #3c3c3c;
     color: #d4d4d4;
 }
+
+/* ER diagram: views (dashed) and triggers. */
+.tiny_codelab-er-table.is-view .tiny_codelab-er-box {
+    stroke-dasharray: 6 4;
+}
+
+.tiny_codelab-er-table.is-view .tiny_codelab-er-head {
+    fill: #6d28d9;
+}
+
+.tiny_codelab-er-viewedge {
+    stroke: #7c3aed;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+}
+
+.tiny_codelab-er-trigger {
+    fill: #fbbf24;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: help;
+}

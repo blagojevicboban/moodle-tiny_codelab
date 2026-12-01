@@ -43,5 +43,10 @@
             <tbody data-region="data-rows"></tbody>
         </table>
     </div>
-    <button type="button" class="btn btn-sm btn-secondary" data-action="add-row">{{#str}}eraddrow, tiny_codelab{{/str}}</button>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <button type="button" class="btn btn-sm btn-secondary" data-action="add-row">{{#str}}eraddrow, tiny_codelab{{/str}}</button>
+        <label class="small mb-0 ms-2" for="{{uniqid}}-gencount">{{#str}}ergeneratecount, tiny_codelab{{/str}}</label>
+        <input type="number" id="{{uniqid}}-gencount" class="form-control form-control-sm w-auto" size="5" min="1" max="500" value="10" data-region="gen-count">
+        <button type="button" class="btn btn-sm btn-outline-primary" data-action="generate">{{#str}}ergenerate, tiny_codelab{{/str}}</button>
+    </div>
 </div>
