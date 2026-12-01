@@ -36,6 +36,7 @@ import {
     syncColumnKeyFlags,
 } from './sqlddl';
 import {openTableModal, openRelationModal, openDataModal} from './ermodals';
+import {csvToTable} from './sqlgen';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const TABLE_W = 228;
@@ -60,7 +61,7 @@ const loadStrings = async() => {
         const keys = [
             'erdiagram', 'eraddtable', 'eredittable', 'eraddrelation', 'erautolayout', 'erfit',
             'ercrowsfoot', 'erchen', 'ereditdata', 'erremovecol', 'ercolname', 'ercoltype',
-            'ercoldefault', 'ertableinvalid', 'errelationinvalid', 'erlocked', 'erlintcount',
+            'ercoldefault', 'ertableinvalid', 'errelationinvalid', 'erlocked', 'erlintcount', 'erroutines', 'ercsvinvalid',
             'erlintmissingpk', 'erlintfkmismatch', 'erlintvarchar', 'erlintcircular',
             'erlintinsert', 'erlintlocked', 'erarialocked', 'erariatable',
         ];
@@ -292,6 +293,7 @@ export class ErDiagram {
         this.canvas = this.root.querySelector('[data-region="canvas"]');
         this.emptyEl = this.root.querySelector('[data-region="empty"]');
         this.syntaxEl = this.root.querySelector('[data-region="syntax-status"]');
+        this.syntaxText = this.syntaxEl?.textContent || '';
         this.lintBtn = this.root.querySelector('[data-region="lint-btn"]');
         this.lintList = this.root.querySelector('[data-region="lint-list"]');
 
@@ -308,6 +310,8 @@ export class ErDiagram {
 
         on('add-table', () => this.handleAddTable());
         on('add-relation', () => this.handleAddRelation());
+        on('import-csv', () => this.root.querySelector('[data-region="csv-file"]')?.click());
+        this.root.querySelector('[data-region="csv-file"]')?.addEventListener('change', (e) => this.handleImportCsv(e.target));
         on('notation-crowsfoot', () => this.setNotation('crowsfoot'));
         on('notation-chen', () => this.setNotation('chen'));
         on('auto-layout', () => {
@@ -490,6 +494,7 @@ export class ErDiagram {
     update(sql, setup = '') {
         const parsed = parseDdl(sql, {setup, lockSetup: this.lockSetup});
         if (this.syntaxEl) {
+            this.syntaxEl.textContent = this.syntaxText;
             this.syntaxEl.hidden = !parsed.hasSyntaxError;
         }
         if (!parsed.hasSyntaxError || !this.model.tables.length) {
@@ -499,6 +504,7 @@ export class ErDiagram {
         this.lintWarnings = lintSchema(this.model);
         const added = this.ensurePositions();
         this.renderLintBar();
+        this.renderRoutines();
         this.render();
         if (!this.hasFitted && this.model.tables.length) {
             this.hasFitted = true;
@@ -516,15 +522,18 @@ export class ErDiagram {
      */
     ensurePositions() {
         const auto = computeAutoLayout(this.model.tables);
-        const heightOf = new Map(this.model.tables.map((t) => [t.name.toLowerCase(), tableHeight(t)]));
-        const placed = this.model.tables.map((t) => t.name.toLowerCase()).filter((low) => this.positions[low]);
+        const cards = [...this.model.tables, ...this.viewCards()];
+        // Views start right of the tables they read.
+        const right = Math.max(24, ...Object.values(auto).map((p) => p.x + TABLE_W + PAD_X));
+        const heightOf = new Map(cards.map((t) => [t.name.toLowerCase(), tableHeight(t)]));
+        const placed = cards.map((t) => t.name.toLowerCase()).filter((low) => this.positions[low]);
         const added = [];
-        for (const t of this.model.tables) {
+        for (const t of cards) {
             const low = t.name.toLowerCase();
             if (this.positions[low]) {
                 continue;
             }
-            const pos = {...(auto[low] || {x: 24, y: 24})};
+            const pos = {...(auto[low] || {x: t.isView ? right : 24, y: 24})};
             const h = heightOf.get(low);
             for (let guard = 0; guard < 200; guard++) {
                 const hit = placed.find((other) => {
@@ -542,6 +551,26 @@ export class ErDiagram {
             added.push(low);
         }
         return added;
+    }
+
+    /**
+     * The views of the model as cards like tables: their columns, the tables they read, read-only.
+     *
+     * @returns {Array<Object>}
+     */
+    viewCards() {
+        return (this.model.views || []).map((v) => ({
+            name: v.name,
+            isView: true,
+            locked: true,
+            viewTables: v.tables || [],
+            columns: (v.columns || []).map((name) => ({name, type: '', pk: false, fk: false, notNull: false, unique: false})),
+            primaryKey: [],
+            foreignKeys: [],
+            uniqueKeys: [],
+            rows: [],
+            warnings: [],
+        }));
     }
 
     /**
@@ -595,6 +624,19 @@ export class ErDiagram {
             ul.append(li);
         });
         this.lintList.append(ul);
+    }
+
+    /**
+     * List the procedures and functions of the code under the canvas (they have no place in the diagram).
+     */
+    renderRoutines() {
+        const el = this.root?.querySelector('[data-region="routines"]');
+        if (!el) {
+            return;
+        }
+        const names = (this.model.routines || []).map((r) => `${r.kind.toUpperCase()} ${r.name}`);
+        el.hidden = !names.length;
+        el.textContent = names.length ? (this.strings.erroutines || '{$a}').replace('{$a}', names.join(', ')) : '';
     }
 
     /**
@@ -657,6 +699,25 @@ export class ErDiagram {
         // Draw table cards.
         for (const table of tables) {
             this.drawTableCard(nodesLayer, table);
+        }
+
+        // Views: dashed cards with dashed lines to the tables they read.
+        for (const view of this.viewCards()) {
+            const vPos = this.positions[view.name.toLowerCase()] || {x: 0, y: 0};
+            for (const name of view.viewTables) {
+                const base = byName.get(name.toLowerCase());
+                const bPos = base ? this.positions[base.name.toLowerCase()] : null;
+                if (!bPos) {
+                    continue;
+                }
+                const toRight = bPos.x + TABLE_W <= vPos.x;
+                edgesLayer.append(svgEl('line', {
+                    x1: toRight ? bPos.x + TABLE_W : bPos.x, y1: bPos.y + HEAD_H / 2,
+                    x2: toRight ? vPos.x : vPos.x + TABLE_W, y2: vPos.y + HEAD_H / 2,
+                    'class': 'tiny_codelab-er-viewedge',
+                }));
+            }
+            this.drawTableCard(nodesLayer, view);
         }
     }
 
@@ -743,7 +804,8 @@ export class ErDiagram {
         const tableWarns = this.lintWarnings.filter((w) => w.table.toLowerCase() === low);
 
         const g = svgEl('g', {
-            'class': `tiny_codelab-er-table${table.locked ? ' is-locked' : ''}${highlighted ? ' is-highlighted' : ''}`,
+            'class': `tiny_codelab-er-table${table.locked ? ' is-locked' : ''}${table.isView ? ' is-view' : ''}` +
+                `${highlighted ? ' is-highlighted' : ''}`,
             transform: `translate(${pos.x}, ${pos.y})`,
             tabindex: '0',
             role: 'group',
@@ -758,10 +820,25 @@ export class ErDiagram {
         }));
 
         const title = svgEl('text', {x: 10, y: 20, 'class': 'tiny_codelab-er-title'});
-        title.textContent = table.locked ? `[L] ${table.name}` : table.name;
+        if (table.isView) {
+            title.textContent = `VIEW ${table.name}`;
+        } else {
+            title.textContent = table.locked ? `[L] ${table.name}` : table.name;
+        }
         g.append(title);
 
         let rightX = TABLE_W - 10;
+        // Triggers of the table: a badge with their list as its title.
+        const triggers = (this.model.triggers || []).filter((t) => t.table.toLowerCase() === low);
+        if (triggers.length) {
+            const trg = svgEl('text', {x: rightX, y: 19, 'text-anchor': 'end', 'class': 'tiny_codelab-er-trigger'});
+            trg.textContent = 'TRG';
+            const tip = svgEl('title');
+            tip.textContent = triggers.map((t) => `${t.timing} ${t.event}: ${t.name}`).join('\n');
+            trg.append(tip);
+            g.append(trg);
+            rightX -= 30;
+        }
         if (tableWarns.length) {
             const warnText = tableWarns.map((w) => formatLintWarning(w, this.strings)).join('\n');
             const warnG = svgEl('g', {
@@ -1098,12 +1175,53 @@ export class ErDiagram {
     handleEditData(table) {
         openDataModal({
             table,
+            tables: this.model.tables,
             strings: this.strings,
             onSave: (rows) => {
                 const nextSql = replaceTableInserts(this.getSql(), table, rows);
                 this.emitSqlEdit({sql: nextSql, range: null, replacement: nextSql});
             },
         });
+    }
+
+    /**
+     * Import a CSV file as a new table with its rows: CREATE TABLE with the guessed types, then INSERT INTO.
+     *
+     * @param {HTMLInputElement} input
+     */
+    async handleImportCsv(input) {
+        const file = input.files?.[0];
+        input.value = '';
+        if (!file) {
+            return;
+        }
+        const made = csvToTable(file.name, await file.text());
+        if (!made) {
+            this.showMessage(this.strings.ercsvinvalid);
+            return;
+        }
+        // Another name when a table with this name is there already.
+        let name = made.table.name;
+        const taken = new Set(this.model.tables.map((t) => t.name.toLowerCase()));
+        for (let k = 2; taken.has(name.toLowerCase()); k++) {
+            name = `${made.table.name}_${k}`;
+        }
+        const table = {...made.table, name};
+        const created = applyTableCreate(this.getSql(), table);
+        const sql = replaceTableInserts(created.sql, table, made.rows);
+        this.emitSqlEdit({sql, range: null, replacement: sql});
+    }
+
+    /**
+     * Show a short message in the status area of the toolbar.
+     *
+     * @param {string} text
+     */
+    showMessage(text) {
+        if (this.syntaxEl) {
+            this.syntaxEl.textContent = text;
+            this.syntaxEl.hidden = false;
+        }
     }
 
     /**

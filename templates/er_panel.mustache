@@ -34,6 +34,8 @@
         {{#editable}}
         <button type="button" class="btn btn-sm btn-primary" data-action="add-table">{{#str}}eraddtable, tiny_codelab{{/str}}</button>
         <button type="button" class="btn btn-sm btn-secondary" data-action="add-relation">{{#str}}eraddrelation, tiny_codelab{{/str}}</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="import-csv">{{#str}}ercsvimport, tiny_codelab{{/str}}</button>
+        <input type="file" accept=".csv,text/csv,text/plain" data-region="csv-file" hidden>
         {{/editable}}
         <div class="btn-group btn-group-sm" role="group" aria-label="{{#str}}ernotation, tiny_codelab{{/str}}">
             <button type="button" class="btn btn-outline-secondary active" data-action="notation-crowsfoot" aria-pressed="true">{{#str}}ercrowsfoot, tiny_codelab{{/str}}</button>
@@ -53,4 +55,5 @@
     <div class="tiny_codelab-er-lint" data-region="lint-list" hidden role="region" aria-label="{{#str}}erlinttitle, tiny_codelab{{/str}}"></div>
     <div class="tiny_codelab-er-canvas" data-region="canvas" tabindex="0" role="application" aria-label="{{#str}}ercanvaslabel, tiny_codelab{{/str}}"></div>
     <div class="tiny_codelab-er-empty text-muted small p-3 text-center" data-region="empty" hidden>{{#str}}erempty, tiny_codelab{{/str}}</div>
+    <div class="tiny_codelab-er-routines small text-muted mt-1" data-region="routines" hidden></div>
 </div>

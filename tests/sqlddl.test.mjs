@@ -238,3 +238,34 @@ test('layout map helpers parse, serialize and strip layout comments', () => {
     assert.equal(serializeLayoutMap(map), 'author:10,20;book:300,45');
     assert.equal(stripLayoutComments(raw), 'SELECT 1;');
 });
+
+test('DELIMITER keeps a trigger body whole; views, triggers and routines are in the model', async() => {
+    const {parseDdl: parse} = await import('../amd/src/sqlddl.js');
+    const sql = `CREATE TABLE book (id INT PRIMARY KEY, title VARCHAR(60), author_id INT);
+CREATE TABLE author (id INT PRIMARY KEY, name VARCHAR(60));
+CREATE VIEW book_list AS SELECT b.title, a.name AS author FROM book b JOIN author a ON a.id = b.author_id;
+DELIMITER //
+CREATE TRIGGER book_title BEFORE INSERT ON book FOR EACH ROW
+BEGIN
+    SET NEW.title = TRIM(NEW.title);
+END//
+CREATE PROCEDURE count_books(OUT n INT)
+BEGIN
+    SELECT COUNT(*) INTO n FROM book;
+END//
+DELIMITER ;
+INSERT INTO book VALUES (1, 'Seobe', 1);`;
+    const model = parse(sql);
+    assert.equal(model.hasSyntaxError, false);
+    assert.deepEqual(model.tables.map((t) => t.name), ['book', 'author']);
+    assert.deepEqual(model.views.map((v) => [v.name, v.columns, v.tables]),
+        [['book_list', ['title', 'author'], ['book', 'author']]]);
+    assert.deepEqual(model.triggers.map((t) => [t.name, t.table, t.timing, t.event]),
+        [['book_title', 'book', 'BEFORE', 'INSERT']]);
+    assert.deepEqual(model.routines.map((r) => [r.kind, r.name]), [['procedure', 'count_books']]);
+    // The INSERT after DELIMITER ; is a statement of its own.
+    assert.equal(model.inserts.length, 1);
+    const dropped = parse(`${sql}\nDROP VIEW book_list;\nDROP TRIGGER IF EXISTS book_title;`);
+    assert.equal(dropped.views.length, 0);
+    assert.equal(dropped.triggers.length, 0);
+});

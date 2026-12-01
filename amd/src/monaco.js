@@ -27,87 +27,9 @@ import {getStrings} from 'core/str';
 import {component, languages, defaultLanguage} from './common';
 import {registerAssist} from './intellisense';
 import {registerHover} from './hover';
+import {announceChanges, getPrefs, lineHeightFor, onPrefsChange, toggleWrap, zoom} from './editorprefs';
 
-const LINE_HEIGHT = 19;
 const PADDING = 8;
-const FONT_SIZE = 14;
-
-/** Font sizes of the zoom steps (Ctrl + mouse wheel, Ctrl + plus / minus, Ctrl + 0 for the default). */
-const ZOOM_SIZES = [10, 11, 12, 13, 14, 16, 18, 20, 22, 24, 28, 32];
-const STORE_ZOOM = 'tiny_codelab_zoom';
-const STORE_WRAP = 'tiny_codelab_wrap';
-
-/**
- * Read a remembered value of this browser (private windows can refuse the storage).
- *
- * @param {string} key
- * @returns {?string}
- */
-const recall = (key) => {
-    try {
-        return window.localStorage.getItem(key);
-    } catch (e) {
-        return null;
-    }
-};
-
-/**
- * Remember a value in this browser.
- *
- * @param {string} key
- * @param {string} value
- */
-const remember = (key, value) => {
-    try {
-        window.localStorage.setItem(key, value);
-    } catch (e) {
-        // Nothing to do: the setting only lasts until the page is left.
-    }
-};
-
-/**
- * Editor settings that every editor on the page shares: zoom and word wrap.
- *
- * @type {{fontSize: number, wrap: boolean, editors: Set<function(): void>}}
- */
-const shared = {
-    fontSize: ZOOM_SIZES.includes(Number(recall(STORE_ZOOM))) ? Number(recall(STORE_ZOOM)) : FONT_SIZE,
-    wrap: recall(STORE_WRAP) === '1',
-    editors: new Set(),
-};
-
-/**
- * Line height that goes with a font size.
- *
- * @param {number} fontSize
- * @returns {number}
- */
-const lineHeightFor = (fontSize) => Math.round(fontSize * LINE_HEIGHT / FONT_SIZE);
-
-/**
- * Change the font size of all editors on the page by some zoom steps, or back to the default (0).
- *
- * @param {number} steps
- */
-const zoom = (steps) => {
-    const index = ZOOM_SIZES.indexOf(shared.fontSize);
-    const next = steps === 0 ? FONT_SIZE : ZOOM_SIZES[Math.min(Math.max(index + steps, 0), ZOOM_SIZES.length - 1)];
-    if (next === shared.fontSize) {
-        return;
-    }
-    shared.fontSize = next;
-    remember(STORE_ZOOM, String(next));
-    shared.editors.forEach((update) => update());
-};
-
-/**
- * Turn word wrap on or off in all editors on the page.
- */
-const toggleWrap = () => {
-    shared.wrap = !shared.wrap;
-    remember(STORE_WRAP, shared.wrap ? '1' : '0');
-    shared.editors.forEach((update) => update());
-};
 
 /**
  * Address of the frame page; jsrev makes browsers load a new copy after an upgrade.
@@ -438,7 +360,8 @@ export const createEditor = async(container, options = {}) => {
     frame.style.width = '100%';
     frame.style.border = '0';
     frame.style.display = 'block';
-    let lineHeight = lineHeightFor(shared.fontSize);
+    announceChanges();
+    let lineHeight = lineHeightFor(getPrefs().fontSize, getPrefs().spacing);
     frame.style.height = `${Math.min(Math.max(lines, minLines), maxLines) * lineHeight + PADDING}px`;
     const ready = frameReady(frame);
     frame.src = frameUrl();
@@ -461,9 +384,9 @@ export const createEditor = async(container, options = {}) => {
         automaticLayout: true,
         minimap: {enabled: false},
         scrollBeyondLastLine: false,
-        fontSize: shared.fontSize,
+        fontSize: getPrefs().fontSize,
         lineHeight,
-        wordWrap: shared.wrap ? 'on' : 'off',
+        wordWrap: getPrefs().wrap ? 'on' : 'off',
         mouseWheelZoom: false,
         stickyScroll: {enabled: true, maxLineCount: 3},
         bracketPairColorization: {enabled: true},
@@ -505,7 +428,7 @@ export const createEditor = async(container, options = {}) => {
     [[keys.Equal, 1], [keys.NumpadAdd, 1], [keys.Minus, -1], [keys.NumpadSubtract, -1], [keys.Digit0, 0], [keys.Numpad0, 0]]
         .forEach(([key, steps]) => editor.addCommand(ctrl | key, () => zoom(steps)));
     // Alt+Z turns word wrap on and off, as in Visual Studio Code.
-    editor.addCommand(monaco.KeyMod.Alt | keys.KeyZ, toggleWrap);
+    editor.addCommand(monaco.KeyMod.Alt | keys.KeyZ, () => toggleWrap());
     /* eslint-enable no-bitwise */
     const onWheel = (e) => {
         if (!e.ctrlKey && !e.metaKey) {
@@ -539,16 +462,17 @@ export const createEditor = async(container, options = {}) => {
     }
     const applyShared = () => {
         const previous = lineHeight;
-        lineHeight = lineHeightFor(shared.fontSize);
+        const prefs = getPrefs();
+        lineHeight = lineHeightFor(prefs.fontSize, prefs.spacing);
         if (fixedHeight === null && options.autoHeight === false) {
             // A block of a fixed number of lines keeps its number of lines.
             const height = parseFloat(normalHeight) || 0;
             normalHeight = `${Math.round((height - PADDING) * lineHeight / previous) + PADDING}px`;
         }
-        editor.updateOptions({fontSize: shared.fontSize, lineHeight, wordWrap: shared.wrap ? 'on' : 'off'});
+        editor.updateOptions({fontSize: prefs.fontSize, lineHeight, wordWrap: prefs.wrap ? 'on' : 'off'});
         resize();
     };
-    shared.editors.add(applyShared);
+    const stopShared = onPrefsChange(applyShared);
 
     const current = editor.createDecorationsCollection();
 
@@ -618,7 +542,7 @@ export const createEditor = async(container, options = {}) => {
         },
         dispose: () => {
             bp.close();
-            shared.editors.delete(applyShared);
+            stopShared();
             win.removeEventListener('wheel', onWheel, {capture: true});
             editor.dispose();
             frame.remove();
@@ -642,7 +566,7 @@ export const createEditor = async(container, options = {}) => {
 export const createDiffEditor = async(container, options = {}) => {
     const lang = languages[options.lang] || languages[defaultLanguage];
     const theme = resolveTheme(options.theme || 'auto');
-    const lineHeight = lineHeightFor(shared.fontSize);
+    const lineHeight = lineHeightFor(getPrefs().fontSize, getPrefs().spacing);
     const maxLines = Math.max(
         String(options.original || '').split('\n').length,
         String(options.modified || '').split('\n').length,
@@ -670,9 +594,9 @@ export const createDiffEditor = async(container, options = {}) => {
         useInlineViewWhenSpaceIsLimited: true,
         minimap: {enabled: false},
         scrollBeyondLastLine: false,
-        fontSize: shared.fontSize,
+        fontSize: getPrefs().fontSize,
         lineHeight,
-        wordWrap: shared.wrap ? 'on' : 'off',
+        wordWrap: getPrefs().wrap ? 'on' : 'off',
     });
     diffEditor.setModel({original: originalModel, modified: modifiedModel});
 

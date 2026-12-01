@@ -22,6 +22,7 @@
  */
 
 import ModalSaveCancel from 'core/modal_save_cancel';
+import {generateRows} from './sqlgen';
 import ModalEvents from 'core/modal_events';
 import Templates from 'core/templates';
 import {syncColumnKeyFlags} from './sqlddl';
@@ -381,8 +382,9 @@ export const openRelationModal = async({
  * @param {Object} options.table
  * @param {Object<string, string>} options.strings
  * @param {function(Array<Array<string>>): void} options.onSave
+ * @param {Array<Object>} [options.tables] all tables of the model, for the keys generated foreign keys take
  */
-export const openDataModal = async({table, strings, onSave}) => {
+export const openDataModal = async({table, strings, onSave, tables = []}) => {
     const body = await Templates.render('tiny_codelab/er_data_form', {
         tableName: table.name,
         columns: table.columns.map((c) => ({name: c.name, type: c.type})),
@@ -431,6 +433,18 @@ export const openDataModal = async({table, strings, onSave}) => {
     }
 
     root.querySelector('[data-action="add-row"]')?.addEventListener('click', () => appendRow());
+    // Generate rows from the names and types of the columns (tiny_codelab/sqlgen), after the rows there are.
+    root.querySelector('[data-action="generate"]')?.addEventListener('click', () => {
+        const count = Number(root.querySelector('[data-region="gen-count"]')?.value || 10);
+        const current = [...tbody.querySelectorAll('tr')].map((tr) => [...tr.querySelectorAll('input')].map((i) => i.value))
+            .filter((vals) => vals.some((v) => v !== ''));
+        tbody.querySelectorAll('tr').forEach((tr) => {
+            if ([...tr.querySelectorAll('input')].every((i) => i.value === '')) {
+                tr.remove();
+            }
+        });
+        generateRows({...table, rows: current, totalRows: current.length}, count, {tables}).forEach((r) => appendRow(r));
+    });
 
     modal.getRoot().on(ModalEvents.save, (e) => {
         e.preventDefault();

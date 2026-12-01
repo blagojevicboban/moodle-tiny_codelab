@@ -1,0 +1,53 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tiny_codelab/relalg
+
+    Relational algebra: an expression with buttons for the operator symbols, the SQL it becomes and its result on the
+    tables of the example (tiny_codelab/relalg).
+
+    Context variables required for this template:
+    * title - heading of the panel
+    * intro - how expressions are written
+    * expression - label of the expression field
+    * run - label of the button that translates and runs
+    * symbols - list of {sym, label}: the text a button inserts and the symbol it shows
+
+    Example context (json):
+    {
+        "title": "Relational algebra",
+        "intro": "Write an expression, for example π[title](σ[year > 1950](book)).",
+        "expression": "Expression",
+        "run": "Translate to SQL and run",
+        "symbols": [{"sym": "σ[]()", "label": "σ"}, {"sym": "⋈", "label": "⋈"}]
+    }
+}}
+<div class="tiny_codelab-relalg">
+    <div class="fw-bold">{{title}}</div>
+    <p class="small text-muted mb-2">{{intro}}</p>
+    <div class="btn-group btn-group-sm mb-1 flex-wrap" role="group" aria-label="{{title}}">
+        {{#symbols}}
+        <button type="button" class="btn btn-outline-secondary" data-action="ra-symbol" data-sym="{{sym}}">{{label}}</button>
+        {{/symbols}}
+    </div>
+    <label class="visually-hidden" for="tiny_codelab-relalg-{{uniqid}}">{{expression}}</label>
+    <textarea id="tiny_codelab-relalg-{{uniqid}}" class="form-control form-control-sm font-monospace mb-1" rows="2"
+        spellcheck="false" data-region="ra-input"></textarea>
+    <button type="button" class="btn btn-sm btn-primary mb-2" data-action="ra-run">{{run}}</button>
+    <pre class="tiny_codelab-sqlstep-query small mb-1" data-region="ra-sql" hidden></pre>
+    <pre class="tiny_codelab-sqlstep-output small mb-0" data-region="ra-result" aria-live="polite"></pre>
+</div>

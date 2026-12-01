@@ -21,6 +21,10 @@
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+import {getString} from 'core/str';
+import {component} from './common';
+import {setIcon} from './icons';
+import {downloadZip} from './zip';
 
 /** Display name of the main program tab for each CodeLab language. */
 const MAIN_FILES = {
@@ -134,6 +138,7 @@ export const languageForFile = (name, fallbackLang = 'plaintext') => {
  * @param {boolean} [options.readOnlyMain] whether the main tab is read-only
  * @param {boolean} [options.readOnlyFiles] whether companion file tabs are read-only
  * @param {string} [options.label] accessible label of the tablist
+ * @param {string} [options.zipName] name of the ZIP archive of the files (a button beside the tabs downloads it)
  * @returns {{bar: HTMLElement, select: function(number): void, getMain: function(): string,
  *     setMain: function(string): void, getFiles: function(): Array<{name: string, text: string}>,
  *     reset: function(): void, onMainChange: function(function(string): void): void}}
@@ -147,6 +152,7 @@ export const createFileTabs = ({
     readOnlyMain = false,
     readOnlyFiles = false,
     label = '',
+    zipName = 'codelab.zip',
 }) => {
     const names = [mainFileName(lang), ...files.map((f) => f.name)];
     const originals = [initialMain, ...files.map((f) => f.text)];
@@ -277,7 +283,17 @@ export const createFileTabs = ({
         };
     }
 
-    host.before(bar);
+    // The tabs and, beside them (not in the tablist), the download of all files as a ZIP archive.
+    const row = document.createElement('div');
+    row.className = 'tiny_codelab-filetabs-row';
+    const zip = document.createElement('button');
+    zip.type = 'button';
+    zip.className = 'btn btn-link btn-sm tiny_codelab-filetabs-zip';
+    setIcon(zip, 'download', 'ZIP');
+    getString('downloadzip', component).then((text) => setIcon(zip, 'download', text)).catch(() => null);
+    zip.addEventListener('click', () => downloadZip(names.map((name, i) => ({name, text: contents[i]})), zipName));
+    row.append(bar, zip);
+    host.before(row);
 
     return {
         bar,
