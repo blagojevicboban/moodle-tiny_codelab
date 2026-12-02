@@ -21,9 +21,19 @@ Jobe client.
 
 > **Live demo:** [demo.codelabedu.com](https://demo.codelabedu.com) (look around as a guest, or use `teacher` / `student` with password `Demo-2026`; reset every night)
 
-> **Video:** [CodeLab for Moodle in 2 minutes](https://youtu.be/BUF-3pVR1Rk) (live coding, the visual debugger, safe mode and auto-grading)
+> **Video:** [CodeLab for Moodle — Live Coding, Debugger, Memory View & Auto-Grading](https://youtu.be/gtgCy4W-2Dc)
 
 ![CodeLab for Moodle interactive demo](docs/screenshots/hero.gif)
+
+## Screenshots
+
+| Trees in Memory View | Weighted Graphs (Dijkstra) |
+|---|---|
+| ![Binary tree in memory view](docs/screenshots/binary-tree.png) | ![Graph Dijkstra in memory view](docs/screenshots/graph-dijkstra.png) |
+
+| Browser matplotlib Charts | Class View (Projector Mode) |
+|---|---|
+| ![matplotlib in the browser](docs/screenshots/matplotlib-chart.png) | ![Class view projector mode](docs/screenshots/class-view-projector.png) |
 
 ## Features
 
