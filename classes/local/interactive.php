@@ -130,7 +130,8 @@ class interactive {
         if (!in_array($lang, self::GRADED, true) || self::url() === '') {
             return false;
         }
-        $info = languages::server();
+        // Asked of the runner itself: on a site that grades the other languages on Jobe, languages::server() is Jobe's.
+        $info = languages::server(new runner_client());
         return !$info['ok'] || isset($info['versions'][$lang]);
     }
 

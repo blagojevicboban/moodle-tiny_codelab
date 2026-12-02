@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.45.1 (2026-12-02)
+
+- The language web is offered when the runner reports it, also on a site that grades the other languages on Jobe (the
+  languages of the runner itself are asked, and the list of the runner keeps web).
+
 ## 1.45.0 (2026-12-02)
 
 - The language web, only for grading: HTML/CSS/JS answers of qtype_codelab are checked with JavaScript assertions in

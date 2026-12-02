@@ -124,7 +124,7 @@ class runner_client extends jobe {
             return ['ok' => false, 'versions' => [], 'error' => "HTTP {$code}"];
         }
         $langs = array_values(array_intersect(
-            array_merge(array_keys(jobe::LANGUAGES), interactive::ONLY),
+            array_merge(array_keys(jobe::LANGUAGES), interactive::ONLY, interactive::GRADED),
             array_map('strval', (array) ($data['languages'] ?? []))
         ));
         // Runner 0.8.0 and newer also give the versions, as Jobe does.
