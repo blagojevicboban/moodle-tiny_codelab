@@ -42,7 +42,10 @@ class run extends external_api {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'contextid' => new external_value(PARAM_INT, 'Context of the page with the program'),
-            'lang' => new external_value(PARAM_ALPHA, 'Language: c, cpp, python, java, csharp, javascript, pascal, php, a language of the runner, or web (grading)'),
+            'lang' => new external_value(
+                PARAM_ALPHA,
+                'Language: c, cpp, python, java, csharp, javascript, pascal, php, one of the runner, or web (grading)'
+            ),
             'code' => new external_value(PARAM_RAW, 'Program'),
             'stdin' => new external_value(PARAM_RAW, 'Standard input', VALUE_DEFAULT, ''),
             'files' => new external_multiple_structure(
