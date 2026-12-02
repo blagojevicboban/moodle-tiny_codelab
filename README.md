@@ -23,6 +23,8 @@ Jobe client.
 
 > **Video:** [CodeLab for Moodle in 2 minutes](https://youtu.be/BUF-3pVR1Rk) (live coding, the visual debugger, safe mode and auto-grading)
 
+![CodeLab for Moodle interactive demo](docs/screenshots/hero.gif)
+
 ## Features
 
 - **Code editor** with syntax highlighting, line numbers, brackets and search, as in VS Code.
