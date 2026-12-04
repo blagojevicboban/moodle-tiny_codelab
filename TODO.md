@@ -18,6 +18,10 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 Veb deo (DOM, događaji, forme, canvas, fetch, React) je u `moodle-filter_weblab/TODO.md`; SQL u
 `moodle-filter_dblab/TODO.md`.
 
+**Pitanje za maintainera:** CodeLab ima svoj Web Lab (HTML/CSS/JS pregled od 1.24.0, ocenjivanje u jsdom-u na runner-u od
+1.45.0), a postoji i poseban plugin WebLab. Predlozi za Veb dizajn su upisani u WebLab; treba dogovoriti koji od ta dva
+je glavni za nastavu veba, da se isti posao ne radi dvaput.
+
 Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 
 ---
@@ -27,8 +31,8 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 | Potreba iz plana | CodeLab danas | Fali |
 |---|---|---|
 | JS osnove (promenljive, tipovi, grananje, petlje, funkcije, nizovi) | jezik `javascript` (Node.js na runner-u), šabloni „čitanje niza“ i poslednji | šabloni i primeri za sve teme plana: `switch`, `for…in`/`for…of`, `do…while`, objekti, `Set`, `Map`, stringovi, `Date` |
-| Node.js moduli (`import`/`export`, `require`) | jedan fajl | **više fajlova u primeru** (moduli), ulazni fajlovi za Node (kao za Python u pregledaču) |
-| `fs`, `path`, CSV | zavisi od runner-a (bubblewrap sandbox) | dokumentovano radno okruženje sa ulaznim fajlovima i prikazom izlaznih fajlova (kao „Files after a run“ za Python) |
+| Node.js moduli (`import`/`export`, `require`) | primeri sa više fajlova (1.23.0: kartice, prevođenje zajedno za C, C++, Java, C#), ulazni fajlovi na runner-u (1.22.0) | proveriti da li `import`/`require` drugog `.js` fajla primera radi na runner-u (fajl je u radnom folderu); ako ne, isto kao za C i Javu |
+| `fs`, `path`, CSV | ulazni fajlovi (do 5 × 64 KB) i lista izlaznih fajlova posle pokretanja (1.22.0) | primer i provera u qtype: sadržaj izlaznog fajla uz stdout |
 | NPM paketi | – | mala bela lista paketa unapred instaliranih na runner-u (npr. `csv-parse`, `dayjs`, `lodash`) **[dizajn]** |
 | async/await, Promise, događaji (`events`) | radi u Node-u | primeri; vremenski limit i redosled ispisa jasno prikazani |
 | Node HTTP server (Veb programiranje III) | – | **režim servera**: runner pokrene program, pošalje zadate HTTP zahteve i vrati odgovore **[dizajn]** |
@@ -46,13 +50,14 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 - Šabloni šifara (Cezar, Vižner, transpozicija kolona, Plejfer) u svim jezicima koji imaju šablone; ulaz: ključ i tekst.
 - Naslovi i opisi šablona kroz lang stringove (15 jezika).
 
-### K2: Više fajlova i fajlovi za Node (`M`) **[dizajn]**
+### K2: Node moduli i fajlovi (`S`)
 
-- Primer sa više fajlova (kartice u editoru: `main.js`, `math.js`, `data.csv`), `import`/`export` i `require` između
-  njih; runner dobija sve fajlove u radnom direktorijumu. Isto bi koristilo i Python (`import modul`) i C (više `.c`).
-- Ulazni fajlovi za Node na runner-u i prikaz izlaznih fajlova posle pokretanja (postoji za Python u pregledaču, commit
-  `a14699f`); vežba „pročitaj CSV, izračunaj, upiši rezultat u novi CSV“.
-- `qtype_codelab`: provera sadržaja izlaznog fajla uz stdout.
+Primeri sa više fajlova i ulazni/izlazni fajlovi već postoje (1.22.0, 1.23.0). Ostaje:
+
+- Proveriti na runner-u da `import`/`export` i `require` između `.js` (i `.ts`) fajlova istog primera rade; dodati test
+  u `codelab-runner` i primer „modul sa funkcijama + glavni program“.
+- Primer „pročitaj CSV, izračunaj, upiši rezultat u novi CSV“ (`fs`, `path`) za Node i Python.
+- `qtype_codelab`: provera sadržaja izlaznog fajla uz stdout, ako je još nema.
 
 ### K3: Režim HTTP servera za Node (`L`) **[dizajn]**
 
