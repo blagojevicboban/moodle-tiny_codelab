@@ -22,6 +22,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {TEMPLATES, TEMPLATE_KEYS, templatesFor} from '../amd/src/codetemplates.js';
 
 const strings = readFileSync(new URL('../lang/en/tiny_codelab.php', import.meta.url), 'utf8');
@@ -42,11 +43,50 @@ test('templates of every language: known keys, code, input with a final newline'
 
 test('the main languages have all templates, in order; SQL has database templates', () => {
     const progKeys = ['readarray', 'bubble', 'binary', 'matrix', 'record', 'recursion'];
+    const ciphers = ['cipher_caesar', 'cipher_vigenere', 'cipher_transposition', 'cipher_playfair'];
+    const topics = ['js_switch', 'js_loops', 'js_objects', 'js_strings', 'js_collections', 'js_date', 'js_async',
+        'js_events'];
     for (const lang of ['c', 'cpp', 'python', 'java', 'csharp']) {
-        assert.deepEqual(templatesFor(lang).map((t) => t.key), progKeys);
+        assert.deepEqual(templatesFor(lang).map((t) => t.key), [...progKeys, ...ciphers]);
     }
-    assert.deepEqual(templatesFor('pascal').map((t) => t.key), ['readarray', 'recursion']);
+    assert.deepEqual(templatesFor('javascript').map((t) => t.key), [...progKeys, ...topics, ...ciphers]);
+    for (const lang of ['php', 'pascal']) {
+        assert.deepEqual(templatesFor(lang).map((t) => t.key), ['readarray', 'recursion', ...ciphers]);
+    }
     assert.deepEqual(templatesFor('mysql').map((t) => t.key), ['sql_school', 'sql_library', 'sql_shop']);
+});
+
+/**
+ * Run a JavaScript template with its input, or with another one.
+ *
+ * @param {string} key
+ * @param {string} [stdin]
+ * @returns {string[]} The lines it prints.
+ */
+const runJs = (key, stdin) => {
+    const t = TEMPLATES.javascript[key];
+    const out = execFileSync(process.execPath, ['-e', t.code], {input: stdin ?? t.stdin, encoding: 'utf8'});
+    return out.trimEnd().split('\n');
+};
+
+test('every JavaScript template runs with its input', () => {
+    for (const {key} of templatesFor('javascript')) {
+        assert.ok(runJs(key).join('').length > 0, key);
+    }
+    assert.deepEqual(runJs('bubble'), ['1 3 4 8 9']);
+    assert.deepEqual(runJs('binary'), ['4']);
+    assert.deepEqual(runJs('matrix'), ['6', '15']);
+    assert.deepEqual(runJs('record'), ['Jelena 4.9']);
+});
+
+test('ciphers: known results, and decryption gives the text back', () => {
+    assert.deepEqual(runJs('cipher_caesar', '3\nAttack at dawn, xyz!\n'),
+        ['Dwwdfn dw gdzq, abc!', 'Attack at dawn, xyz!']);
+    assert.deepEqual(runJs('cipher_vigenere', 'LEMON\nATTACKATDAWN\n'), ['LXFOPVEFRNHR', 'ATTACKATDAWN']);
+    assert.deepEqual(runJs('cipher_transposition', 'ZEBRAS\nWe are discovered. Flee at once\n'),
+        ['EVLNACDTESEAROFODEECWIREE', 'WEAREDISCOVEREDFLEEATONCE']);
+    assert.deepEqual(runJs('cipher_playfair', 'playfair example\nHide the gold in the tree stump\n'),
+        ['BMODZBXDNABEKUDMUIXMMOUVIF', 'HIDETHEGOLDINTHETREXESTUMP']);
 });
 
 test('C keeps its escapes (printf with a newline)', () => {

@@ -15,17 +15,22 @@
 
 /**
  * Templates of the CodeLab dialog: small complete programs of school programming (reading an array, sorting, binary
- * search, a matrix, records, recursion) for each language, with an input that fits them. The names of the templates
- * are lang strings tpl_<key>; the code itself is the same in every language of the interface.
+ * search, a matrix, records, recursion, classic ciphers) for each language, with an input that fits them. JavaScript
+ * also has the topics of its lessons (switch, loops, objects, strings, collections, dates, async, events). The names of
+ * the templates are lang strings tpl_<key>; the code itself is the same in every language of the interface.
  *
  * @module     tiny_codelab/codetemplates
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import {CIPHER_TEMPLATES} from './ciphertemplates';
+
 /** Order of the templates in the list. */
 export const TEMPLATE_KEYS = [
     'readarray', 'bubble', 'binary', 'matrix', 'record', 'recursion',
+    'js_switch', 'js_loops', 'js_objects', 'js_strings', 'js_collections', 'js_date', 'js_async', 'js_events',
+    'cipher_caesar', 'cipher_vigenere', 'cipher_transposition', 'cipher_playfair',
     'sql_school', 'sql_library', 'sql_shop',
 ];
 
@@ -34,7 +39,7 @@ const BINARY_IN = '7\n2 5 8 12 16 23 38\n16\n';
 const MATRIX_IN = '2 3\n1 2 3\n4 5 6\n';
 
 /** @type {Object<string, Object<string, {code: string, stdin: string}>>} */
-export const TEMPLATES = {
+const PROGRAMS = {
     c: {
         readarray: {stdin: ARRAY_IN, code: String.raw`#include <stdio.h>
 
@@ -670,6 +675,64 @@ const a = lines[1].trim().split(/\s+/).slice(0, n).map(Number);
 const sum = a.reduce((s, x) => s + x, 0);
 console.log(sum, Math.min(...a), Math.max(...a));
 `},
+        bubble: {stdin: ARRAY_IN, code: String.raw`const lines = require('fs').readFileSync(0, 'utf8').split('\n');
+const n = Number(lines[0]);
+const a = lines[1].trim().split(/\s+/).slice(0, n).map(Number);
+for (let i = 0; i < n - 1; i++) {
+    for (let j = 0; j < n - 1 - i; j++) {
+        if (a[j] > a[j + 1]) {
+            [a[j], a[j + 1]] = [a[j + 1], a[j]];
+        }
+    }
+}
+console.log(a.join(' '));
+`},
+        binary: {stdin: BINARY_IN, code: String.raw`const lines = require('fs').readFileSync(0, 'utf8').split('\n');
+const n = Number(lines[0]);
+const a = lines[1].trim().split(/\s+/).slice(0, n).map(Number);
+const x = Number(lines[2]);
+let low = 0;
+let high = n - 1;
+let found = -1;
+while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    if (a[mid] === x) {
+        found = mid;
+        break;
+    } else if (a[mid] < x) {
+        low = mid + 1;
+    } else {
+        high = mid - 1;
+    }
+}
+console.log(found);
+`},
+        matrix: {stdin: MATRIX_IN, code: String.raw`const lines = require('fs').readFileSync(0, 'utf8').split('\n');
+const [rows, cols] = lines[0].trim().split(/\s+/).map(Number);
+const m = [];
+for (let i = 1; i <= rows; i++) {
+    m.push(lines[i].trim().split(/\s+/).slice(0, cols).map(Number));
+}
+for (const row of m) {
+    console.log(row.reduce((sum, x) => sum + x, 0));
+}
+`},
+        record: {stdin: '', code: String.raw`class Student {
+    constructor(name, grade) {
+        this.name = name;
+        this.grade = grade;
+    }
+}
+
+const students = [new Student('Ana', 4.5), new Student('Marko', 3.8), new Student('Jelena', 4.9)];
+let best = students[0];
+for (const s of students) {
+    if (s.grade > best.grade) {
+        best = s;
+    }
+}
+console.log(best.name, best.grade);
+`},
         recursion: {stdin: '5\n', code: String.raw`const n = Number(require('fs').readFileSync(0, 'utf8').trim());
 
 function factorial(k) {
@@ -680,6 +743,199 @@ function factorial(k) {
 }
 
 console.log(factorial(n));
+`},
+        'js_switch': {stdin: '6\n', code: String.raw`const day = Number(require('fs').readFileSync(0, 'utf8').trim());
+
+switch (day) {
+    case 1:
+        console.log('Monday');
+        break;
+    case 2:
+        console.log('Tuesday');
+        break;
+    case 3:
+        console.log('Wednesday');
+        break;
+    case 4:
+        console.log('Thursday');
+        break;
+    case 5:
+        console.log('Friday');
+        break;
+    case 6:
+    case 7:
+        console.log('Weekend');
+        break;
+    default:
+        console.log('Unknown day');
+}
+`},
+        'js_loops': {stdin: ARRAY_IN, code: String.raw`const lines = require('fs').readFileSync(0, 'utf8').split('\n');
+const a = lines[1].trim().split(/\s+/).map(Number);
+
+// for: when the index is needed.
+let sum = 0;
+for (let i = 0; i < a.length; i++) {
+    sum += a[i];
+}
+console.log('sum:', sum);
+
+// for...of goes through the values of an array.
+let max = a[0];
+for (const x of a) {
+    if (x > max) {
+        max = x;
+    }
+}
+console.log('max:', max);
+
+// for...in goes through the keys of an object.
+const grades = {math: 5, physics: 4, english: 3};
+for (const subject in grades) {
+    console.log(subject, grades[subject]);
+}
+
+// while: the condition is checked before each pass.
+let n = a[0];
+let digits = 0;
+while (n > 0) {
+    n = Math.floor(n / 10);
+    digits++;
+}
+console.log('digits of the first number:', digits);
+
+// do...while: the body runs at least once.
+let power = 1;
+do {
+    power *= 2;
+} while (power < sum);
+console.log('first power of 2 not less than the sum:', power);
+`},
+        'js_objects': {stdin: '', code: String.raw`const book = {
+    title: 'Na Drini cuprija',
+    author: 'Ivo Andric',
+    year: 1945,
+    age(now) {
+        return now - this.year;
+    },
+};
+
+console.log(book.title, '-', book['author']);
+console.log('age:', book.age(2026));
+
+book.pages = 400;
+delete book.year;
+console.log(Object.keys(book).join(', '));
+
+const {title, pages} = book;
+console.log(title, pages);
+
+const copy = {...book, title: 'Prokleta avlija'};
+console.log(copy.title, '|', book.title);
+
+console.log(JSON.stringify({title, pages}));
+`},
+        // Lines in quotes: the template literal of this program cannot stand inside one.
+        'js_strings': {stdin: 'Programming is a skill that is learned\n', code: [
+            'const text = require(\'fs\').readFileSync(0, \'utf8\').trim();',
+            'const words = text.split(/\\s+/);',
+            '',
+            'console.log(\'length:\', text.length);',
+            'console.log(\'words:\', words.length);',
+            'console.log(text.toUpperCase());',
+            'console.log(\'first word:\', words[0]);',
+            'console.log(\'contains "is":\', text.includes(\'is\'));',
+            'console.log(text.replaceAll(\'is\', \'IS\'));',
+            'console.log(\'reversed:\', [...text].reverse().join(\'\'));',
+            '',
+            'const longest = words.reduce((a, b) => (b.length > a.length ? b : a));',
+            '// A template literal puts values into a string.',
+            'console.log(`longest word: ${longest} (${longest.length} letters)`);',
+            '',
+        ].join('\n')},
+        'js_collections': {stdin: 'red green blue green red green\n', code: String.raw`// Input: words in one line.
+const words = require('fs').readFileSync(0, 'utf8').trim().split(/\s+/);
+
+// A Set keeps each value once.
+const unique = new Set(words);
+console.log('different words:', unique.size);
+console.log([...unique].join(' '));
+console.log('has blue:', unique.has('blue'));
+
+// A Map keeps pairs of a key and a value, in the order of insertion.
+const count = new Map();
+for (const w of words) {
+    count.set(w, (count.get(w) || 0) + 1);
+}
+for (const [word, times] of count) {
+    console.log(word, times);
+}
+
+const sorted = [...count].sort((a, b) => b[1] - a[1]);
+console.log('most frequent:', sorted[0][0]);
+`},
+        'js_date': {stdin: '2026-12-04\n', code: String.raw`// Input: a date as YYYY-MM-DD.
+const [y, m, d] = require('fs').readFileSync(0, 'utf8').trim().split('-').map(Number);
+
+// Months are counted from 0. UTC keeps the result the same in every time zone.
+const date = new Date(Date.UTC(y, m - 1, d));
+const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+console.log(date.toISOString().slice(0, 10), 'is a', days[date.getUTCDay()]);
+
+const newYear = new Date(Date.UTC(y + 1, 0, 1));
+const msPerDay = 24 * 60 * 60 * 1000;
+console.log('days to the new year:', (newYear - date) / msPerDay);
+
+const later = new Date(date);
+later.setUTCDate(later.getUTCDate() + 100);
+console.log('100 days later:', later.toISOString().slice(0, 10));
+`},
+        'js_async': {stdin: '', code: String.raw`// A promise that is fulfilled with a value after some milliseconds.
+const delay = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
+
+const fail = (ms) => new Promise((resolve, reject) => setTimeout(() => reject(new Error('no answer')), ms));
+
+async function main() {
+    // One after the other: the times add up.
+    console.log(await delay(100, 'first'));
+    console.log(await delay(50, 'second'));
+
+    // At the same time: as long as the slowest one, results in the order of the list.
+    const all = await Promise.all([delay(100, 'A'), delay(50, 'B')]);
+    console.log(all.join(' '));
+
+    try {
+        await fail(10);
+    } catch (e) {
+        console.log('error:', e.message);
+    }
+}
+
+main().then(() => console.log('done'));
+console.log('main has started');
+`},
+        'js_events': {stdin: '', code: String.raw`const EventEmitter = require('events');
+
+class Thermometer extends EventEmitter {
+    measure(value) {
+        this.emit('value', value);
+        if (value > 30) {
+            this.emit('hot', value);
+        }
+    }
+}
+
+const t = new Thermometer();
+t.on('value', (v) => console.log('measured', v));
+// once: the listener runs only the first time.
+t.once('hot', (v) => console.log('warning, hot:', v));
+t.on('error', (e) => console.log('error:', e.message));
+
+for (const v of [22, 31, 35]) {
+    t.measure(v);
+}
+t.emit('error', new Error('the sensor is not connected'));
+console.log('listeners of value:', t.listenerCount('value'));
 `},
     },
     php: {
@@ -903,6 +1159,10 @@ ORDER BY o.order_date;
         },
     },
 };
+
+/** @type {Object<string, Object<string, {code: string, stdin: string}>>} The programs and the ciphers of a language. */
+export const TEMPLATES = Object.fromEntries(Object.entries(PROGRAMS)
+    .map(([lang, list]) => [lang, {...list, ...CIPHER_TEMPLATES[lang]}]));
 
 /**
  * The templates of a language, in their order.
