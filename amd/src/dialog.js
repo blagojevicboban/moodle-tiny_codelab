@@ -27,7 +27,7 @@ import {getString, getStrings} from 'core/str';
 import {getContextId} from 'editor_tiny/options';
 import {component, languages, defaultLanguage, setupLanguages, browserOnlyLanguages, defaultTheme, MAX_FILES,
     filesProblem, cStandards, cppStandards} from './common';
-import {TEMPLATE_KEYS, templatesFor} from './codetemplates';
+import {TEMPLATE_KEYS, templatesFor, filesToAdd} from './codetemplates';
 import {readBlock, blockHtml, isBlock, stdinOf, setupOf, erLayoutOf, filesOf, newBlockId} from './embed';
 import {parseLayoutMap, serializeLayoutMap} from './sqlddl';
 import {createEditor} from './monaco';
@@ -406,6 +406,12 @@ export const openDialog = async(editor) => {
             }
         } else {
             code.insertText(chosen.code);
+        }
+        // The files the program of the template reads or imports.
+        const added = filesToAdd(chosen, files(), MAX_FILES);
+        if (added.length) {
+            added.forEach((file) => addFile(file));
+            region('filesfield').open = true;
         }
     });
 

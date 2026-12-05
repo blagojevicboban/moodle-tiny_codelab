@@ -21,9 +21,11 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {TEMPLATES, TEMPLATE_KEYS, templatesFor} from '../amd/src/codetemplates.js';
+import {TEMPLATES, TEMPLATE_KEYS, templatesFor, filesToAdd} from '../amd/src/codetemplates.js';
 
 const strings = readFileSync(new URL('../lang/en/tiny_codelab.php', import.meta.url), 'utf8');
 
@@ -47,9 +49,11 @@ test('the main languages have all templates, in order; SQL has database template
     const topics = ['js_switch', 'js_loops', 'js_objects', 'js_strings', 'js_collections', 'js_date', 'js_async',
         'js_events'];
     for (const lang of ['c', 'cpp', 'python', 'java', 'csharp']) {
-        assert.deepEqual(templatesFor(lang).map((t) => t.key), [...progKeys, ...ciphers]);
+        const files = lang === 'python' ? ['csvfile'] : [];
+        assert.deepEqual(templatesFor(lang).map((t) => t.key), [...progKeys, ...files, ...ciphers]);
     }
-    assert.deepEqual(templatesFor('javascript').map((t) => t.key), [...progKeys, ...topics, ...ciphers]);
+    assert.deepEqual(templatesFor('javascript').map((t) => t.key),
+        [...progKeys, ...topics, 'modules', 'csvfile', ...ciphers]);
     for (const lang of ['php', 'pascal']) {
         assert.deepEqual(templatesFor(lang).map((t) => t.key), ['readarray', 'recursion', ...ciphers]);
     }
@@ -65,8 +69,15 @@ test('the main languages have all templates, in order; SQL has database template
  */
 const runJs = (key, stdin) => {
     const t = TEMPLATES.javascript[key];
-    const out = execFileSync(process.execPath, ['-e', t.code], {input: stdin ?? t.stdin, encoding: 'utf8'});
-    return out.trimEnd().split('\n');
+    const dir = mkdtempSync(join(tmpdir(), 'codelab-tpl-'));
+    try {
+        writeFileSync(join(dir, 'main.js'), t.code);
+        (t.files || []).forEach((f) => writeFileSync(join(dir, f.name), f.text));
+        const out = execFileSync(process.execPath, ['main.js'], {cwd: dir, input: stdin ?? t.stdin, encoding: 'utf8'});
+        return out.trimEnd().split('\n');
+    } finally {
+        rmSync(dir, {recursive: true, force: true});
+    }
 };
 
 test('every JavaScript template runs with its input', () => {
@@ -91,4 +102,26 @@ test('ciphers: known results, and decryption gives the text back', () => {
 
 test('C keeps its escapes (printf with a newline)', () => {
     assert.ok(TEMPLATES.c.readarray.code.includes('printf("%d %d %d\\n"'));
+});
+
+test('templates with files: names a block keeps, a module that is imported, a CSV that is read', () => {
+    for (const list of Object.values(TEMPLATES)) {
+        for (const t of Object.values(list)) {
+            for (const f of t.files || []) {
+                assert.match(f.name, /^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)?$/);
+                assert.ok(f.text.endsWith('\n'), f.name);
+            }
+        }
+    }
+    assert.deepEqual(runJs('modules'), ['circle: 28.27', 'square around it: 36']);
+    assert.deepEqual(runJs('csvfile'),
+        ['name average', 'Ana 4.67', 'Marko 3.67', 'Jelena 4.67', 'written: grades_average.csv']);
+});
+
+test('the files of a template are added when their names are free and there is room', () => {
+    const template = {files: [{name: 'a.js', text: '1\n'}, {name: 'b.js', text: '2\n'}]};
+    assert.deepEqual(filesToAdd(template, [], 5).map((f) => f.name), ['a.js', 'b.js']);
+    assert.deepEqual(filesToAdd(template, [{name: 'a.js'}], 5).map((f) => f.name), ['b.js']);
+    assert.deepEqual(filesToAdd(template, [{name: 'x'}], 2).map((f) => f.name), ['a.js']);
+    assert.deepEqual(filesToAdd({}, [], 5), []);
 });
