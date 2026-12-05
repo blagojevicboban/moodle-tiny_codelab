@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = '密码：凯撒密码';
 $string['tpl_cipher_playfair'] = '密码：Playfair 密码';
 $string['tpl_cipher_transposition'] = '密码：列换位密码';
 $string['tpl_cipher_vigenere'] = '密码：维吉尼亚密码';
+$string['tpl_cs_linq'] = 'LINQ：筛选、排序、分组';
 $string['tpl_csvfile'] = '文件：读写 CSV';
 $string['tpl_js_async'] = 'Promise 与 async/await';
 $string['tpl_js_collections'] = '集合：Set 和 Map';

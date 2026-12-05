@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = 'Titkosítás: Caesar';
 $string['tpl_cipher_playfair'] = 'Titkosítás: Playfair';
 $string['tpl_cipher_transposition'] = 'Titkosítás: oszlopos transzpozíció';
 $string['tpl_cipher_vigenere'] = 'Titkosítás: Vigenère';
+$string['tpl_cs_linq'] = 'LINQ: szűrés, rendezés, csoportosítás';
 $string['tpl_csvfile'] = 'Fájlok: CSV olvasása és írása';
 $string['tpl_js_async'] = 'Promise és async/await';
 $string['tpl_js_collections'] = 'Gyűjtemények: Set és Map';

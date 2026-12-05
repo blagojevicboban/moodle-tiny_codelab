@@ -188,10 +188,10 @@ the user and is told never to write the fix. A limit per user and hour (10 by de
 **Templates** (dialog): a list beside the language inserts a small complete program with a fitting input: reading an
 array, bubble sort, binary search, a matrix, records and recursion (C, C++, Python, Java, C#, JavaScript; PHP and
 Pascal the first and the last). JavaScript also has switch, loops, objects, strings, Set and Map, dates, Promise with
-async/await, events and a program of two modules; JavaScript and Python one that reads a CSV file and writes another
-(such a template also adds its files). All these languages have the ciphers Caesar, Vigenère, columnar transposition
-and Playfair, which read a key and a text and print the encrypted and the decrypted text. An empty editor gets the
-template, otherwise it goes in at the cursor.
+async/await and events; C# has LINQ; JavaScript and Python have a program of two modules and one that reads a CSV file
+and writes another (such templates also add their files). All these languages have the ciphers Caesar, Vigenère,
+columnar transposition and Playfair, which read a key and a text and print the encrypted and the decrypted text. An
+empty editor gets the template, otherwise it goes in at the cursor.
 
 **Turtle graphics** (Python in the browser): `import turtle` draws under the console, as with the standard module
 (forward, left, circle, goto, penup, color, begin_fill, dot, write, Turtle objects, Screen with bgcolor). Lines are

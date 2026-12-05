@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = 'Chiffre: Caesar';
 $string['tpl_cipher_playfair'] = 'Chiffre: Playfair';
 $string['tpl_cipher_transposition'] = 'Chiffre: Spaltentransposition';
 $string['tpl_cipher_vigenere'] = 'Chiffre: Vigenère';
+$string['tpl_cs_linq'] = 'LINQ: filtern, sortieren, gruppieren';
 $string['tpl_csvfile'] = 'Dateien: CSV lesen und schreiben';
 $string['tpl_js_async'] = 'Promise und async/await';
 $string['tpl_js_collections'] = 'Sammlungen: Set und Map';

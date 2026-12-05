@@ -49,8 +49,8 @@ test('the main languages have all templates, in order; SQL has database template
     const topics = ['js_switch', 'js_loops', 'js_objects', 'js_strings', 'js_collections', 'js_date', 'js_async',
         'js_events'];
     for (const lang of ['c', 'cpp', 'python', 'java', 'csharp']) {
-        const files = lang === 'python' ? ['csvfile'] : [];
-        assert.deepEqual(templatesFor(lang).map((t) => t.key), [...progKeys, ...files, ...ciphers]);
+        const more = {python: ['modules', 'csvfile'], csharp: ['cs_linq']}[lang] || [];
+        assert.deepEqual(templatesFor(lang).map((t) => t.key), [...progKeys, ...more, ...ciphers]);
     }
     assert.deepEqual(templatesFor('javascript').map((t) => t.key),
         [...progKeys, ...topics, 'modules', 'csvfile', ...ciphers]);

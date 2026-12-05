@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = 'Шифр Цезаря';
 $string['tpl_cipher_playfair'] = 'Шифр Плейфера';
 $string['tpl_cipher_transposition'] = 'Шифр столбцовой перестановки';
 $string['tpl_cipher_vigenere'] = 'Шифр Виженера';
+$string['tpl_cs_linq'] = 'LINQ: фильтрация, сортировка, группировка';
 $string['tpl_csvfile'] = 'Файлы: чтение и запись CSV';
 $string['tpl_js_async'] = 'Promise и async/await';
 $string['tpl_js_collections'] = 'Коллекции: Set и Map';

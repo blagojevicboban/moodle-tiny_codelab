@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = '암호: 카이사르';
 $string['tpl_cipher_playfair'] = '암호: 플레이페어';
 $string['tpl_cipher_transposition'] = '암호: 열 전치';
 $string['tpl_cipher_vigenere'] = '암호: 비즈네르';
+$string['tpl_cs_linq'] = 'LINQ: 필터링, 정렬, 그룹화';
 $string['tpl_csvfile'] = '파일: CSV 읽기와 쓰기';
 $string['tpl_js_async'] = 'Promise와 async/await';
 $string['tpl_js_collections'] = '컬렉션: Set과 Map';

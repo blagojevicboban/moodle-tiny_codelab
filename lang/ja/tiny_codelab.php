@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = '暗号：シーザー暗号';
 $string['tpl_cipher_playfair'] = '暗号：プレイフェア暗号';
 $string['tpl_cipher_transposition'] = '暗号：列転置式暗号';
 $string['tpl_cipher_vigenere'] = '暗号：ヴィジュネル暗号';
+$string['tpl_cs_linq'] = 'LINQ：抽出、並べ替え、グループ化';
 $string['tpl_csvfile'] = 'ファイル：CSV の読み書き';
 $string['tpl_js_async'] = 'Promise と async/await';
 $string['tpl_js_collections'] = 'コレクション：Set と Map';

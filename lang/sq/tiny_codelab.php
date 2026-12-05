@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = 'Shifra: e Cezarit';
 $string['tpl_cipher_playfair'] = 'Shifra: Playfair';
 $string['tpl_cipher_transposition'] = 'Shifra: transpozicion me kolona';
 $string['tpl_cipher_vigenere'] = 'Shifra: Vigenère';
+$string['tpl_cs_linq'] = 'LINQ: filtrimi, renditja, grupimi';
 $string['tpl_csvfile'] = 'Skedarët: leximi dhe shkrimi i CSV';
 $string['tpl_js_async'] = 'Promise dhe async/await';
 $string['tpl_js_collections'] = 'Koleksione: Set dhe Map';

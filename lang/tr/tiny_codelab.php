@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = 'Şifre: Sezar';
 $string['tpl_cipher_playfair'] = 'Şifre: Playfair';
 $string['tpl_cipher_transposition'] = 'Şifre: sütun yer değiştirme';
 $string['tpl_cipher_vigenere'] = 'Şifre: Vigenère';
+$string['tpl_cs_linq'] = 'LINQ: süzme, sıralama, gruplama';
 $string['tpl_csvfile'] = 'Dosyalar: CSV okuma ve yazma';
 $string['tpl_js_async'] = 'Promise ve async/await';
 $string['tpl_js_collections'] = 'Koleksiyonlar: Set ve Map';

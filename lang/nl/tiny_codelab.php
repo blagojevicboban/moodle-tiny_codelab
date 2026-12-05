@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = 'Versleuteling: Caesar';
 $string['tpl_cipher_playfair'] = 'Versleuteling: Playfair';
 $string['tpl_cipher_transposition'] = 'Versleuteling: kolomtranspositie';
 $string['tpl_cipher_vigenere'] = 'Versleuteling: Vigenère';
+$string['tpl_cs_linq'] = 'LINQ: filteren, sorteren, groeperen';
 $string['tpl_csvfile'] = 'Bestanden: CSV lezen en schrijven';
 $string['tpl_js_async'] = 'Promise en async/await';
 $string['tpl_js_collections'] = 'Verzamelingen: Set en Map';

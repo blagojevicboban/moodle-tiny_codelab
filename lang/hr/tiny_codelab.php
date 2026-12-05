@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = 'Šifra: Cezarova';
 $string['tpl_cipher_playfair'] = 'Šifra: Playfairova';
 $string['tpl_cipher_transposition'] = 'Šifra: transpozicija stupaca';
 $string['tpl_cipher_vigenere'] = 'Šifra: Vigenèreova';
+$string['tpl_cs_linq'] = 'LINQ: filtriranje, sortiranje, grupiranje';
 $string['tpl_csvfile'] = 'Datoteke: čitanje i pisanje CSV-a';
 $string['tpl_js_async'] = 'Promise i async/await';
 $string['tpl_js_collections'] = 'Kolekcije: Set i Map';

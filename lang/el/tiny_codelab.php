@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = 'Κρυπτογράφηση: Καίσαρα';
 $string['tpl_cipher_playfair'] = 'Κρυπτογράφηση: Playfair';
 $string['tpl_cipher_transposition'] = 'Κρυπτογράφηση: αναδιάταξη στηλών';
 $string['tpl_cipher_vigenere'] = 'Κρυπτογράφηση: Vigenère';
+$string['tpl_cs_linq'] = 'LINQ: φιλτράρισμα, ταξινόμηση, ομαδοποίηση';
 $string['tpl_csvfile'] = 'Αρχεία: ανάγνωση και εγγραφή CSV';
 $string['tpl_js_async'] = 'Promise και async/await';
 $string['tpl_js_collections'] = 'Συλλογές: Set και Map';
