@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = 'Szyfr: Cezara';
 $string['tpl_cipher_playfair'] = 'Szyfr: Playfaira';
 $string['tpl_cipher_transposition'] = 'Szyfr: przestawieniowy kolumnowy';
 $string['tpl_cipher_vigenere'] = 'Szyfr: Vigenère\'a';
+$string['tpl_cs_linq'] = 'LINQ: filtrowanie, sortowanie, grupowanie';
 $string['tpl_csvfile'] = 'Pliki: odczyt i zapis CSV';
 $string['tpl_js_async'] = 'Promise i async/await';
 $string['tpl_js_collections'] = 'Kolekcje: Set i Map';

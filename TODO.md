@@ -30,12 +30,10 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 
 | Potreba iz plana | CodeLab danas | Fali |
 |---|---|---|
-| Python moduli (`import` drugog fajla primera) | primeri sa više fajlova; na runner-u rade moduli za JS i TS | `import` drugog `.py` fajla na runner-u ne radi (fajl je samo u radnom folderu); staviti ga i pored programa, kao za JS |
 | NPM paketi | – | mala bela lista paketa unapred instaliranih na runner-u (npr. `csv-parse`, `dayjs`, `lodash`) **[dizajn]** |
 | async/await, Promise, događaji (`events`) | radi u Node-u, šabloni u dijalogu | vremenski limit i redosled ispisa jasno prikazani |
 | Node HTTP server (Veb programiranje III) | – | **režim servera**: runner pokrene program, pošalje zadate HTTP zahteve i vrati odgovore **[dizajn]** |
 | Jedinično testiranje (RSP IV) | qtype testovi su ulaz/izlaz | **testovi funkcija** (poziv funkcije sa argumentima, poređenje rezultata) **[dizajn]** |
-| C# i LINQ (Veb programiranje IV, konzolni deo) | C# na runner-u | proveriti da li runner-ov C# podržava LINQ (`System.Linq`) i dodati šablon |
 
 ## 2. Faze
 

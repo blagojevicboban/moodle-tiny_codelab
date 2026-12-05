@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = 'التشفير: قيصر';
 $string['tpl_cipher_playfair'] = 'التشفير: بلايفير';
 $string['tpl_cipher_transposition'] = 'التشفير: تبديل الأعمدة';
 $string['tpl_cipher_vigenere'] = 'التشفير: فيجنير';
+$string['tpl_cs_linq'] = 'LINQ: التصفية والترتيب والتجميع';
 $string['tpl_csvfile'] = 'الملفات: قراءة CSV وكتابته';
 $string['tpl_js_async'] = 'Promise و async/await';
 $string['tpl_js_collections'] = 'المجموعات: Set و Map';

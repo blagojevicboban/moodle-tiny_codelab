@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = 'Cifru: Cezar';
 $string['tpl_cipher_playfair'] = 'Cifru: Playfair';
 $string['tpl_cipher_transposition'] = 'Cifru: transpoziție pe coloane';
 $string['tpl_cipher_vigenere'] = 'Cifru: Vigenère';
+$string['tpl_cs_linq'] = 'LINQ: filtrare, sortare, grupare';
 $string['tpl_csvfile'] = 'Fișiere: citirea și scrierea CSV';
 $string['tpl_js_async'] = 'Promise și async/await';
 $string['tpl_js_collections'] = 'Colecții: Set și Map';

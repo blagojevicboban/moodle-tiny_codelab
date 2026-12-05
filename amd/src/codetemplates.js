@@ -16,9 +16,9 @@
 /**
  * Templates of the CodeLab dialog: small complete programs of school programming (reading an array, sorting, binary
  * search, a matrix, records, recursion, classic ciphers) for each language, with an input that fits them. JavaScript
- * also has the topics of its lessons (switch, loops, objects, strings, collections, dates, async, events). Some
- * templates come with files: a second module of JavaScript, a CSV file that Node.js and Python read. The names of the
- * templates are lang strings tpl_<key>; the code itself is the same in every language of the interface.
+ * also has the topics of its lessons (switch, loops, objects, strings, collections, dates, async, events), C# LINQ. Some
+ * templates come with files: a second module of JavaScript and Python, a CSV file that Node.js and Python read. The
+ * names of the templates are lang strings tpl_<key>; the code itself is the same in every language of the interface.
  *
  * @module     tiny_codelab/codetemplates
  * @copyright  2026 Boban Blagojević
@@ -31,7 +31,7 @@ import {CIPHER_TEMPLATES} from './ciphertemplates';
 export const TEMPLATE_KEYS = [
     'readarray', 'bubble', 'binary', 'matrix', 'record', 'recursion',
     'js_switch', 'js_loops', 'js_objects', 'js_strings', 'js_collections', 'js_date', 'js_async', 'js_events',
-    'modules', 'csvfile',
+    'cs_linq', 'modules', 'csvfile',
     'cipher_caesar', 'cipher_vigenere', 'cipher_transposition', 'cipher_playfair',
     'sql_school', 'sql_library', 'sql_shop',
 ];
@@ -379,6 +379,22 @@ print(best.name, best.grade)
 n = int(input())
 print(factorial(n))
 `},
+        modules: {stdin: '3\n', files: [{name: 'geometry.py', text: String.raw`import math
+
+
+def circle_area(r):
+    return math.pi * r * r
+
+
+def rectangle_area(a, b):
+    return a * b
+`}], code: String.raw`# The functions are in the file geometry.py, one of the files of this program.
+from geometry import circle_area, rectangle_area
+
+r = float(input())
+print(f"circle: {circle_area(r):.2f}")
+print(f"square around it: {rectangle_area(2 * r, 2 * r):g}")
+`},
         csvfile: {stdin: '', files: [{name: 'grades.csv', text: GRADES_CSV}], code: String.raw`import csv
 import os
 
@@ -687,6 +703,37 @@ class Program
     {
         int n = int.Parse(Console.ReadLine());
         Console.WriteLine(Factorial(n));
+    }
+}
+`},
+        'cs_linq': {stdin: '5\nAna 5\nMarko 3\nJelena 5\nPetar 2\nMila 4\n', code: String.raw`using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Program
+{
+    static void Main()
+    {
+        int n = int.Parse(Console.ReadLine());
+        var students = Enumerable.Range(0, n)
+            .Select(i => Console.ReadLine().Split(' '))
+            .Select(p => new { Name = p[0], Grade = int.Parse(p[1]) })
+            .ToList();
+
+        // Where filters, OrderBy sorts, Select takes what is needed.
+        var passed = students.Where(s => s.Grade > 2).OrderByDescending(s => s.Grade).ThenBy(s => s.Name);
+        Console.WriteLine("passed: " + string.Join(", ", passed.Select(s => s.Name)));
+
+        // The same in the query syntax.
+        var best = from s in students where s.Grade == 5 orderby s.Name select s.Name;
+        Console.WriteLine("best: " + string.Join(", ", best));
+
+        Console.WriteLine($"sum: {students.Sum(s => s.Grade)}, highest: {students.Max(s => s.Grade)}");
+
+        foreach (var group in students.GroupBy(s => s.Grade).OrderByDescending(g => g.Key))
+        {
+            Console.WriteLine($"grade {group.Key}: {group.Count()}");
+        }
     }
 }
 `},

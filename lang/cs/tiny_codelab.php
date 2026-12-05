@@ -685,6 +685,7 @@ $string['tpl_cipher_caesar'] = 'Šifra: Caesarova';
 $string['tpl_cipher_playfair'] = 'Šifra: Playfairova';
 $string['tpl_cipher_transposition'] = 'Šifra: sloupcová transpozice';
 $string['tpl_cipher_vigenere'] = 'Šifra: Vigenèrova';
+$string['tpl_cs_linq'] = 'LINQ: filtrování, řazení, seskupování';
 $string['tpl_csvfile'] = 'Soubory: čtení a zápis CSV';
 $string['tpl_js_async'] = 'Promise a async/await';
 $string['tpl_js_collections'] = 'Kolekce: Set a Map';
