@@ -32,16 +32,3 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 |---|---|---|
 | NPM paketi | – | mala bela lista paketa unapred instaliranih na runner-u (npr. `csv-parse`, `dayjs`, `lodash`) **[dizajn]** |
 | async/await, Promise, događaji (`events`) | radi u Node-u, šabloni u dijalogu | vremenski limit i redosled ispisa jasno prikazani |
-| Jedinično testiranje (RSP IV) | qtype testovi su ulaz/izlaz | **testovi funkcija** (poziv funkcije sa argumentima, poređenje rezultata) **[dizajn]** |
-
-## 2. Faze
-
-### K4: Testovi funkcija (`M`) **[dizajn]**
-
-- Vrsta testa „poziv funkcije“: pitanje navodi ime funkcije, argumente i očekivani rezultat; runner dodaje mali
-  harness po jeziku (JS, Python, Java, C#, C++) i poredi rezultat; prikaz kao lista testova prošao/pao (kao jedinični
-  testovi). Za RSP IV i za zadatke tipa „napiši funkciju“.
-
-## 3. Redosled
-
-K3 i K4 su odobreni na `tiny_codelab` issue #36; radi se K4.
