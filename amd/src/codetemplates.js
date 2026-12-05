@@ -16,9 +16,10 @@
 /**
  * Templates of the CodeLab dialog: small complete programs of school programming (reading an array, sorting, binary
  * search, a matrix, records, recursion, classic ciphers) for each language, with an input that fits them. JavaScript
- * also has the topics of its lessons (switch, loops, objects, strings, collections, dates, async, events), C# LINQ. Some
- * templates come with files: a second module of JavaScript and Python, a CSV file that Node.js and Python read. The
- * names of the templates are lang strings tpl_<key>; the code itself is the same in every language of the interface.
+ * also has the topics of its lessons (switch, loops, objects, strings, collections, dates, async, events, HTTP
+ * servers), C# LINQ. Some templates come with files: a second module of JavaScript and Python, a CSV file that
+ * Node.js and Python read. The names of the templates are lang strings tpl_<key>; the code itself is the same in
+ * every language of the interface.
  *
  * @module     tiny_codelab/codetemplates
  * @copyright  2026 Boban Blagojević
@@ -31,6 +32,7 @@ import {CIPHER_TEMPLATES} from './ciphertemplates';
 export const TEMPLATE_KEYS = [
     'readarray', 'bubble', 'binary', 'matrix', 'record', 'recursion',
     'js_switch', 'js_loops', 'js_objects', 'js_strings', 'js_collections', 'js_date', 'js_async', 'js_events',
+    'js_server', 'js_api',
     'cs_linq', 'modules', 'csvfile',
     'cipher_caesar', 'cipher_vigenere', 'cipher_transposition', 'cipher_playfair',
     'sql_school', 'sql_library', 'sql_shop',
@@ -1006,6 +1008,84 @@ for (const v of [22, 31, 35]) {
 }
 t.emit('error', new Error('the sensor is not connected'));
 console.log('listeners of value:', t.listenerCount('value'));
+`},
+        'js_server': {stdin: '', code: String.raw`const http = require('http');
+
+const server = http.createServer((req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    if (req.method === 'GET' && url.pathname === '/hello') {
+        res.writeHead(200, {'Content-Type': 'text/plain; charset=utf-8'});
+        res.end('Hello, ' + (url.searchParams.get('name') || 'world') + '!');
+    } else {
+        res.writeHead(404, {'Content-Type': 'text/plain; charset=utf-8'});
+        res.end('not found');
+    }
+});
+
+// The example sends requests to its own server and then closes it. In a question keep only server.listen(3000):
+// the tests send the requests.
+server.listen(0, async () => {
+    const base = 'http://127.0.0.1:' + server.address().port;
+    for (const path of ['/hello', '/hello?name=Ana', '/other']) {
+        const res = await fetch(base + path);
+        console.log(path, res.status, await res.text());
+    }
+    server.close();
+    server.closeAllConnections();
+});
+`},
+        'js_api': {stdin: '', code: String.raw`const http = require('http');
+
+const todos = [{id: 1, title: 'learn Node.js'}];
+
+// Every answer has a status, headers and a body, here JSON.
+function send(res, status, data) {
+    res.writeHead(status, {'Content-Type': 'application/json'});
+    res.end(JSON.stringify(data));
+}
+
+const server = http.createServer((req, res) => {
+    if (req.url !== '/api/todos') {
+        return send(res, 404, {error: 'not found'});
+    }
+    if (req.method === 'GET') {
+        return send(res, 200, todos);
+    }
+    if (req.method !== 'POST') {
+        return send(res, 405, {error: 'method not allowed'});
+    }
+    // The body of a request arrives in parts.
+    let body = '';
+    req.on('data', (chunk) => body += chunk);
+    req.on('end', () => {
+        try {
+            const {title} = JSON.parse(body);
+            if (!title) {
+                return send(res, 400, {error: 'a title is needed'});
+            }
+            const todo = {id: todos.length + 1, title};
+            todos.push(todo);
+            send(res, 201, todo);
+        } catch (e) {
+            send(res, 400, {error: 'the body is not JSON'});
+        }
+    });
+});
+
+// The example sends requests to its own server and then closes it. In a question keep only server.listen(3000):
+// the tests send the requests.
+server.listen(0, async () => {
+    const show = async (method, body) => {
+        const res = await fetch('http://127.0.0.1:' + server.address().port + '/api/todos', {method, body});
+        console.log(method, res.status, await res.text());
+    };
+    await show('GET');
+    await show('POST', JSON.stringify({title: 'write a server'}));
+    await show('POST', 'not JSON');
+    await show('GET');
+    server.close();
+    server.closeAllConnections();
+});
 `},
         modules: {stdin: '3\n', files: [{name: 'geometry.js', text: String.raw`// Only module.exports is seen outside.
 const circleArea = (r) => Math.PI * r * r;

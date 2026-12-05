@@ -32,18 +32,9 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 |---|---|---|
 | NPM paketi | – | mala bela lista paketa unapred instaliranih na runner-u (npr. `csv-parse`, `dayjs`, `lodash`) **[dizajn]** |
 | async/await, Promise, događaji (`events`) | radi u Node-u, šabloni u dijalogu | vremenski limit i redosled ispisa jasno prikazani |
-| Node HTTP server (Veb programiranje III) | – | **režim servera**: runner pokrene program, pošalje zadate HTTP zahteve i vrati odgovore **[dizajn]** |
 | Jedinično testiranje (RSP IV) | qtype testovi su ulaz/izlaz | **testovi funkcija** (poziv funkcije sa argumentima, poređenje rezultata) **[dizajn]** |
 
 ## 2. Faze
-
-### K3: Režim HTTP servera za Node (`L`) **[dizajn]**
-
-- Runner pokreće učenikov program (`http.createServer` ili `express` sa bele liste), čeka da sluša na zadatom portu
-  unutar sandbox-a, šalje listu zahteva iz pitanja (`GET /api/todos`, `POST` sa JSON telom) i vraća status, zaglavlja i
-  telo; zatim gasi proces. Bez mreže ka spolja.
-- Prikaz u konzoli kao niz zahtev → odgovor; `qtype_codelab` poredi odgovore sa očekivanim (status, JSON polja).
-- Bezbednost: isti bubblewrap, ograničenje vremena i memorije, port samo na loopback-u sandbox-a.
 
 ### K4: Testovi funkcija (`M`) **[dizajn]**
 
@@ -53,4 +44,4 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 
 ## 3. Redosled
 
-Dizajn-komentari za K3 i K4 na `tiny_codelab` issue listi (redosled po odgovoru maintainera).
+K3 i K4 su odobreni na `tiny_codelab` issue #36; radi se K4.
