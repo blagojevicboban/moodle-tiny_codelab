@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.45.3 - 2026-12-05 (stable)
+- Added pix/icon.svg, the plugin icon for the admin pages.
+
 ## 1.45.2 (2026-12-02)
 
 - The description of the language parameter of the run service is wrapped (code checker).
