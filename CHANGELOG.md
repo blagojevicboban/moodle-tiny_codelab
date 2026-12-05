@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.46.0 (2026-12-05)
+
+- More templates in the dialog: for JavaScript switch, loops, objects, strings, Set and Map, dates, Promise with
+  async/await and events; the ciphers Caesar, Vigenère, columnar transposition and Playfair; LINQ in C#.
+- Templates with files: a program of two modules (JavaScript and Python) and reading and writing a CSV file
+  (JavaScript and Python). Such a template also adds its files to the block. On the CodeLab runner the modules need
+  version 0.31.0.
+- Python in the browser: a second run in the same page now imports the files of the block as they are, also after a
+  file has changed.
+
 ## 1.45.3 - 2026-12-05 (stable)
 - Added pix/icon.svg, the plugin icon for the admin pages.
 
