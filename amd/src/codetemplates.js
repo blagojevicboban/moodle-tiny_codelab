@@ -16,8 +16,9 @@
 /**
  * Templates of the CodeLab dialog: small complete programs of school programming (reading an array, sorting, binary
  * search, a matrix, records, recursion, classic ciphers) for each language, with an input that fits them. JavaScript
- * also has the topics of its lessons (switch, loops, objects, strings, collections, dates, async, events). The names of
- * the templates are lang strings tpl_<key>; the code itself is the same in every language of the interface.
+ * also has the topics of its lessons (switch, loops, objects, strings, collections, dates, async, events). Some
+ * templates come with files: a second module of JavaScript, a CSV file that Node.js and Python read. The names of the
+ * templates are lang strings tpl_<key>; the code itself is the same in every language of the interface.
  *
  * @module     tiny_codelab/codetemplates
  * @copyright  2026 Boban Blagojević
@@ -30,6 +31,7 @@ import {CIPHER_TEMPLATES} from './ciphertemplates';
 export const TEMPLATE_KEYS = [
     'readarray', 'bubble', 'binary', 'matrix', 'record', 'recursion',
     'js_switch', 'js_loops', 'js_objects', 'js_strings', 'js_collections', 'js_date', 'js_async', 'js_events',
+    'modules', 'csvfile',
     'cipher_caesar', 'cipher_vigenere', 'cipher_transposition', 'cipher_playfair',
     'sql_school', 'sql_library', 'sql_shop',
 ];
@@ -37,8 +39,9 @@ export const TEMPLATE_KEYS = [
 const ARRAY_IN = '5\n3 8 1 9 4\n';
 const BINARY_IN = '7\n2 5 8 12 16 23 38\n16\n';
 const MATRIX_IN = '2 3\n1 2 3\n4 5 6\n';
+const GRADES_CSV = 'name,math,physics,programming\nAna,5,4,5\nMarko,3,4,4\nJelena,5,5,4\n';
 
-/** @type {Object<string, Object<string, {code: string, stdin: string}>>} */
+/** @type {Object<string, Object<string, {code: string, stdin: string, files: (Array|undefined)}>>} */
 const PROGRAMS = {
     c: {
         readarray: {stdin: ARRAY_IN, code: String.raw`#include <stdio.h>
@@ -375,6 +378,26 @@ print(best.name, best.grade)
 
 n = int(input())
 print(factorial(n))
+`},
+        csvfile: {stdin: '', files: [{name: 'grades.csv', text: GRADES_CSV}], code: String.raw`import csv
+import os
+
+with open("grades.csv", newline="") as f:
+    rows = list(csv.reader(f))
+
+results = [["name", "average"]]
+for name, *grades in rows[1:]:
+    average = sum(map(int, grades)) / len(grades)
+    results.append([name, f"{average:.2f}"])
+
+base, extension = os.path.splitext("grades.csv")
+target = base + "_average" + extension
+with open(target, "w", newline="") as f:
+    csv.writer(f, lineterminator="\n").writerows(results)
+
+for row in results:
+    print(*row)
+print("written:", target)
 `},
     },
     java: {
@@ -937,6 +960,42 @@ for (const v of [22, 31, 35]) {
 t.emit('error', new Error('the sensor is not connected'));
 console.log('listeners of value:', t.listenerCount('value'));
 `},
+        modules: {stdin: '3\n', files: [{name: 'geometry.js', text: String.raw`// Only module.exports is seen outside.
+const circleArea = (r) => Math.PI * r * r;
+
+function rectangleArea(a, b) {
+    return a * b;
+}
+
+module.exports = {circleArea, rectangleArea};
+`}], code: String.raw`// The functions are in the file geometry.js, one of the files of this program.
+const {circleArea, rectangleArea} = require('./geometry.js');
+
+const r = Number(require('fs').readFileSync(0, 'utf8').trim());
+console.log('circle:', circleArea(r).toFixed(2));
+console.log('square around it:', rectangleArea(2 * r, 2 * r));
+`},
+        csvfile: {stdin: '', files: [{name: 'grades.csv', text: GRADES_CSV}], code: String.raw`const fs = require('fs');
+const path = require('path');
+
+const source = 'grades.csv';
+const rows = fs.readFileSync(source, 'utf8').trim().split('\n').map((line) => line.split(','));
+
+const results = [['name', 'average']];
+for (const [name, ...grades] of rows.slice(1)) {
+    const average = grades.reduce((sum, g) => sum + Number(g), 0) / grades.length;
+    results.push([name, average.toFixed(2)]);
+}
+
+const {name, ext} = path.parse(source);
+const target = name + '_average' + ext;
+fs.writeFileSync(target, results.map((row) => row.join(',')).join('\n') + '\n');
+
+for (const row of results) {
+    console.log(row.join(' '));
+}
+console.log('written:', target);
+`},
     },
     php: {
         readarray: {stdin: ARRAY_IN, code: String.raw`<?php
@@ -1168,7 +1227,19 @@ export const TEMPLATES = Object.fromEntries(Object.entries(PROGRAMS)
  * The templates of a language, in their order.
  *
  * @param {string} lang
- * @returns {Array<{key: string, code: string, stdin: string}>}
+ * @returns {Array<{key: string, code: string, stdin: string, files: (Array|undefined)}>}
  */
 export const templatesFor = (lang) => TEMPLATE_KEYS.filter((key) => TEMPLATES[lang]?.[key])
     .map((key) => ({key, ...TEMPLATES[lang][key]}));
+
+/**
+ * The files of a template to add to the files of the block: those whose name is not there yet, as far as there is room.
+ *
+ * @param {{files: (Array<{name: string, text: string}>|undefined)}} template
+ * @param {Array<{name: string}>} present files of the block
+ * @param {number} max the most files a block keeps
+ * @returns {Array<{name: string, text: string}>}
+ */
+export const filesToAdd = (template, present, max) => (template.files || [])
+    .filter((file) => !present.some((p) => p.name === file.name))
+    .slice(0, Math.max(0, max - present.length));

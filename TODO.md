@@ -30,8 +30,7 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 
 | Potreba iz plana | CodeLab danas | Fali |
 |---|---|---|
-| Node.js moduli (`import`/`export`, `require`) | primeri sa više fajlova (1.23.0: kartice, prevođenje zajedno za C, C++, Java, C#), ulazni fajlovi na runner-u (1.22.0) | proveriti da li `import`/`require` drugog `.js` fajla primera radi na runner-u (fajl je u radnom folderu); ako ne, isto kao za C i Javu |
-| `fs`, `path`, CSV | ulazni fajlovi (do 5 × 64 KB) i lista izlaznih fajlova posle pokretanja (1.22.0) | primer i provera u qtype: sadržaj izlaznog fajla uz stdout |
+| Python moduli (`import` drugog fajla primera) | primeri sa više fajlova; na runner-u rade moduli za JS i TS | `import` drugog `.py` fajla na runner-u ne radi (fajl je samo u radnom folderu); staviti ga i pored programa, kao za JS |
 | NPM paketi | – | mala bela lista paketa unapred instaliranih na runner-u (npr. `csv-parse`, `dayjs`, `lodash`) **[dizajn]** |
 | async/await, Promise, događaji (`events`) | radi u Node-u, šabloni u dijalogu | vremenski limit i redosled ispisa jasno prikazani |
 | Node HTTP server (Veb programiranje III) | – | **režim servera**: runner pokrene program, pošalje zadate HTTP zahteve i vrati odgovore **[dizajn]** |
@@ -39,15 +38,6 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 | C# i LINQ (Veb programiranje IV, konzolni deo) | C# na runner-u | proveriti da li runner-ov C# podržava LINQ (`System.Linq`) i dodati šablon |
 
 ## 2. Faze
-
-### K2: Node moduli i fajlovi (`S`)
-
-Primeri sa više fajlova i ulazni/izlazni fajlovi već postoje (1.22.0, 1.23.0). Ostaje:
-
-- Proveriti na runner-u da `import`/`export` i `require` između `.js` (i `.ts`) fajlova istog primera rade; dodati test
-  u `codelab-runner` i primer „modul sa funkcijama + glavni program“.
-- Primer „pročitaj CSV, izračunaj, upiši rezultat u novi CSV“ (`fs`, `path`) za Node i Python.
-- `qtype_codelab`: provera sadržaja izlaznog fajla uz stdout, ako je još nema.
 
 ### K3: Režim HTTP servera za Node (`L`) **[dizajn]**
 
@@ -65,4 +55,4 @@ Primeri sa više fajlova i ulazni/izlazni fajlovi već postoje (1.22.0, 1.23.0).
 
 ## 3. Redosled
 
-Dizajn-komentari za K2, K3 i K4 na `tiny_codelab` issue listi (redosled po odgovoru maintainera).
+Dizajn-komentari za K3 i K4 na `tiny_codelab` issue listi (redosled po odgovoru maintainera).
