@@ -35,6 +35,12 @@ Jobe client.
 |---|---|
 | ![matplotlib in the browser](docs/screenshots/matplotlib-chart.png) | ![Class view projector mode](docs/screenshots/class-view-projector.png) |
 
+| JavaScript with csv-parse and Files | NPM Packages (lodash & dayjs) |
+|---|---|
+| ![JavaScript with csv-parse and CSV files](docs/screenshots/js-npm-csv.png) | ![JavaScript with lodash and dayjs](docs/screenshots/js-npm-packages.png) |
+
+![Multi-file Node.js modules](docs/screenshots/js-multifile-modules.png)
+
 ## Features
 
 - **Code editor** with syntax highlighting, line numbers, brackets and search, as in VS Code.
