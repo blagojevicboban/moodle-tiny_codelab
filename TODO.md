@@ -31,4 +31,3 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 | Potreba iz plana | CodeLab danas | Fali |
 |---|---|---|
 | NPM paketi | – | mala bela lista paketa unapred instaliranih na runner-u (npr. `csv-parse`, `dayjs`, `lodash`) **[dizajn]** |
-| async/await, Promise, događaji (`events`) | radi u Node-u, šabloni u dijalogu | vremenski limit i redosled ispisa jasno prikazani |

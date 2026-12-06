@@ -25,7 +25,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {PYTHON, JAVA, CSHARP, parseErrors, hasErrorHint, errorLine, renderErrorHints} from '../amd/src/errorhint.js';
+import {PYTHON, JAVA, CSHARP, parseErrors, hasErrorHint, errorLine, renderErrorHints,
+    waitsTooLong} from '../amd/src/errorhint.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -253,3 +254,12 @@ test('the panel: title, line of the editor after the hidden lines, explanation w
         delete globalThis.document;
     }
 });
+
+test('a time limit is explained for Node.js only', () => {
+    assert.equal(waitsTooLong('time', 'javascript'), true);
+    assert.equal(waitsTooLong('time', 'typescript'), true);
+    assert.equal(waitsTooLong('time', 'python'), false);
+    assert.equal(waitsTooLong('runtime', 'javascript'), false);
+    assert.ok(readFileSync(join(root, 'lang', 'en', 'tiny_codelab.php'), 'utf8').includes("$string['timehint_node']"));
+});
+

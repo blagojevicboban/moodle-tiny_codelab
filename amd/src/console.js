@@ -26,7 +26,7 @@ import {announceEnd, announceStart} from './announce';
 import {filesAfterRun} from './session';
 import {renderCompileHints} from './compilehint';
 import {hasSqlError, renderSqlHints} from './sqlhint';
-import {hasErrorHint, renderErrorHints} from './errorhint';
+import {hasErrorHint, renderErrorHints, renderTimeHint, waitsTooLong} from './errorhint';
 
 const STATUSES = ['ok', 'compile', 'runtime', 'time', 'memory', 'illegal', 'busy', 'error', 'notconfigured', 'nolanguage',
     'toolarge', 'ratelimit'];
@@ -129,6 +129,9 @@ ${result.stderr || ''}`;
         if (hints) {
             panel.append(hints);
         }
+    }
+    if (errorHints && waitsTooLong(result.status, lang)) {
+        panel.append(await renderTimeHint());
     }
     panel.hidden = false;
     await announceEnd(panel, status.textContent, [result.cmpinfo, result.stdout, result.stderr].filter(Boolean).join('\n'));

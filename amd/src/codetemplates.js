@@ -31,7 +31,7 @@ import {CIPHER_TEMPLATES} from './ciphertemplates';
 /** Order of the templates in the list. */
 export const TEMPLATE_KEYS = [
     'readarray', 'bubble', 'binary', 'matrix', 'record', 'recursion',
-    'js_switch', 'js_loops', 'js_objects', 'js_strings', 'js_collections', 'js_date', 'js_async', 'js_events',
+    'js_switch', 'js_loops', 'js_objects', 'js_strings', 'js_collections', 'js_date', 'js_async', 'js_events', 'js_eventloop',
     'js_server', 'js_api',
     'cs_linq', 'modules', 'csvfile',
     'cipher_caesar', 'cipher_vigenere', 'cipher_transposition', 'cipher_playfair',
@@ -1086,6 +1086,31 @@ server.listen(0, async () => {
     server.close();
     server.closeAllConnections();
 });
+`},
+        'js_eventloop': {stdin: '', code: String.raw`// The numbers show the order of the output, not the order of the lines.
+console.log('1 the program starts');
+
+setTimeout(() => console.log('6 timeout of 20 ms'), 20);
+setTimeout(() => console.log('5 timeout of 0 ms: after the promises'), 0);
+
+Promise.resolve().then(() => console.log('4 then of a resolved promise'));
+process.nextTick(() => console.log('3 process.nextTick: before the promises'));
+
+console.log('2 the rest of the program runs first');
+
+// A timer that repeats keeps the program running until it is stopped.
+setTimeout(() => {
+    let ticks = 0;
+    const timer = setInterval(() => {
+        ticks++;
+        console.log('tick', ticks);
+        if (ticks === 3) {
+            // Without this line the program does not end: time limit exceeded.
+            clearInterval(timer);
+            console.log('the timer is stopped, the program ends');
+        }
+    }, 10);
+}, 40);
 `},
         modules: {stdin: '3\n', files: [{name: 'geometry.js', text: String.raw`// Only module.exports is seen outside.
 const circleArea = (r) => Math.PI * r * r;
