@@ -34,7 +34,8 @@ import {editorStack, filesAfterRun} from './session';
 import {parseSanitizer, formatSanitizer} from './sanitizer';
 import {firstErrorLine, renderCompileHints} from './compilehint';
 import {hasSqlError, renderSqlHints} from './sqlhint';
-import {LANGUAGES as ERROR_LANGUAGES, errorLine, hasErrorHint, renderErrorHints} from './errorhint';
+import {LANGUAGES as ERROR_LANGUAGES, errorLine, hasErrorHint, renderErrorHints, renderTimeHint,
+    waitsTooLong} from './errorhint';
 
 const KEYS = ['compiling', 'running', 'running_server', 'inputline', 'inputok', 'endinput', 'status_ok', 'status_runtime',
     'status_time', 'status_memory', 'status_toolong', 'status_stopped', 'status_compile', 'status_error', 'status_notconfigured',
@@ -458,6 +459,17 @@ export class RemoteSession {
         if (message.status !== 'ok' && ERROR_LANGUAGES[this.lang()]) {
             this.showErrorHints(this.stderrText, false);
         }
+        if (this.errorHints && waitsTooLong(message.status, this.lang())) {
+            this.showTimeHint();
+        }
+    }
+
+    /**
+     * Node.js: explain under the console why a program may run too long.
+     */
+    async showTimeHint() {
+        const note = await renderTimeHint();
+        this.panel?.append(note);
     }
 
     /**

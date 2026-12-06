@@ -47,7 +47,7 @@ test('the main languages have all templates, in order; SQL has database template
     const progKeys = ['readarray', 'bubble', 'binary', 'matrix', 'record', 'recursion'];
     const ciphers = ['cipher_caesar', 'cipher_vigenere', 'cipher_transposition', 'cipher_playfair'];
     const topics = ['js_switch', 'js_loops', 'js_objects', 'js_strings', 'js_collections', 'js_date', 'js_async',
-        'js_events', 'js_server', 'js_api'];
+        'js_events', 'js_eventloop', 'js_server', 'js_api'];
     for (const lang of ['c', 'cpp', 'python', 'java', 'csharp']) {
         const more = {python: ['modules', 'csvfile'], csharp: ['cs_linq']}[lang] || [];
         assert.deepEqual(templatesFor(lang).map((t) => t.key), [...progKeys, ...more, ...ciphers]);
@@ -97,6 +97,12 @@ test('the HTTP server templates ask their own server and end', () => {
     const two = '{"id":2,"title":"write a server"}';
     assert.deepEqual(runJs('js_api'), [`GET 200 [${one}]`, `POST 201 ${two}`, 'POST 400 {"error":"the body is not JSON"}',
         `GET 200 [${one},${two}]`]);
+});
+
+test('the event loop template prints in the order its numbers say, and its timer is stopped', () => {
+    const lines = runJs('js_eventloop');
+    assert.deepEqual(lines.slice(0, 6).map((line) => line[0]), ['1', '2', '3', '4', '5', '6']);
+    assert.deepEqual(lines.slice(6), ['tick 1', 'tick 2', 'tick 3', 'the timer is stopped, the program ends']);
 });
 
 test('ciphers: known results, and decryption gives the text back', () => {

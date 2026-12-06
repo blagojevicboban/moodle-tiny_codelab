@@ -112,6 +112,29 @@ export const CSHARP = [
     {key: 'stack_overflow', re: /System\.StackOverflowException|^Stack overflow\b/},
 ];
 
+/**
+ * Whether a run that took too long gets the explanation of Node.js: a program also runs while a timer or a server is
+ * left open, without any endless loop.
+ *
+ * @param {string} status of the run
+ * @param {string} lang
+ * @returns {boolean}
+ */
+export const waitsTooLong = (status, lang) => status === 'time' && (lang === 'javascript' || lang === 'typescript');
+
+/**
+ * The explanation of a Node.js program that took too long.
+ *
+ * @returns {Promise<HTMLElement>}
+ */
+export const renderTimeHint = async() => {
+    const [text] = await getStrings([{key: 'timehint_node', component}]);
+    const note = document.createElement('div');
+    note.className = 'alert alert-info py-1 px-2 mt-2 mb-1 small';
+    note.textContent = text;
+    return note;
+};
+
 /** Explanations that name something from the message (a variable, a method, an attribute). */
 const WITH_SUBJECT = new Set(['py_name', 'py_attribute', 'java_symbol', 'cs_name']);
 

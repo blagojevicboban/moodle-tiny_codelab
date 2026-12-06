@@ -315,7 +315,7 @@ export const openDialog = async(editor) => {
         await showRunning(panel);
         try {
             await showResult(panel, await run(langSelect.value, code.getValue(), region('stdin').value,
-                getContextId(editor), files(), cc.compiler(), cc.std()));
+                getContextId(editor), files(), cc.compiler(), cc.std()), {lang: langSelect.value});
         } catch (e) {
             await showError(panel, e);
         }
