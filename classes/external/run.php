@@ -59,7 +59,12 @@ class run extends external_api {
             ),
             'compiler' => new external_value(PARAM_ALPHANUMEXT, 'C/C++ compiler profile (gcc, msvc, clang)', VALUE_DEFAULT, ''),
             'std' => new external_value(PARAM_RAW_TRIMMED, 'C/C++ language standard', VALUE_DEFAULT, ''),
-            'setup' => new external_value(PARAM_RAW, 'SQL: statements that prepare the database before the steps', VALUE_DEFAULT, ''),
+            'setup' => new external_value(
+                PARAM_RAW,
+                'SQL: statements that prepare the database before the steps',
+                VALUE_DEFAULT,
+                ''
+            ),
             'steps' => new external_value(
                 PARAM_RAW,
                 'SQL with practice accounts: JSON list of steps ({sql, as}, {grant}, {revoke}) instead of the program',
