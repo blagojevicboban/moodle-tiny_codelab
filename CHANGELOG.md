@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.48.0 (2026-12-06)
+
+- Two JavaScript templates with NPM packages: lodash and dayjs, and csv-parse reading a CSV file. They need CodeLab
+  runner version 0.33.0.
+- A new JavaScript template shows the order of the output of the event loop and a timer that has to be stopped.
+- A JavaScript or TypeScript run that ends with time limit exceeded gets a short explanation under the console.
+- The web service that runs a program takes the optional SQL parameters setup and steps (practice accounts and their
+  steps) and passes them on to the runner, version 0.32.1 or newer.
+
 ## 1.47.0 (2026-12-06)
 
 - Two JavaScript templates of a Node.js HTTP server: routes with a query parameter, and a JSON API with GET and POST.
