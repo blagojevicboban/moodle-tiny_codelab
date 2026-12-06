@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.47.0 (2026-12-06)
+
+- Two JavaScript templates of a Node.js HTTP server: routes with a query parameter, and a JSON API with GET and POST.
+  Each sends requests to its own server and then closes it. On the CodeLab runner they need version 0.32.0.
+
 ## 1.46.0 (2026-12-05)
 
 - More templates in the dialog: for JavaScript switch, loops, objects, strings, Set and Map, dates, Promise with
