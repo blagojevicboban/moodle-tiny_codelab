@@ -28,6 +28,4 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 
 ## 1. Šta danas ima i šta fali
 
-| Potreba iz plana | CodeLab danas | Fali |
-|---|---|---|
-| NPM paketi | – | mala bela lista paketa unapred instaliranih na runner-u (npr. `csv-parse`, `dayjs`, `lodash`) **[dizajn]** |
+Nema otvorenih stavki: sve što je plan tražio je urađeno (poslednje: NPM paketi na runner-u 0.33.0 i dva šablona).

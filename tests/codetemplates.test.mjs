@@ -23,6 +23,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
+import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {TEMPLATES, TEMPLATE_KEYS, templatesFor, filesToAdd} from '../amd/src/codetemplates.js';
@@ -47,7 +48,7 @@ test('the main languages have all templates, in order; SQL has database template
     const progKeys = ['readarray', 'bubble', 'binary', 'matrix', 'record', 'recursion'];
     const ciphers = ['cipher_caesar', 'cipher_vigenere', 'cipher_transposition', 'cipher_playfair'];
     const topics = ['js_switch', 'js_loops', 'js_objects', 'js_strings', 'js_collections', 'js_date', 'js_async',
-        'js_events', 'js_eventloop', 'js_server', 'js_api'];
+        'js_events', 'js_eventloop', 'js_server', 'js_api', 'js_npm', 'js_csvparse'];
     for (const lang of ['c', 'cpp', 'python', 'java', 'csharp']) {
         const more = {python: ['modules', 'csvfile'], csharp: ['cs_linq']}[lang] || [];
         assert.deepEqual(templatesFor(lang).map((t) => t.key), [...progKeys, ...more, ...ciphers]);
@@ -80,8 +81,23 @@ const runJs = (key, stdin) => {
     }
 };
 
+/**
+ * The templates that need the NPM packages of the CodeLab runner (runner 0.33.0): they run here only when the packages
+ * are found, for example with NODE_PATH=<runner>/vendor/npm/node_modules.
+ */
+const NPM_KEYS = ['js_npm', 'js_csvparse'];
+const hasPackages = () => {
+    try {
+        const require = createRequire(import.meta.url);
+        return ['lodash', 'dayjs', 'csv-parse/sync'].every((name) => require.resolve(name));
+    } catch {
+        return false;
+    }
+};
+const noPackages = !hasPackages() && 'the NPM packages of the runner are not on NODE_PATH';
+
 test('every JavaScript template runs with its input', () => {
-    for (const {key} of templatesFor('javascript')) {
+    for (const {key} of templatesFor('javascript').filter(({key}) => noPackages === false || !NPM_KEYS.includes(key))) {
         assert.ok(runJs(key).join('').length > 0, key);
     }
     assert.deepEqual(runJs('bubble'), ['1 3 4 8 9']);
@@ -97,6 +113,24 @@ test('the HTTP server templates ask their own server and end', () => {
     const two = '{"id":2,"title":"write a server"}';
     assert.deepEqual(runJs('js_api'), [`GET 200 [${one}]`, `POST 201 ${two}`, 'POST 400 {"error":"the body is not JSON"}',
         `GET 200 [${one},${two}]`]);
+});
+
+test('the NPM package templates use only the packages of the white list', () => {
+    for (const key of NPM_KEYS) {
+        const used = [...TEMPLATES.javascript[key].code.matchAll(/require\('([^'.][^']*)'\)/g)].map((m) => m[1]);
+        assert.ok(used.length > 0, key);
+        for (const name of used) {
+            assert.match(name, /^(lodash|dayjs|csv-parse(\/sync)?|fs)$/, key);
+        }
+    }
+});
+
+test('the NPM package templates print their results', {skip: noPackages}, () => {
+    assert.deepEqual(runJs('js_npm'), ['math: homework, exercises', 'physics: report', 'programming: project', 'subjects: 3',
+        'exercises 07.12.2026 in 1 days', 'report 08.12.2026 in 2 days', 'homework 10.12.2026 in 4 days',
+        'project 20.12.2026 in 14 days', 'a week later: 2026-12-13']);
+    assert.deepEqual(runJs('js_csvparse'),
+        ['Ana 4.67', 'Marko 3.67', 'Jelena 4.67', 'best: Ana', 'written: grades_average.csv']);
 });
 
 test('the event loop template prints in the order its numbers say, and its timer is stopped', () => {

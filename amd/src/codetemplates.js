@@ -32,7 +32,7 @@ import {CIPHER_TEMPLATES} from './ciphertemplates';
 export const TEMPLATE_KEYS = [
     'readarray', 'bubble', 'binary', 'matrix', 'record', 'recursion',
     'js_switch', 'js_loops', 'js_objects', 'js_strings', 'js_collections', 'js_date', 'js_async', 'js_events', 'js_eventloop',
-    'js_server', 'js_api',
+    'js_server', 'js_api', 'js_npm', 'js_csvparse',
     'cs_linq', 'modules', 'csvfile',
     'cipher_caesar', 'cipher_vigenere', 'cipher_transposition', 'cipher_playfair',
     'sql_school', 'sql_library', 'sql_shop',
@@ -1111,6 +1111,56 @@ setTimeout(() => {
         }
     }, 10);
 }, 40);
+`},
+        'js_npm': {stdin: '', code: String.raw`// lodash and dayjs, NPM packages of the CodeLab runner.
+// The next template uses csv-parse. No other package can be used.
+// A server without the packages (Jobe) reports: Cannot find module.
+const _ = require('lodash');
+const dayjs = require('dayjs');
+
+const tasks = [
+    {title: 'homework', subject: 'math', due: '2026-12-10'},
+    {title: 'report', subject: 'physics', due: '2026-12-08'},
+    {title: 'project', subject: 'programming', due: '2026-12-20'},
+    {title: 'exercises', subject: 'math', due: '2026-12-07'},
+];
+
+// lodash: grouping, sorting and counting.
+const bySubject = _.groupBy(tasks, 'subject');
+for (const [subject, list] of Object.entries(bySubject)) {
+    console.log(subject + ':', _.map(list, 'title').join(', '));
+}
+console.log('subjects:', _.size(bySubject));
+
+// dayjs: dates, as in the dates template, but shorter.
+const today = dayjs('2026-12-06');
+for (const task of _.sortBy(tasks, 'due')) {
+    const due = dayjs(task.due);
+    console.log(task.title, due.format('DD.MM.YYYY'), 'in', due.diff(today, 'day'), 'days');
+}
+console.log('a week later:', today.add(7, 'day').format('YYYY-MM-DD'));
+`},
+        'js_csvparse': {stdin: '', files: [{name: 'grades.csv', text: GRADES_CSV}], code: String.raw`// Reading CSV with csv-parse.
+// csv-parse is an NPM package of the CodeLab runner: each row becomes an object, named by the first row.
+const fs = require('fs');
+const {parse} = require('csv-parse/sync');
+
+const students = parse(fs.readFileSync('grades.csv', 'utf8'), {columns: true, cast: true});
+
+const results = students.map(({name, ...grades}) => {
+    const values = Object.values(grades);
+    return {name, average: values.reduce((sum, g) => sum + g, 0) / values.length};
+});
+
+for (const {name, average} of results) {
+    console.log(name, average.toFixed(2));
+}
+const best = results.reduce((a, b) => (b.average > a.average ? b : a));
+console.log('best:', best.name);
+
+fs.writeFileSync('grades_average.csv', 'name,average' + String.fromCharCode(10)
+    + results.map((r) => r.name + ',' + r.average.toFixed(2)).join(String.fromCharCode(10)) + String.fromCharCode(10));
+console.log('written: grades_average.csv');
 `},
         modules: {stdin: '3\n', files: [{name: 'geometry.js', text: String.raw`// Only module.exports is seen outside.
 const circleArea = (r) => Math.PI * r * r;
