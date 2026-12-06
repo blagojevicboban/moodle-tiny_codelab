@@ -77,6 +77,32 @@ final class run_test extends \advanced_testcase {
         $this->assertSame([['name' => 'out.txt', 'text' => "3\n", 'size' => 2]], $result['files']);
     }
 
+    public function test_steps_only_for_sql(): void {
+        $this->resetAfterTest();
+        $context = $this->student_context();
+        $this->expectException(\invalid_parameter_exception::class);
+        run::execute($context->id, 'c', 'int x;', '', [], '', '', '', '[{"sql":"SELECT 1"}]');
+    }
+
+    public function test_steps_in_the_request_of_the_runner(): void {
+        $this->resetAfterTest();
+        set_config('runnerurl', 'wss://runner.example.org', 'tiny_codelab');
+        set_config('runnersecret', 'my-secret-0123456789', 'tiny_codelab');
+        $client = new \tiny_codelab\local\runner_client();
+        $steps = [
+            ['grant' => ['account' => 'ana', 'privileges' => ['SELECT'], 'table' => 'knjiga']],
+            ['as' => 'ana', 'sql' => 'SHOW GRANTS'],
+        ];
+        $body = json_decode($client->request('mysql', '', '', [], '', '', 'CREATE TABLE knjiga (id INT);', $steps)['body'], true);
+        $this->assertSame($steps, $body['steps']);
+        $this->assertSame('CREATE TABLE knjiga (id INT);', $body['setup']);
+        // Without steps nothing of this is sent, and not for another language.
+        $body = json_decode($client->request('mysql', 'SELECT 1')['body'], true);
+        $this->assertArrayNotHasKey('steps', $body);
+        $body = json_decode($client->request('python', 'print(1)', '', [], '', '', 'x', $steps)['body'], true);
+        $this->assertArrayNotHasKey('steps', $body);
+    }
+
     public function test_invalid_file_name_refused(): void {
         $this->resetAfterTest();
         $context = $this->student_context();

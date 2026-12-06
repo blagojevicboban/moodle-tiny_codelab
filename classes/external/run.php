@@ -59,6 +59,13 @@ class run extends external_api {
             ),
             'compiler' => new external_value(PARAM_ALPHANUMEXT, 'C/C++ compiler profile (gcc, msvc, clang)', VALUE_DEFAULT, ''),
             'std' => new external_value(PARAM_RAW_TRIMMED, 'C/C++ language standard', VALUE_DEFAULT, ''),
+            'setup' => new external_value(PARAM_RAW, 'SQL: statements that prepare the database before the steps', VALUE_DEFAULT, ''),
+            'steps' => new external_value(
+                PARAM_RAW,
+                'SQL with practice accounts: JSON list of steps ({sql, as}, {grant}, {revoke}) instead of the program',
+                VALUE_DEFAULT,
+                ''
+            ),
         ]);
     }
 
@@ -72,6 +79,8 @@ class run extends external_api {
      * @param array $files
      * @param string $compiler
      * @param string $std
+     * @param string $setup
+     * @param string $steps
      * @return array
      */
     public static function execute(
@@ -81,7 +90,9 @@ class run extends external_api {
         string $stdin = '',
         array $files = [],
         string $compiler = '',
-        string $std = ''
+        string $std = '',
+        string $setup = '',
+        string $steps = ''
     ): array {
         global $USER;
         $params = self::validate_parameters(
@@ -94,6 +105,8 @@ class run extends external_api {
                 'files' => $files,
                 'compiler' => $compiler,
                 'std' => $std,
+                'setup' => $setup,
+                'steps' => $steps,
             ]
         );
         $context = \context::instance_by_id($params['contextid']);
@@ -116,6 +129,22 @@ class run extends external_api {
         }
         if (strlen($params['code']) > jobe::MAX_SIZE || strlen($params['stdin']) > jobe::MAX_SIZE) {
             return self::result(['status' => 'toolarge']);
+        }
+        // Steps (practice accounts) exist for SQL only; the runner checks every step, here only the shape.
+        $steps = null;
+        if ($params['steps'] !== '' || $params['setup'] !== '') {
+            if ($params['lang'] !== 'mysql') {
+                throw new \invalid_parameter_exception('Steps are for SQL only');
+            }
+            if (strlen($params['steps']) > jobe::MAX_SIZE || strlen($params['setup']) > jobe::MAX_SIZE) {
+                return self::result(['status' => 'toolarge']);
+            }
+            if ($params['steps'] !== '') {
+                $steps = json_decode($params['steps'], true);
+                if (!is_array($steps) || !array_is_list($steps) || count($steps) < 1 || count($steps) > 50) {
+                    throw new \invalid_parameter_exception('Invalid steps');
+                }
+            }
         }
         $cleanfiles = [];
         $seen = [];
@@ -144,7 +173,9 @@ class run extends external_api {
             $params['stdin'],
             $cleanfiles,
             $params['compiler'],
-            $params['std']
+            $params['std'],
+            $params['setup'],
+            $steps
         ));
     }
 
