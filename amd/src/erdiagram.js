@@ -63,7 +63,7 @@ const loadStrings = async() => {
             'ercrowsfoot', 'erchen', 'ereditdata', 'erremovecol', 'ercolname', 'ercoltype',
             'ercoldefault', 'ertableinvalid', 'errelationinvalid', 'erlocked', 'erlintcount', 'erroutines', 'ercsvinvalid',
             'erlintmissingpk', 'erlintfkmismatch', 'erlintvarchar', 'erlintcircular',
-            'erlintinsert', 'erlintlocked', 'erarialocked', 'erariatable',
+            'erlintinsert', 'erlintlocked', 'erarialocked', 'erariatable', 'erbtndata', 'erbtnedit', 'erview',
         ];
         const values = await getStrings(keys.map((key) => ({key, component})));
         cachedStrings = Object.fromEntries(keys.map((key, i) => [key, values[i]]));
@@ -821,7 +821,7 @@ export class ErDiagram {
 
         const title = svgEl('text', {x: 10, y: 20, 'class': 'tiny_codelab-er-title'});
         if (table.isView) {
-            title.textContent = `VIEW ${table.name}`;
+            title.textContent = this.strings.erview.replace('{$a}', table.name);
         } else {
             title.textContent = table.locked ? `[L] ${table.name}` : table.name;
         }
@@ -880,7 +880,7 @@ export class ErDiagram {
                 x: rightX, y: 19, 'text-anchor': 'end', 'class': 'tiny_codelab-er-action',
                 'data-action': 'edit-table',
             });
-            editBtn.textContent = 'Edit';
+            editBtn.textContent = this.strings.erbtnedit;
             editBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 this.handleEditTable(table);
@@ -893,7 +893,7 @@ export class ErDiagram {
                 x: rightX, y: 19, 'text-anchor': 'end', 'class': 'tiny_codelab-er-action',
                 'data-action': 'edit-data',
             });
-            dataBtn.textContent = 'Data';
+            dataBtn.textContent = this.strings.erbtndata;
             dataBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 this.handleEditData(table);

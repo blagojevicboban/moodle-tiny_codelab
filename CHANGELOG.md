@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.48.1 (2026-12-08)
+
+- The Edit and Data buttons and the VIEW title in the ER diagram are language strings now, so they can be translated.
+
 ## 1.48.0 (2026-12-06)
 
 - Two JavaScript templates with NPM packages: lodash and dayjs, and csv-parse reading a CSV file. They need CodeLab
