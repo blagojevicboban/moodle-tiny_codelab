@@ -65,6 +65,8 @@ gotovim okvirom.
 - [x] (urađeno 2026-12-13: qtype 1.31.0 polje `lockframe`, 28 jezika) Qtype polje "zaključaj prefiks i sufiks" umesto skrivanja **[dizajn]** (kompatibilnost: skriveni ostaje podrazumevan).
 - [x] (urađeno 2026-12-13, `devtools/cdp-codelab-locked.mjs`) Testovi: ukucavanje, brisanje, nalepljivanje preko granice opsega, undo/redo.
 
+- [x] (urađeno 2026-12-13, qtype polje `bugsafe` "Lines that are not the bug", Advanced; zaključavanje cele linije sa bugom bi otkrilo rešenje, zato nastavnik zaključava samo linije koje nisu bug; test `devtools/cdp-codelab-findbug-safe.mjs`) Find the bug: zaključane linije koje nisu bug.
+
 ### 2.2 Inline poruke ispod linije (view zones i content widgeti)
 Blok između linija koda za objašnjenje greške, napomenu nastavnika ili "ovde je bug" u pregledu.
 - [x] (urađeno lokalno 2026-12-13, test `devtools/cdp-codelab-notes.mjs`; ostaje: jezički stringovi, boje proveriti u tamnoj temi) `addLineNote(line, text, kind)` i `clearLineNotes()` u `createEditor` (`changeViewZones`), tekst iz jezičkih stringova,
