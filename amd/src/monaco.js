@@ -124,8 +124,8 @@ const NO_ASSIST = {
  * @property {function(function(number[]): void): void} onBreakpointsChange called when a breakpoint is set or removed
  * @property {function(): ?number} getMarkedLine the marked line (options.markLine), null when none
  * @property {function(?number): void} setMarkedLine mark a line, or none with null
- * @property {function(function(?number): void): void} onMarkedLineChange called when the mark is set, moved by an
- *     edit or removed
+ * @property {function(function(?number, string): void): void} onMarkedLineChange called with the line (null: none) and
+ *     the cause: 'click' (the user), 'edit' (the line moved or the mark slid when the code changed) or 'set'
  * @property {function(): void} dispose
  * @property {HTMLIFrameElement} frame
  */
@@ -341,7 +341,8 @@ const attachBreakpoints = (editor, monaco, win, enabled) => {
  * @param {Object} monaco Monaco API
  * @param {boolean} enabled whether a click in the margin marks a line
  * @param {string} hint hover text of the mark
- * @returns {{get: function(): ?number, set: function(?number): void, onChange: function(function(?number): void): void}}
+ * @returns {{get: function(): ?number, set: function(?number): void,
+ *            onChange: function(function(?number, string): void): void}}
  */
 const attachMarkLine = (editor, monaco, enabled, hint) => {
     const collection = editor.createDecorationsCollection();
@@ -355,11 +356,11 @@ const attachMarkLine = (editor, monaco, enabled, hint) => {
         return range ? range.startLineNumber : null;
     };
 
-    const notify = () => {
+    const notify = (source) => {
         const line = get();
         if (line !== last) {
             last = line;
-            listeners.forEach((fn) => fn(line));
+            listeners.forEach((fn) => fn(line, source));
         }
     };
 
@@ -375,7 +376,7 @@ const attachMarkLine = (editor, monaco, enabled, hint) => {
                 stickiness: 1,
             },
         }] : []);
-        notify();
+        notify('set');
     };
 
     if (enabled) {
@@ -383,9 +384,11 @@ const attachMarkLine = (editor, monaco, enabled, hint) => {
             if (e.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN && e.target.position) {
                 const line = e.target.position.lineNumber;
                 set(get() === line ? null : line);
+                // The same change, told again as the click of the user (a set() above told it as 'set').
+                listeners.forEach((fn) => fn(get(), 'click'));
             }
         });
-        editor.onDidChangeModelContent(notify);
+        editor.onDidChangeModelContent(() => notify('edit'));
     }
 
     return {get, set, onChange: (listener) => listeners.push(listener)};
