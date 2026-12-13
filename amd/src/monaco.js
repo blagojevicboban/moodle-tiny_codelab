@@ -30,6 +30,7 @@ import {registerHover} from './hover';
 import {registerInlay} from './inlay';
 import {registerFolding} from './folding';
 import {registerQuickFix} from './quickfix';
+import {registerCodeLens} from './codelens';
 import {announceChanges, getPrefs, lineHeightFor, onPrefsChange, toggleWrap, zoom} from './editorprefs';
 
 const PADDING = 8;
@@ -602,6 +603,10 @@ const registerProviders = async(monaco, options) => {
     registerHover(monaco);
     registerInlay(monaco);
     registerFolding(monaco);
+    if (options.lens) {
+        const [run, step] = await getStrings([{key: 'run', component}, {key: 'step', component}]);
+        registerCodeLens(monaco, {run, step});
+    }
     if (!options.noassist) {
         const addTitle = await getString('quickfix_add', component, '\u0000').catch(() => 'Add \u0000');
         registerQuickFix(monaco, (text) => addTitle.replace('\u0000', text));
@@ -628,6 +633,8 @@ const registerProviders = async(monaco, options) => {
  * @param {string} [options.markLabel] hover text of the marked line
  * @param {Array<{from: number, to: number}>} [options.lockedRanges] lines that can be seen but not changed
  * @param {string} [options.lockedLabel] hover text and message of a locked line
+ * @param {{run: ?function(): void, step: ?function(): void}} [options.lens] links "Run" and "Step" above the entry point
+ *     (main, the `__main__` block), calling what the buttons of the page call (tiny_codelab/codelens)
  * @param {function(): string} [options.sqlSetup] SQL: the hidden setup, for the typing help with its tables
  * @param {function(): {compiler: string, std: string}} [options.build] C and C++: the compiler profile and the standard
  *     of the example, for the language service of the runner (default: those of the runner)
@@ -694,7 +701,8 @@ export const createEditor = async(container, options = {}) => {
 
     let minimapOn = minimapFor(lines).enabled;
     // What the tooltips show (tiny_codelab/hover): help and numbers with typing help, values while stepping.
-    editor.getModel().codelab = {help: !options.noassist, values: null, line: null, build: options.build || null};
+    editor.getModel().codelab = {help: !options.noassist, values: null, line: null, build: options.build || null,
+        lens: options.lens || null};
     editor.onDidChangeModelContent(() => {
         editor.getModel().codelab.values = null;
         monaco.codelabInlayRefresh?.();

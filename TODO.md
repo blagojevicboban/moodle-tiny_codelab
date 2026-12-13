@@ -108,7 +108,8 @@ Za duge programe i nastavnika koji pregleda mnogo odgovora.
   koda editora; stringovi u 28 jezika.
 
 ### 2.9 Za kasnije (nije planirano)
-- **CodeLens** ("Run test", "Step" iznad funkcije), **inline completions** (predlog koji se prihvata tasterom Tab, samo
+- [x] (urađeno 2026-12-13: `amd/src/codelens.js`, linkovi "Run" i "Step" iznad `main` / `__main__` bloka, opcija `lens` u `createEditor`, filter viewer je koristi; test `devtools/cdp-codelab-codelens.mjs`; "Run test" po funkciji nije urađen) **CodeLens**
+- **inline completions** (predlog koji se prihvata tasterom Tab, samo
   uz uključenu pomoć) **[dizajn]** i **semantic highlighting** za sopstvene jezike.
 
 ### Redosled i zavisnosti
