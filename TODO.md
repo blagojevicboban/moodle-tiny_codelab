@@ -59,7 +59,7 @@ Marker prati svoju liniju, radio dugmad ostaju kao rezerva (telefon, čitač ekr
 Danas su prefix i suffix skriveni, ne zaključani. Zaključani delovi su vidljivi, ali se ne mogu menjati, pa učenik vidi
 ceo program a menja samo svoj deo. Dobro za Find the bug (menja se samo prava linija), za dopunjavanje i za zadatke sa
 gotovim okvirom.
-- [ ] Opcija `lockedRanges` u `createEditor`: lista opsega, izmene koje dodiruju opseg se odbijaju (Monaco nema ugrađeno;
+- [x] (urađeno 2026-12-13, lokalno: `lockedRanges`/`lockedLabel`, `setLockedRanges`, `getLockedRanges`, izmena koja dodiruje zaključanu liniju se odmah poništava, test `devtools/cdp-codelab-locked.mjs`; ostaje: undo/redo i nalepljivanje test, qtype polje) Opcija `lockedRanges` u `createEditor`: lista opsega, izmene koje dodiruju opseg se odbijaju (Monaco nema ugrađeno;
   preko `onWillType`/`executeEdits` presretanja i modelskog `onDidChangeContent` poništavanja), siva pozadina i
   `aria-readonly` na opsegu.
 - [ ] Qtype polje "zaključaj prefiks i sufiks" umesto skrivanja **[dizajn]** (kompatibilnost: skriveni ostaje podrazumevan).

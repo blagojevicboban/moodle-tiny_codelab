@@ -126,6 +126,8 @@ const NO_ASSIST = {
  * @property {function(?number): void} setMarkedLine mark a line, or none with null
  * @property {function(function(?number, string): void): void} onMarkedLineChange called with the line (null: none) and
  *     the cause: 'click' (the user), 'edit' (the line moved or the mark slid when the code changed) or 'set'
+ * @property {function(Array<{from: number, to: number}>): void} setLockedRanges lock whole lines (first, last), [] to unlock
+ * @property {function(): Array<{from: number, to: number}>} getLockedRanges where the locked lines are now
  * @property {function(): void} dispose
  * @property {HTMLIFrameElement} frame
  */
@@ -404,6 +406,112 @@ const attachMarkLine = (editor, monaco, enabled, hint) => {
 };
 
 /**
+ * Locked parts of the code: whole lines that are shown but cannot be changed (the frame of a task, the lines of a Find
+ * the bug program around the bug). Monaco has no such thing, so a change that touches a locked line is taken back with
+ * one undo at once; new lines next to a locked part are allowed. The lines are decorations, so they move with the code.
+ *
+ * @param {Object} editor Monaco editor instance
+ * @param {Object} monaco Monaco API
+ * @param {Object} options the options of createEditor: lockedRanges (first and last line of each locked part) and
+ *     lockedLabel (hover text and message of a refused change)
+ * @returns {{set: function(Array<{from: number, to: number}>): void, get: function(): Array<{from: number, to: number}>,
+ *            reapply: function(): void, quiet: function(function(): void): void}}
+ */
+const attachLockedRanges = (editor, monaco, options) => {
+    const hint = options.lockedLabel || '';
+    const collection = editor.createDecorationsCollection();
+    let configured = [];
+    let texts = [];
+    let busy = false;
+
+    const read = () => {
+        const model = editor.getModel();
+        return (collection._decorationIds || []).map((id) => model.getDecorationRange(id));
+    };
+
+    const fullText = (range) => {
+        const model = editor.getModel();
+        return model.getValueInRange(new monaco.Range(range.startLineNumber, 1, range.endLineNumber,
+            model.getLineMaxColumn(range.endLineNumber)));
+    };
+
+    const snapshot = () => {
+        texts = read().map((range) => (range ? fullText(range) : null));
+    };
+
+    const set = (list) => {
+        const count = editor.getModel().getLineCount();
+        configured = (list || []).filter((r) => Number.isInteger(r.from) && Number.isInteger(r.to)
+            && r.from >= 1 && r.to >= r.from && r.to <= count);
+        collection.set(configured.map((r) => ({
+            range: new monaco.Range(r.from, 1, r.to, 1),
+            options: {
+                isWholeLine: true,
+                className: 'codelab-locked-line',
+                hoverMessage: hint ? {value: hint} : undefined,
+                stickiness: monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
+            },
+        })));
+        snapshot();
+        good = read().filter(Boolean).map((r) => ({from: r.startLineNumber, to: r.endLineNumber}));
+    };
+
+    const intact = () => {
+        const now = read();
+        return now.length === texts.length && now.every((range, i) => range && texts[i] !== null
+            && range.endLineNumber >= range.startLineNumber && fullText(range) === texts[i]);
+    };
+
+    // The lines as they were after the last accepted change: an undo gives the text back, not the decorations.
+    let good = [];
+
+    const refuse = () => {
+        busy = true;
+        try {
+            editor.trigger('codelab-locked', 'undo', null);
+            set(good);
+        } finally {
+            busy = false;
+        }
+        if (hint) {
+            try {
+                editor.getContribution('editor.contrib.messageController')?.showMessage(hint, editor.getPosition());
+            } catch (e) {
+                // The message is a courtesy.
+            }
+        }
+    };
+
+    editor.onDidChangeModelContent(() => {
+        if (busy || !texts.length) {
+            return;
+        }
+        if (intact()) {
+            good = read().map((r) => ({from: r.startLineNumber, to: r.endLineNumber}));
+        } else {
+            refuse();
+        }
+    });
+
+    set(options.lockedRanges);
+
+    return {
+        set,
+        get: () => read().filter(Boolean).map((r) => ({from: r.startLineNumber, to: r.endLineNumber})),
+        // After a program was put in by setValue (the decorations are gone): the same lines again.
+        reapply: () => set(configured),
+        quiet: (run) => {
+            busy = true;
+            try {
+                run();
+            } finally {
+                busy = false;
+            }
+        },
+    };
+};
+
+/**
  * Create a code editor inside a container.
  *
  * @param {HTMLElement} container element the frame is added to
@@ -421,6 +529,8 @@ const attachMarkLine = (editor, monaco, enabled, hint) => {
  * @param {boolean} [options.breakpoints] a click left of the line numbers sets or removes a breakpoint (Step)
  * @param {boolean} [options.markLine] a click left of the line numbers marks one line (Find the bug)
  * @param {string} [options.markLabel] hover text of the marked line
+ * @param {Array<{from: number, to: number}>} [options.lockedRanges] lines that can be seen but not changed
+ * @param {string} [options.lockedLabel] hover text and message of a locked line
  * @param {function(): string} [options.sqlSetup] SQL: the hidden setup, for the typing help with its tables
  * @param {function(): {compiler: string, std: string}} [options.build] C and C++: the compiler profile and the standard
  *     of the example, for the language service of the runner (default: those of the runner)
@@ -555,6 +665,7 @@ export const createEditor = async(container, options = {}) => {
     // Breakpoints: decorations, so that they move with their lines when the code changes.
     const bp = attachBreakpoints(editor, monaco, win, !!options.breakpoints);
     const mark = attachMarkLine(editor, monaco, !!options.markLine, options.markLabel || '');
+    const locked = attachLockedRanges(editor, monaco, options);
 
     return {
         getValue: () => editor.getValue(),
@@ -570,7 +681,12 @@ export const createEditor = async(container, options = {}) => {
         setValues: (values) => {
             editor.getModel().codelab.values = values || null;
         },
-        setValue: (value) => editor.setValue(value),
+        setValue: (value) => {
+            locked.quiet(() => editor.setValue(value));
+            locked.reapply();
+        },
+        setLockedRanges: locked.set,
+        getLockedRanges: locked.get,
         // The other files of the example, for the language services (tiny_codelab/langservice): a function that gives
         // [{name, code}] of the tabs not shown.
         setCompanions: (companions) => {
