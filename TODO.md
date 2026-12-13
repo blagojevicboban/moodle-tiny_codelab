@@ -31,3 +31,86 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 ## 1. Šta danas ima i šta fali
 
 Nema otvorenih stavki: sve što je plan tražio je urađeno (poslednje: NPM paketi na runner-u 0.33.0 i dva šablona).
+
+---
+
+## 2. Editor: mogućnosti Monaco-a koje još ne koristimo (plan od 2026-12-13)
+
+Već koristimo: tačke prekida i uslovne tačke, dekoracije (trenutna linija), hover, diff editor (Compare with solution),
+sticky scroll, bojenje zagrada, markere grešaka (`intellisense.js`). Ispod je ono što fali, redom kojim predlažem da
+ide. Svaka stavka je zasebno izdanje; stringovi idu u svih 28 jezika, `check-review` i node testovi pre pusha.
+Stavke sa **[dizajn]** traže odobrenje pre koda.
+
+### 2.0 Find the bug: klik na liniju u editoru (odobreno 2026-12-13, opcija 1)
+Marker prati svoju liniju, radio dugmad ostaju kao rezerva (telefon, čitač ekrana, tastatura).
+- [x] Korak 1: opcija `markLine` u `amd/src/monaco.js` (`attachMarkLine`, `getMarkedLine`, `setMarkedLine`,
+  `onMarkedLineChange`, stil u `frame.html`), test `devtools/cdp-codelab-markline.mjs`. Komitovano lokalno.
+- [ ] Korak 2 (`qtype_codelab`, `attempt.js`): uključiti `markLine` za Find the bug; pretvarati liniju markera u liniju
+  ŠABLONA (diff trenutnog programa prema šablonu; izmenjena linija zadržava marker, obrisana ga uklanja i javlja
+  "Choose the line with the bug"); sinhronizovati sa skrivenim poljem `bugline` i radio dugmadima; posle `setValue`
+  ponovo postaviti marker; pregled: marker samo za čitanje i tačna linija kad je dozvoljeno.
+- [ ] Korak 3: telefon (margina je mala meta, radio lista ostaje glavni put), tastatura, `aria` tekst markera.
+- [ ] Korak 4: node testovi preslikavanja linija (dodata, obrisana, izmenjena linija iznad) + CDP test klik,
+  dodavanje linije, Submit and finish.
+- [ ] Korak 5: izdanje tiny 1.49.0 + qtype 1.30.0 (zavisnost raste zajedno), CHANGELOG, README, `description.html`,
+  stringovi u svih 28 jezika, ZIP-ovi.
+
+### 2.1 Zaključani regioni (read-only delovi koda)
+Danas su prefix i suffix skriveni, ne zaključani. Zaključani delovi su vidljivi, ali se ne mogu menjati, pa učenik vidi
+ceo program a menja samo svoj deo. Dobro za Find the bug (menja se samo prava linija), za dopunjavanje i za zadatke sa
+gotovim okvirom.
+- [ ] Opcija `lockedRanges` u `createEditor`: lista opsega, izmene koje dodiruju opseg se odbijaju (Monaco nema ugrađeno;
+  preko `onWillType`/`executeEdits` presretanja i modelskog `onDidChangeContent` poništavanja), siva pozadina i
+  `aria-readonly` na opsegu.
+- [ ] Qtype polje "zaključaj prefiks i sufiks" umesto skrivanja **[dizajn]** (kompatibilnost: skriveni ostaje podrazumevan).
+- [ ] Testovi: ukucavanje, brisanje, nalepljivanje preko granice opsega, undo/redo.
+
+### 2.2 Inline poruke ispod linije (view zones i content widgeti)
+Blok između linija koda za objašnjenje greške, napomenu nastavnika ili "ovde je bug" u pregledu.
+- [ ] `addLineNote(line, text, kind)` i `clearLineNotes()` u `createEditor` (`changeViewZones`), tekst iz jezičkih stringova,
+  boje za svetlu i tamnu temu, tastaturna dostupnost (`role="note"`).
+- [ ] Upotreba 1: pregled Find the bug pitanja ("The bug is on line N" ispod te linije).
+- [ ] Upotreba 2: poruka kompajlera ispod linije umesto samo u konzoli, uz postojeće AI objašnjenje.
+- [ ] Upotreba 3: nastavnikova napomena uz liniju u odgovoru učenika **[dizajn]** (čuvanje napomena u bazi).
+
+### 2.3 Inlay hints (sivi tekst u kodu)
+Imena parametara (`f(x: 3)`), tipovi promenljivih, a u Step režimu vrednost promenljive na kraju linije. Za početnike
+je objašnjenje bez dodatnog prozora; korisno za sve jezike, ne samo za jedno pitanje.
+- [ ] `registerInlayHintsProvider` po jeziku: Python i JavaScript preko jednostavnog parsera, C#/Java/C/C++ preko
+  postojećih jezičkih servisa runner-a gde već vraćaju tipove.
+- [ ] Vrednosti u Step režimu iz `setValues` (već postoji za hover) kao hintovi na liniji.
+- [ ] Podešavanje "Prikaži savete u kodu" (ličnu opciju čuvamo kao ostale `getPrefs`), isključeno kad je `noassist`.
+
+### 2.4 Brze popravke (code actions, sijalica)
+Uz grešku kompajlera ili intellisense marker ponuditi popravku jednim klikom (dodaj `;`, dodaj dvotačku, zatvori zagradu).
+- [ ] `registerCodeActionProvider` za najčešće greške početnika po jeziku (lista iz postojećih AI objašnjenja grešaka).
+- [ ] Isključeno kad je `noassist` i u testu; opciona veza sa AI objašnjenjem (postojeći `aihint`).
+- [ ] Brojač upotrebe u analitici da vidimo da li pomaže ili samo rešava zadatak umesto učenika **[dizajn]**.
+
+### 2.5 Diff u istoriji pisanja
+Timeline odgovora već postoji; dodati inline diff između dve tačke istorije.
+- [ ] `createDiffEditor` sa `renderSideBySide: false` između izabrane i prethodne verzije odgovora (qtype `history.js`).
+- [ ] Pregled u nastavnikovom prikazu odgovora: izbor dve tačke na vremenskoj liniji.
+
+### 2.6 Sklapanje blokova (folding)
+Za duge programe i nastavnika koji pregleda mnogo odgovora.
+- [ ] Proveriti da li je folding uključen u `frame.html`/opcijama, uključiti `folding: true`, `foldingStrategy: 'indentation'`
+  za Python, jezička pravila za ostale; dugme "Sklopi sve" u pregledu.
+
+### 2.7 Minimap i anotacije na traci skrolovanja
+- [ ] U pregledu i u dugim programima uključiti minimap ili samo markere na traci skrolovanja: greške, linija sa
+  bugom, tačke prekida; isključeno na telefonu.
+
+### 2.8 Prečice i pomoć
+- [ ] Mali "Prečice" prikaz u dijalogu: višestruki kursori, preimenovanje, komentar linije, sklapanje. Samo tekst, bez
+  koda editora; stringovi u 28 jezika.
+
+### 2.9 Za kasnije (nije planirano)
+- **CodeLens** ("Run test", "Step" iznad funkcije), **inline completions** (predlog koji se prihvata tasterom Tab, samo
+  uz uključenu pomoć) **[dizajn]** i **semantic highlighting** za sopstvene jezike.
+
+### Redosled i zavisnosti
+2.0 (u toku) → 2.1 zaključani regioni (traži ga i 2.0 u punom obliku) → 2.2 inline poruke (pregled Find the bug) →
+2.3 inlay hints → 2.4 brze popravke → 2.5 diff u istoriji → 2.6 folding → 2.7 minimap → 2.8 prečice.
+Svaka stavka: tiny_codelab izdanje, pa qtype/filter ako ih koriste (zavisnost raste zajedno), CDP test u `devtools`,
+`check-review` i ESLint u WSL-u, pa upload na Marketplace.
