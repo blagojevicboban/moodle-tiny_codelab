@@ -85,7 +85,7 @@ je objašnjenje bez dodatnog prozora; korisno za sve jezike, ne samo za jedno pi
 Uz grešku kompajlera ili intellisense marker ponuditi popravku jednim klikom (dodaj `;`, dodaj dvotačku, zatvori zagradu).
 - [x] (urađeno 2026-12-13: `amd/src/quickfix.js`, ; ) ] } u C/C++/Java/C# po poruci kompajlera, : i ) u Pythonu; test `devtools/cdp-codelab-quickfix.mjs`) `registerCodeActionProvider` za najčešće greške početnika po jeziku (lista iz postojećih AI objašnjenja grešaka).
 - [x] (urađeno) Isključeno kad je `noassist` i u testu; opciona veza sa AI objašnjenjem (postojeći `aihint`).
-- [ ] Brojač upotrebe u analitici da vidimo da li pomaže ili samo rešava zadatak umesto učenika **[dizajn]**.
+- [x] (gotovo 2026-12-13: događaj fix u istoriji odgovora, "Korišćene brze popravke" samo u vremenskoj liniji pregleda, tj. samo nastavniku) Brojač upotrebe u analitici da vidimo da li pomaže ili samo rešava zadatak umesto učenika **[dizajn]**.
 
 ### 2.5 Diff u istoriji pisanja
 Timeline odgovora već postoji; dodati inline diff između dve tačke istorije.

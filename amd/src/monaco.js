@@ -837,6 +837,10 @@ export const createEditor = async(container, options = {}) => {
         // Folding: all blocks closed or open (the review of a long program); resolves with true when it was possible.
         foldAll: () => editor.getAction('editor.foldAll')?.run().then(() => true, () => false),
         unfoldAll: () => editor.getAction('editor.unfoldAll')?.run().then(() => true, () => false),
+        // A callback for each quick fix the user applies (the review of qtype_codelab counts them).
+        onQuickFix: (callback) => {
+            monaco.codelabQuickFixHook = callback;
+        },
         setReadOnly: (value) => editor.updateOptions({readOnly: !!value}),
         onChange: (callback) => editor.onDidChangeModelContent(() => callback(editor.getValue())),
         focus: () => editor.focus(),

@@ -99,6 +99,8 @@ export const suggest = (lang, marker, lineAt) => {
     return null;
 };
 
+const QUICKFIX_COMMAND = 'codelab.quickfix.applied';
+
 /**
  * Register the quick fixes in a Monaco instance (once per frame).
  *
@@ -110,6 +112,7 @@ export const registerQuickFix = (monaco, title) => {
         return;
     }
     monaco.codelabQuickFix = true;
+    monaco.editor.registerCommand(QUICKFIX_COMMAND, () => monaco.codelabQuickFixHook?.());
     const provider = {
         provideCodeActions: (model, range, context) => {
             const actions = [];
@@ -130,6 +133,8 @@ export const registerQuickFix = (monaco, title) => {
                         kind: 'quickfix',
                         diagnostics: [marker],
                         isPreferred: true,
+                        // Tells the editor that a fix was used (the review counts them: tiny_codelab/monaco onQuickFix).
+                        command: {id: QUICKFIX_COMMAND, title: ''},
                         edit: {edits: [{
                             resource: model.uri,
                             versionId: model.getVersionId(),
