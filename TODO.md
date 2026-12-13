@@ -2,7 +2,7 @@
 
 Ovde idu predlozi i planirane izmene za CodeLab (`tiny_codelab`, `filter_codelab`, `qtype_codelab`, `codelab-runner`)
 koji proizlaze iz nastavnih planova. Urađena stavka se briše odavde i upisuje u CHANGELOG. Kod, README i CHANGELOG na
-engleskom; novi stringovi idu u svih 15 jezika (`lang/*`), sa `sr_lt` i `sr_cr` obavezno. Opšta revizija CodeLab-a je
+engleskom; novi stringovi idu u svih 28 jezika (`lang/*`), sa `sr_lt` i `sr_cr` obavezno. Opšta revizija CodeLab-a je
 u `PLAN-06-revizija-i-unapredjenja.md` (van repo-a).
 
 Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informacionih tehnologija (`tit_sp_12_2024.pdf`):
@@ -67,7 +67,7 @@ gotovim okvirom.
 
 ### 2.2 Inline poruke ispod linije (view zones i content widgeti)
 Blok između linija koda za objašnjenje greške, napomenu nastavnika ili "ovde je bug" u pregledu.
-- [ ] `addLineNote(line, text, kind)` i `clearLineNotes()` u `createEditor` (`changeViewZones`), tekst iz jezičkih stringova,
+- [x] (urađeno lokalno 2026-12-13, test `devtools/cdp-codelab-notes.mjs`; ostaje: jezički stringovi, boje proveriti u tamnoj temi) `addLineNote(line, text, kind)` i `clearLineNotes()` u `createEditor` (`changeViewZones`), tekst iz jezičkih stringova,
   boje za svetlu i tamnu temu, tastaturna dostupnost (`role="note"`).
 - [ ] Upotreba 1: pregled Find the bug pitanja ("The bug is on line N" ispod te linije).
 - [ ] Upotreba 2: poruka kompajlera ispod linije umesto samo u konzoli, uz postojeće AI objašnjenje.

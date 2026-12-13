@@ -128,6 +128,8 @@ const NO_ASSIST = {
  *     the cause: 'click' (the user), 'edit' (the line moved or the mark slid when the code changed) or 'set'
  * @property {function(Array<{from: number, to: number}>): void} setLockedRanges lock whole lines (first, last), [] to unlock
  * @property {function(): Array<{from: number, to: number}>} getLockedRanges where the locked lines are now
+ * @property {function(number, string, string=): void} addLineNote a note block under a line (kind: 'info', 'bug', 'error')
+ * @property {function(): void} clearLineNotes remove all notes
  * @property {function(): void} dispose
  * @property {HTMLIFrameElement} frame
  */
@@ -406,6 +408,65 @@ const attachMarkLine = (editor, monaco, enabled, hint) => {
 };
 
 /**
+ * Notes under lines: a block between two lines of code (the explanation of an error, "the bug is here" in a review).
+ * A note follows its line when the code above changes; it is read-only text with role "note".
+ *
+ * @param {Object} editor Monaco editor instance
+ * @param {Object} monaco Monaco API
+ * @param {Document} doc document of the editor iframe
+ * @returns {{add: function(number, string, string=): void, clear: function(): void}}
+ */
+const attachLineNotes = (editor, monaco, doc) => {
+    const notes = [];
+    const lineOf = (note) => {
+        const range = editor.getModel().getDecorationRange(note.id);
+        return range ? range.startLineNumber : note.line;
+    };
+    const layout = () => {
+        editor.changeViewZones((accessor) => {
+            notes.forEach((note) => {
+                if (note.zone !== null) {
+                    accessor.removeZone(note.zone);
+                }
+                note.zone = accessor.addZone({
+                    afterLineNumber: lineOf(note),
+                    heightInLines: Math.max(1, note.text.split('\n').length),
+                    domNode: note.node,
+                });
+            });
+        });
+    };
+    let timer = null;
+    editor.onDidChangeModelContent(() => {
+        if (notes.length) {
+            clearTimeout(timer);
+            timer = setTimeout(layout, 0);
+        }
+    });
+    return {
+        add: (line, text, kind) => {
+            const model = editor.getModel();
+            const at = Math.min(Math.max(1, line), model.getLineCount());
+            const node = doc.createElement('div');
+            node.className = 'codelab-note codelab-note-' + (kind || 'info');
+            node.setAttribute('role', 'note');
+            node.textContent = text;
+            const [id] = model.deltaDecorations([], [{
+                range: new monaco.Range(at, 1, at, 1),
+                options: {stickiness: monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges},
+            }]);
+            notes.push({id, line: at, text, node, zone: null});
+            layout();
+        },
+        clear: () => {
+            const model = editor.getModel();
+            editor.changeViewZones((accessor) => notes.forEach((n) => n.zone !== null && accessor.removeZone(n.zone)));
+            notes.splice(0).forEach((n) => model.deltaDecorations([n.id], []));
+        },
+    };
+};
+
+/**
  * Locked parts of the code: whole lines that are shown but cannot be changed (the frame of a task, the lines of a Find
  * the bug program around the bug). Monaco has no such thing, so a change that touches a locked line is taken back with
  * one undo at once; new lines next to a locked part are allowed. The lines are decorations, so they move with the code.
@@ -666,8 +727,11 @@ export const createEditor = async(container, options = {}) => {
     const bp = attachBreakpoints(editor, monaco, win, !!options.breakpoints);
     const mark = attachMarkLine(editor, monaco, !!options.markLine, options.markLabel || '');
     const locked = attachLockedRanges(editor, monaco, options);
+    const lineNotes = attachLineNotes(editor, monaco, win.document);
 
     return {
+        addLineNote: lineNotes.add,
+        clearLineNotes: lineNotes.clear,
         getValue: () => editor.getValue(),
         highlightLine: (line) => {
             current.set(line ? [{
