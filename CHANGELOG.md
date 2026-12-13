@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.50.0 (2026-12-13)
+
+- The editor can lock whole lines (option lockedRanges, with lockedLabel): they are shown but cannot be changed. A change
+  that touches a locked line is taken back at once; new lines next to the locked part are allowed. Used by qtype_codelab 1.31
+  to show the code before and after the answer.
+
 ## 1.49.0 (2026-12-13)
 
 - The editor can mark one line (option markLine, used by Find the bug in qtype_codelab 1.30): a click left of the line
