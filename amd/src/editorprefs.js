@@ -40,6 +40,7 @@ export const SPACINGS = [1, 1.25, 1.5, 1.75, 2];
 const STORE_ZOOM = 'tiny_codelab_zoom';
 const STORE_SPACING = 'tiny_codelab_spacing';
 const STORE_WRAP = 'tiny_codelab_wrap';
+const STORE_HINTS = 'tiny_codelab_hints';
 
 /**
  * Read a remembered value of this browser (private windows can refuse the storage).
@@ -72,7 +73,7 @@ const remember = (key, value) => {
 /**
  * The settings, read from the browser the first time they are needed.
  *
- * @type {?{fontSize: number, spacing: number, wrap: boolean}}
+ * @type {?{fontSize: number, spacing: number, wrap: boolean, hints: boolean}}
  */
 let state = null;
 
@@ -82,7 +83,7 @@ const listeners = new Set();
 /**
  * The current settings.
  *
- * @returns {{fontSize: number, spacing: number, wrap: boolean}}
+ * @returns {{fontSize: number, spacing: number, wrap: boolean, hints: boolean}}
  */
 export const getPrefs = () => {
     if (!state) {
@@ -92,6 +93,8 @@ export const getPrefs = () => {
             fontSize: ZOOM_SIZES.includes(size) ? size : FONT_SIZE,
             spacing: SPACINGS.includes(spacing) ? spacing : 1,
             wrap: recall(STORE_WRAP) === '1',
+            // Hints in the code (parameter names, values of a step) are on unless the user turned them off.
+            hints: recall(STORE_HINTS) !== '0',
         };
     }
     return {...state};
@@ -179,17 +182,28 @@ export const toggleWrap = (on) => {
 };
 
 /**
+ * Turn the grey hints in the code (names of parameters, values of the step) on or off.
+ *
+ * @param {boolean} [on] the new value (default: the other one)
+ */
+export const toggleHints = (on) => {
+    const next = on === undefined ? !getPrefs().hints : !!on;
+    change('hints', next, STORE_HINTS, next ? '1' : '0');
+};
+
+/**
  * Everything back to the default.
  */
 export const resetPrefs = () => {
     zoom(0);
     space(0);
     toggleWrap(false);
+    toggleHints(true);
 };
 
 const KEYS = ['prefs_title', 'prefs_fontsize', 'prefs_fontsize_value', 'prefs_spacing', 'prefs_spacing_value',
     'prefs_smaller', 'prefs_larger', 'prefs_less', 'prefs_more', 'prefs_wrap', 'prefs_reset', 'prefs_wrap_on',
-    'prefs_wrap_off'];
+    'prefs_wrap_off', 'prefs_hints', 'prefs_hints_on', 'prefs_hints_off'];
 
 let strings = null;
 
@@ -233,7 +247,7 @@ const say = (text) => {
  * What a change is, as screen readers say it.
  *
  * @param {Object<string, string>} s strings
- * @param {{fontSize: number, spacing: number, wrap: boolean}} prefs
+ * @param {{fontSize: number, spacing: number, wrap: boolean, hints: boolean}} prefs
  * @param {string} what
  * @returns {string}
  */
@@ -243,6 +257,9 @@ export const describe = (s, prefs, what) => {
     }
     if (what === 'spacing') {
         return `${s.prefs_spacing}: ${s.prefs_spacing_value.replace('{$a}', String(prefs.spacing))}`;
+    }
+    if (what === 'hints') {
+        return prefs.hints ? s.prefs_hints_on : s.prefs_hints_off;
     }
     return prefs.wrap ? s.prefs_wrap_on : s.prefs_wrap_off;
 };
@@ -330,13 +347,21 @@ export const settingsButton = async() => {
     wrap.className = 'form-check-input me-1';
     wrap.addEventListener('change', () => toggleWrap(wrap.checked));
     wrapLabel.append(wrap, document.createTextNode(s.prefs_wrap));
+    const hintsLabel = document.createElement('label');
+    hintsLabel.className = 'tiny_codelab-prefs-row form-check';
+    const hints = document.createElement('input');
+    hints.type = 'checkbox';
+    hints.className = 'form-check-input me-1';
+    hints.addEventListener('change', () => toggleHints(hints.checked));
+    hintsLabel.append(hints, document.createTextNode(s.prefs_hints));
     const reset = smallButton(s.prefs_reset, s.prefs_reset, resetPrefs);
-    menu.append(size.r, spacing.r, wrapLabel, reset);
+    menu.append(size.r, spacing.r, wrapLabel, hintsLabel, reset);
 
     const update = () => {
         size.shown.textContent = size.value();
         spacing.shown.textContent = spacing.value();
         wrap.checked = getPrefs().wrap;
+        hints.checked = getPrefs().hints;
     };
     update();
     onPrefsChange(() => {

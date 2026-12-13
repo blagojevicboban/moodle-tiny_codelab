@@ -27,6 +27,7 @@ import {getStrings} from 'core/str';
 import {component, languages, defaultLanguage} from './common';
 import {registerAssist} from './intellisense';
 import {registerHover} from './hover';
+import {registerInlay} from './inlay';
 import {announceChanges, getPrefs, lineHeightFor, onPrefsChange, toggleWrap, zoom} from './editorprefs';
 
 const PADDING = 8;
@@ -620,6 +621,7 @@ export const createEditor = async(container, options = {}) => {
         registerAssist(monaco, options.pyodide || '');
     }
     registerHover(monaco);
+    registerInlay(monaco);
     const lang = Object.prototype.hasOwnProperty.call(languages, options.lang) ? options.lang : defaultLanguage;
     const theme = resolveTheme(options.theme || 'auto');
     win.document.body.className = `theme-${theme}`;
@@ -639,6 +641,7 @@ export const createEditor = async(container, options = {}) => {
         bracketPairColorization: {enabled: true},
         guides: {bracketPairs: 'active', indentation: true},
         hover: {delay: 500},
+        inlayHints: {enabled: getPrefs().hints ? 'on' : 'off'},
         lineNumbersMinChars: 3,
         glyphMargin: !!options.breakpoints || !!options.markLine,
         tabSize: 4,
@@ -654,9 +657,10 @@ export const createEditor = async(container, options = {}) => {
     }
 
     // What the tooltips show (tiny_codelab/hover): help and numbers with typing help, values while stepping.
-    editor.getModel().codelab = {help: !options.noassist, values: null, build: options.build || null};
+    editor.getModel().codelab = {help: !options.noassist, values: null, line: null, build: options.build || null};
     editor.onDidChangeModelContent(() => {
         editor.getModel().codelab.values = null;
+        monaco.codelabInlayRefresh?.();
     });
     if (options.noassist) {
         // Ctrl+Space would still open the list of suggestions. Monaco combines keys with a bitwise or.
@@ -716,7 +720,8 @@ export const createEditor = async(container, options = {}) => {
             const height = parseFloat(normalHeight) || 0;
             normalHeight = `${Math.round((height - PADDING) * lineHeight / previous) + PADDING}px`;
         }
-        editor.updateOptions({fontSize: prefs.fontSize, lineHeight, wordWrap: prefs.wrap ? 'on' : 'off'});
+        editor.updateOptions({fontSize: prefs.fontSize, lineHeight, wordWrap: prefs.wrap ? 'on' : 'off',
+            inlayHints: {enabled: prefs.hints ? 'on' : 'off'}});
         resize();
     };
     const stopShared = onPrefsChange(applyShared);
@@ -734,6 +739,8 @@ export const createEditor = async(container, options = {}) => {
         clearLineNotes: lineNotes.clear,
         getValue: () => editor.getValue(),
         highlightLine: (line) => {
+            editor.getModel().codelab.line = line || null;
+            monaco.codelabInlayRefresh?.();
             current.set(line ? [{
                 range: new monaco.Range(line, 1, line, 1),
                 options: {isWholeLine: true, className: 'codelab-current-line', linesDecorationsClassName: 'codelab-current-mark'},
@@ -744,6 +751,7 @@ export const createEditor = async(container, options = {}) => {
         },
         setValues: (values) => {
             editor.getModel().codelab.values = values || null;
+            monaco.codelabInlayRefresh?.();
         },
         setValue: (value) => {
             locked.quiet(() => editor.setValue(value));
