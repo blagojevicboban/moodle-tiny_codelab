@@ -49,10 +49,10 @@ Marker prati svoju liniju, radio dugmad ostaju kao rezerva (telefon, čitač ekr
   ŠABLONA (diff trenutnog programa prema šablonu; izmenjena linija zadržava marker, obrisana ga uklanja i javlja
   "Choose the line with the bug"); sinhronizovati sa skrivenim poljem `bugline` i radio dugmadima; posle `setValue`
   ponovo postaviti marker; pregled: marker samo za čitanje i tačna linija kad je dozvoljeno.
-- [ ] Korak 3: telefon (margina je mala meta, radio lista ostaje glavni put), tastatura, `aria` tekst markera.
-- [ ] Korak 4: node testovi preslikavanja linija (dodata, obrisana, izmenjena linija iznad) + CDP test klik,
+- [x] (provereno 2026-12-13: `cdp-codelab-findbug-phone.mjs`, dodir na broj linije, Alt+M, najava `role=status` "Line with the bug Line N") Korak 3: telefon (margina je mala meta, radio lista ostaje glavni put), tastatura, `aria` tekst markera.
+- [x] (provereno: 68 node testova, `findbug.test.mjs`, `cdp-codelab-findbug-click.mjs`) Korak 4: node testovi preslikavanja linija (dodata, obrisana, izmenjena linija iznad) + CDP test klik,
   dodavanje linije, Submit and finish.
-- [ ] Korak 5: izdanje tiny 1.49.0 + qtype 1.30.0 (zavisnost raste zajedno), CHANGELOG, README, `description.html`,
+- [~] (kod i stringovi gotovi i pusovani; ZIP-ovi i Marketplace tek na kraju roadmapa, odluka 2026-12-13) Korak 5: izdanje tiny 1.49.0 + qtype 1.30.0 (zavisnost raste zajedno), CHANGELOG, README, `description.html`,
   stringovi u svih 28 jezika, ZIP-ovi.
 
 ### 2.1 Zaključani regioni (read-only delovi koda)
