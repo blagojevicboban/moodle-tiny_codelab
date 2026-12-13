@@ -122,6 +122,10 @@ const NO_ASSIST = {
  * @property {function(?number): void} setFixedHeight a fixed height in pixels (full screen), or null to grow with the code
  * @property {function(): number[]} getBreakpoints lines with a breakpoint (options.breakpoints)
  * @property {function(function(number[]): void): void} onBreakpointsChange called when a breakpoint is set or removed
+ * @property {function(): ?number} getMarkedLine the marked line (options.markLine), null when none
+ * @property {function(?number): void} setMarkedLine mark a line, or none with null
+ * @property {function(function(?number): void): void} onMarkedLineChange called when the mark is set, moved by an
+ *     edit or removed
  * @property {function(): void} dispose
  * @property {HTMLIFrameElement} frame
  */
@@ -330,6 +334,64 @@ const attachBreakpoints = (editor, monaco, win, enabled) => {
 };
 
 /**
+ * One marked line, as in a Find the bug question: a click left of the line numbers puts the mark on that line (a second
+ * click on it removes it). The mark is a decoration, so it moves with its line when the code above changes.
+ *
+ * @param {Object} editor Monaco editor instance
+ * @param {Object} monaco Monaco API
+ * @param {boolean} enabled whether a click in the margin marks a line
+ * @param {string} hint hover text of the mark
+ * @returns {{get: function(): ?number, set: function(?number): void, onChange: function(function(?number): void): void}}
+ */
+const attachMarkLine = (editor, monaco, enabled, hint) => {
+    const collection = editor.createDecorationsCollection();
+    const listeners = [];
+    let last = null;
+
+    const get = () => {
+        const model = editor.getModel();
+        const id = collection._decorationIds?.[0];
+        const range = model && id ? model.getDecorationRange(id) : null;
+        return range ? range.startLineNumber : null;
+    };
+
+    const notify = () => {
+        const line = get();
+        if (line !== last) {
+            last = line;
+            listeners.forEach((fn) => fn(line));
+        }
+    };
+
+    const set = (line) => {
+        const valid = Number.isInteger(line) && line > 0 && line <= editor.getModel().getLineCount();
+        collection.set(valid ? [{
+            range: new monaco.Range(line, 1, line, 1),
+            options: {
+                isWholeLine: true,
+                className: 'codelab-marked-line',
+                glyphMarginClassName: 'codelab-marked-glyph',
+                glyphMarginHoverMessage: {value: hint},
+                stickiness: 1,
+            },
+        }] : []);
+        notify();
+    };
+
+    if (enabled) {
+        editor.onMouseDown((e) => {
+            if (e.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN && e.target.position) {
+                const line = e.target.position.lineNumber;
+                set(get() === line ? null : line);
+            }
+        });
+        editor.onDidChangeModelContent(notify);
+    }
+
+    return {get, set, onChange: (listener) => listeners.push(listener)};
+};
+
+/**
  * Create a code editor inside a container.
  *
  * @param {HTMLElement} container element the frame is added to
@@ -345,6 +407,8 @@ const attachBreakpoints = (editor, monaco, win, enabled) => {
  * @param {function(): void} [options.onRun] called on Ctrl+Enter
  * @param {string} [options.pyodide] address of Pyodide: Python typing help from Jedi (level 2); '' for level 1
  * @param {boolean} [options.breakpoints] a click left of the line numbers sets or removes a breakpoint (Step)
+ * @param {boolean} [options.markLine] a click left of the line numbers marks one line (Find the bug)
+ * @param {string} [options.markLabel] hover text of the marked line
  * @param {function(): string} [options.sqlSetup] SQL: the hidden setup, for the typing help with its tables
  * @param {function(): {compiler: string, std: string}} [options.build] C and C++: the compiler profile and the standard
  *     of the example, for the language service of the runner (default: those of the runner)
@@ -393,7 +457,7 @@ export const createEditor = async(container, options = {}) => {
         guides: {bracketPairs: 'active', indentation: true},
         hover: {delay: 500},
         lineNumbersMinChars: 3,
-        glyphMargin: !!options.breakpoints,
+        glyphMargin: !!options.breakpoints || !!options.markLine,
         tabSize: 4,
         insertSpaces: true,
         renderLineHighlight: 'line',
@@ -478,6 +542,7 @@ export const createEditor = async(container, options = {}) => {
 
     // Breakpoints: decorations, so that they move with their lines when the code changes.
     const bp = attachBreakpoints(editor, monaco, win, !!options.breakpoints);
+    const mark = attachMarkLine(editor, monaco, !!options.markLine, options.markLabel || '');
 
     return {
         getValue: () => editor.getValue(),
@@ -533,6 +598,9 @@ export const createEditor = async(container, options = {}) => {
         setBreakpoints: bp.set,
         onBreakpointsChange: bp.onChange,
         setBreakpointCondition: bp.setCondition,
+        getMarkedLine: mark.get,
+        setMarkedLine: mark.set,
+        onMarkedLineChange: mark.onChange,
         setFixedHeight: (height) => {
             if (fixedHeight === null) {
                 normalHeight = frame.style.height;
