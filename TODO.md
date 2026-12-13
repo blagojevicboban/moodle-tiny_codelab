@@ -89,8 +89,8 @@ Uz grešku kompajlera ili intellisense marker ponuditi popravku jednim klikom (d
 
 ### 2.5 Diff u istoriji pisanja
 Timeline odgovora već postoji; dodati inline diff između dve tačke istorije.
-- [ ] `createDiffEditor` sa `renderSideBySide: false` između izabrane i prethodne verzije odgovora (qtype `history.js`).
-- [ ] Pregled u nastavnikovom prikazu odgovora: izbor dve tačke na vremenskoj liniji.
+- [x] (urađeno 2026-12-13 u qtype: <select> "Uporedi sa" prethodnim, početkom, konačnim; sopstveni line diff umesto Monaco diff editora, test devtools/cdp-codelab-historydiff.mjs) `createDiffEditor` sa `renderSideBySide: false` između izabrane i prethodne verzije odgovora (qtype `history.js`).
+- [x] (urađeno) Pregled u nastavnikovom prikazu odgovora: izbor dve tačke na vremenskoj liniji.
 
 ### 2.6 Sklapanje blokova (folding)
 Za duge programe i nastavnika koji pregleda mnogo odgovora.
