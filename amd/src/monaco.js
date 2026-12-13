@@ -31,6 +31,7 @@ import {registerInlay} from './inlay';
 import {registerFolding} from './folding';
 import {registerQuickFix} from './quickfix';
 import {registerCodeLens} from './codelens';
+import {registerGhost} from './ghost';
 import {announceChanges, getPrefs, lineHeightFor, onPrefsChange, toggleWrap, zoom} from './editorprefs';
 
 const PADDING = 8;
@@ -608,6 +609,7 @@ const registerProviders = async(monaco, options) => {
         registerCodeLens(monaco, {run, step});
     }
     if (!options.noassist) {
+        registerGhost(monaco, () => getPrefs().ghost);
         const addTitle = await getString('quickfix_add', component, '\u0000').catch(() => 'Add \u0000');
         registerQuickFix(monaco, (text) => addTitle.replace('\u0000', text));
     }
@@ -701,7 +703,8 @@ export const createEditor = async(container, options = {}) => {
 
     let minimapOn = minimapFor(lines).enabled;
     // What the tooltips show (tiny_codelab/hover): help and numbers with typing help, values while stepping.
-    editor.getModel().codelab = {help: !options.noassist, values: null, line: null, build: options.build || null,
+    editor.getModel().codelab = {help: !options.noassist, readOnly: !!options.readOnly, values: null, line: null,
+        build: options.build || null,
         lens: options.lens || null};
     editor.onDidChangeModelContent(() => {
         editor.getModel().codelab.values = null;

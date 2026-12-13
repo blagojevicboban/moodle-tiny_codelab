@@ -4,6 +4,10 @@
 
 - CodeLens: links Run and Step above main (C, C++, Java, C#) or the main block (Python), calling what the buttons of the
   page call. Option lens of createEditor; used by filter_codelab 1.29.
+- Inline completions: the grey rest of a line, accepted with Tab, for what a beginner writes the same way every time: the
+  colon or brace that ends a block header, the range of a counting loop, the parameters of main, the main guard of Python.
+  Rules only, nothing is sent anywhere and nothing solves the exercise. New setting Suggest the rest of a line in Editor
+  settings; off without typing help.
 - Notes under lines: addLineNote and clearLineNotes show a note between lines, and the explanation of a compiler error
   now also stands under its line.
 - Inlay hints: parameter names in calls and, while stepping, the values of the variables at the end of the line. New

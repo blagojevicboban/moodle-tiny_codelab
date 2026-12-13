@@ -41,6 +41,7 @@ const STORE_ZOOM = 'tiny_codelab_zoom';
 const STORE_SPACING = 'tiny_codelab_spacing';
 const STORE_WRAP = 'tiny_codelab_wrap';
 const STORE_HINTS = 'tiny_codelab_hints';
+const STORE_GHOST = 'tiny_codelab_ghost';
 
 /**
  * Read a remembered value of this browser (private windows can refuse the storage).
@@ -73,7 +74,7 @@ const remember = (key, value) => {
 /**
  * The settings, read from the browser the first time they are needed.
  *
- * @type {?{fontSize: number, spacing: number, wrap: boolean, hints: boolean}}
+ * @type {?{fontSize: number, spacing: number, wrap: boolean, hints: boolean, ghost: boolean}}
  */
 let state = null;
 
@@ -83,7 +84,7 @@ const listeners = new Set();
 /**
  * The current settings.
  *
- * @returns {{fontSize: number, spacing: number, wrap: boolean, hints: boolean}}
+ * @returns {{fontSize: number, spacing: number, wrap: boolean, hints: boolean, ghost: boolean}}
  */
 export const getPrefs = () => {
     if (!state) {
@@ -95,6 +96,8 @@ export const getPrefs = () => {
             wrap: recall(STORE_WRAP) === '1',
             // Hints in the code (parameter names, values of a step) are on unless the user turned them off.
             hints: recall(STORE_HINTS) !== '0',
+            // The grey rest of a line, accepted with Tab (tiny_codelab/ghost), is on unless the user turned it off.
+            ghost: recall(STORE_GHOST) !== '0',
         };
     }
     return {...state};
@@ -192,6 +195,16 @@ export const toggleHints = (on) => {
 };
 
 /**
+ * Turn the grey rest of a line (accepted with Tab) on or off.
+ *
+ * @param {boolean} [on] the new value (default: the other one)
+ */
+export const toggleGhost = (on) => {
+    const next = on === undefined ? !getPrefs().ghost : !!on;
+    change('ghost', next, STORE_GHOST, next ? '1' : '0');
+};
+
+/**
  * Everything back to the default.
  */
 export const resetPrefs = () => {
@@ -199,11 +212,12 @@ export const resetPrefs = () => {
     space(0);
     toggleWrap(false);
     toggleHints(true);
+    toggleGhost(true);
 };
 
 const KEYS = ['prefs_title', 'prefs_fontsize', 'prefs_fontsize_value', 'prefs_spacing', 'prefs_spacing_value',
     'prefs_smaller', 'prefs_larger', 'prefs_less', 'prefs_more', 'prefs_wrap', 'prefs_reset', 'prefs_wrap_on',
-    'prefs_wrap_off', 'prefs_hints', 'prefs_hints_on', 'prefs_hints_off'];
+    'prefs_wrap_off', 'prefs_hints', 'prefs_hints_on', 'prefs_hints_off', 'prefs_ghost', 'prefs_ghost_on', 'prefs_ghost_off'];
 
 let strings = null;
 
@@ -247,7 +261,7 @@ const say = (text) => {
  * What a change is, as screen readers say it.
  *
  * @param {Object<string, string>} s strings
- * @param {{fontSize: number, spacing: number, wrap: boolean, hints: boolean}} prefs
+ * @param {{fontSize: number, spacing: number, wrap: boolean, hints: boolean, ghost: boolean}} prefs
  * @param {string} what
  * @returns {string}
  */
@@ -257,6 +271,9 @@ export const describe = (s, prefs, what) => {
     }
     if (what === 'spacing') {
         return `${s.prefs_spacing}: ${s.prefs_spacing_value.replace('{$a}', String(prefs.spacing))}`;
+    }
+    if (what === 'ghost') {
+        return prefs.ghost ? s.prefs_ghost_on : s.prefs_ghost_off;
     }
     if (what === 'hints') {
         return prefs.hints ? s.prefs_hints_on : s.prefs_hints_off;
@@ -355,13 +372,22 @@ export const settingsButton = async() => {
     hints.addEventListener('change', () => toggleHints(hints.checked));
     hintsLabel.append(hints, document.createTextNode(s.prefs_hints));
     const reset = smallButton(s.prefs_reset, s.prefs_reset, resetPrefs);
-    menu.append(size.r, spacing.r, wrapLabel, hintsLabel, reset);
+    const ghostLabel = document.createElement('label');
+    ghostLabel.className = 'tiny_codelab-prefs-row form-check';
+    const ghost = document.createElement('input');
+    ghost.type = 'checkbox';
+    ghost.className = 'form-check-input me-1';
+    ghost.addEventListener('change', () => toggleGhost(ghost.checked));
+    ghostLabel.append(ghost, document.createTextNode(s.prefs_ghost));
+
+    menu.append(size.r, spacing.r, wrapLabel, hintsLabel, ghostLabel, reset);
 
     const update = () => {
         size.shown.textContent = size.value();
         spacing.shown.textContent = spacing.value();
         wrap.checked = getPrefs().wrap;
         hints.checked = getPrefs().hints;
+        ghost.checked = getPrefs().ghost;
     };
     update();
     onPrefsChange(() => {
