@@ -8,7 +8,7 @@
   colon or brace that ends a block header, the range of a counting loop, the parameters of main, the main guard of Python.
   Rules only, nothing is sent anywhere and nothing solves the exercise. New setting Suggest the rest of a line in Editor
   settings; off without typing help.
-- Notes under lines: addLineNote and clearLineNotes show a note between lines, and the explanation of a compiler error
+- Notes under lines: a note of a teacher has its own colour (kind teacher); addLineNote and clearLineNotes show a note between lines, and the explanation of a compiler error
   now also stands under its line.
 - Inlay hints: parameter names in calls and, while stepping, the values of the variables at the end of the line. New
   setting Show hints in the code in Editor settings (off without typing help).
