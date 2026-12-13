@@ -62,8 +62,8 @@ gotovim okvirom.
 - [x] (urađeno 2026-12-13, lokalno: `lockedRanges`/`lockedLabel`, `setLockedRanges`, `getLockedRanges`, izmena koja dodiruje zaključanu liniju se odmah poništava, test `devtools/cdp-codelab-locked.mjs`; ostaje: undo/redo i nalepljivanje test, qtype polje) Opcija `lockedRanges` u `createEditor`: lista opsega, izmene koje dodiruju opseg se odbijaju (Monaco nema ugrađeno;
   preko `onWillType`/`executeEdits` presretanja i modelskog `onDidChangeContent` poništavanja), siva pozadina i
   `aria-readonly` na opsegu.
-- [ ] Qtype polje "zaključaj prefiks i sufiks" umesto skrivanja **[dizajn]** (kompatibilnost: skriveni ostaje podrazumevan).
-- [ ] Testovi: ukucavanje, brisanje, nalepljivanje preko granice opsega, undo/redo.
+- [x] (urađeno 2026-12-13: qtype 1.31.0 polje `lockframe`, 28 jezika) Qtype polje "zaključaj prefiks i sufiks" umesto skrivanja **[dizajn]** (kompatibilnost: skriveni ostaje podrazumevan).
+- [x] (urađeno 2026-12-13, `devtools/cdp-codelab-locked.mjs`) Testovi: ukucavanje, brisanje, nalepljivanje preko granice opsega, undo/redo.
 
 ### 2.2 Inline poruke ispod linije (view zones i content widgeti)
 Blok između linija koda za objašnjenje greške, napomenu nastavnika ili "ovde je bug" u pregledu.
