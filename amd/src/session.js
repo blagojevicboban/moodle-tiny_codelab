@@ -25,7 +25,7 @@
 import {getStrings} from 'core/str';
 import {component} from './common';
 import {runPython} from './python';
-import {renderErrorHints} from './errorhint';
+import {errorNotes, renderErrorHints} from './errorhint';
 import {Terminal} from './terminal';
 import {DebugPanel} from './debugpanel';
 import {TurtleView} from './turtle';
@@ -273,6 +273,7 @@ export class PythonSession {
             lang: 'python',
             offset: this.offset,
             onLine: (line) => this.editor.highlightLine(line),
+            onNote: errorNotes(this.editor),
         });
         if (hints) {
             this.panel.append(hints);

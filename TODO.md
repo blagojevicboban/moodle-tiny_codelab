@@ -69,8 +69,8 @@ gotovim okvirom.
 Blok između linija koda za objašnjenje greške, napomenu nastavnika ili "ovde je bug" u pregledu.
 - [x] (urađeno lokalno 2026-12-13, test `devtools/cdp-codelab-notes.mjs`; ostaje: jezički stringovi, boje proveriti u tamnoj temi) `addLineNote(line, text, kind)` i `clearLineNotes()` u `createEditor` (`changeViewZones`), tekst iz jezičkih stringova,
   boje za svetlu i tamnu temu, tastaturna dostupnost (`role="note"`).
-- [ ] Upotreba 1: pregled Find the bug pitanja ("The bug is on line N" ispod te linije).
-- [ ] Upotreba 2: poruka kompajlera ispod linije umesto samo u konzoli, uz postojeće AI objašnjenje.
+- [x] (urađeno 2026-12-13, qtype daef25b; ostaje test na pravom pitanju) Upotreba 1: pregled Find the bug pitanja ("The bug is on line N" ispod te linije).
+- [x] (urađeno 2026-12-13, test `devtools/cdp-codelab-errnote.mjs`: Python, Java, C# objašnjenje greške i ispod linije) Upotreba 2: poruka kompajlera ispod linije umesto samo u konzoli, uz postojeće AI objašnjenje.
 - [ ] Upotreba 3: nastavnikova napomena uz liniju u odgovoru učenika **[dizajn]** (čuvanje napomena u bazi).
 
 ### 2.3 Inlay hints (sivi tekst u kodu)

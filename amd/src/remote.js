@@ -34,7 +34,7 @@ import {editorStack, filesAfterRun} from './session';
 import {parseSanitizer, formatSanitizer} from './sanitizer';
 import {firstErrorLine, renderCompileHints} from './compilehint';
 import {hasSqlError, renderSqlHints} from './sqlhint';
-import {LANGUAGES as ERROR_LANGUAGES, errorLine, hasErrorHint, renderErrorHints, renderTimeHint,
+import {LANGUAGES as ERROR_LANGUAGES, errorLine, errorNotes, hasErrorHint, renderErrorHints, renderTimeHint,
     waitsTooLong} from './errorhint';
 
 const KEYS = ['compiling', 'running', 'running_server', 'inputline', 'inputok', 'endinput', 'status_ok', 'status_runtime',
@@ -494,6 +494,8 @@ export class RemoteSession {
             lang,
             offset: this.offset,
             onLine: this.editor ? (l) => this.editor.highlightLine(l) : null,
+            // The explanation also stands under its line in the code, until the code is changed.
+            onNote: errorNotes(this.editor),
         });
         if (hints && this.panel) {
             this.panel.append(hints);

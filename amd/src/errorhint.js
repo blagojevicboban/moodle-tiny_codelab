@@ -332,6 +332,33 @@ export const errorLine = (output, lang = '') => {
     return hint ? hint.line : 0;
 };
 
+const noteWatch = new WeakMap();
+
+/**
+ * Notes under the lines of the editor for the explanations of an error: clears the notes of the last run and gives
+ * the onNote function for renderErrorHints. The notes go when the code is changed.
+ *
+ * @param {?Object} editor the code editor of tiny_codelab/monaco
+ * @returns {?function(number, string): void} null when the editor cannot show notes
+ */
+export const errorNotes = (editor) => {
+    if (!editor?.addLineNote) {
+        return null;
+    }
+    editor.clearLineNotes();
+    if (!noteWatch.has(editor)) {
+        noteWatch.set(editor, true);
+        editor.onChange(() => {
+            if (noteWatch.get(editor)) {
+                noteWatch.set(editor, false);
+                editor.clearLineNotes();
+            }
+        });
+    }
+    noteWatch.set(editor, true);
+    return (line, text) => editor.addLineNote(line, text, 'error');
+};
+
 /**
  * Build the explanation panel for Python, Java or C# errors, or null when no known error is in the output.
  *
@@ -341,9 +368,11 @@ export const errorLine = (output, lang = '') => {
  * @param {number} [options.offset] lines of hidden code before the editor's code
  * @param {function(number): void} [options.onLine] called when the user clicks a line number
  * @param {boolean} [options.lines] show the line numbers (false when the hidden lines are not known)
+ * @param {function(number, string): void} [options.onNote] called with the line of the editor and the plain text of each
+ *     explanation that has a line, to show it under the line
  * @returns {Promise<?HTMLElement>}
  */
-export const renderErrorHints = async(output, {lang = '', offset = 0, onLine = null, lines = true} = {}) => {
+export const renderErrorHints = async(output, {lang = '', offset = 0, onLine = null, lines = true, onNote = null} = {}) => {
     const hints = parseErrors(output, lang);
     if (!hints.length) {
         return null;
@@ -369,6 +398,11 @@ export const renderErrorHints = async(output, {lang = '', offset = 0, onLine = n
             item.append(lineBadge(shown, values[1], onLine));
         }
         appendFormatted(item, values[i + 2]);
+        if (onNote && lines && shown > 0) {
+            const plain = document.createElement('span');
+            appendFormatted(plain, values[i + 2]);
+            onNote(shown, plain.textContent);
+        }
         list.append(item);
     });
     box.append(title, list);

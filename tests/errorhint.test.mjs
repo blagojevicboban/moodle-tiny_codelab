@@ -247,6 +247,11 @@ test('the panel: title, line of the editor after the hidden lines, explanation w
         badge.handlers.click();
         assert.deepEqual(clicked, [5]);
         assert.equal(text.textContent, 'err_py_name');
+        // The explanation is also given to onNote with the line of the editor.
+        const notes = [];
+        await renderErrorHints(traceback(7, "NameError: name 'totl' is not defined"),
+            {lang: 'python', offset: 2, onNote: (line, text) => notes.push([line, typeof text])});
+        assert.deepEqual(notes, [[5, 'string']]);
         // Without the hidden lines (console of a Jobe run) no line number is shown.
         const plain = await renderErrorHints("Main.java:3: error: ';' expected", {lines: false});
         assert.equal(plain.children[1].children[0].children.length, 1);
