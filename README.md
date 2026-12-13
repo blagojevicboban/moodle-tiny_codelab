@@ -9,7 +9,7 @@
 The example is written in the code editor of VS Code ([Monaco](https://microsoft.github.io/monaco-editor/)).
 Readers can then edit and run it on the page (with [filter_codelab](https://github.com/blagojevicboban/moodle-filter_codelab)).
 
-Languages (**27 total**): **C**, **C++**, **Python**, **Java**, **C#**, **JavaScript** (Node.js), **Pascal**, **PHP**,
+Languages (**26 programming languages plus HTML / CSS / JS**): **C**, **C++**, **Python**, **Java**, **C#**, **JavaScript** (Node.js), **Pascal**, **PHP**,
 **MySQL (MariaDB)**, **HTML / CSS / JS** (sandboxed live preview in the browser), plus **TypeScript**, **Bash**, **Go**,
 **Rust**, **R**, **Ruby**, **Lua**, **Kotlin**, **Perl**, **Octave**, **Julia**, **Scheme**, **Dart**, **Scala**,
 **Elixir**, **Swift** and **Haskell** on the CodeLab runner (each offered automatically when installed on the server).
