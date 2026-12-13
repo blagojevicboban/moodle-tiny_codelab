@@ -28,6 +28,33 @@
 const BRACE_LANGUAGES = ['javascript', 'typescript', 'c', 'cpp', 'java', 'csharp', 'css', 'json'];
 
 /**
+ * Moves the scanner over one character outside of braces: returns the new state of a string or a comment.
+ *
+ * @param {string} state '', a quote character, '//' or '/*'
+ * @param {string} ch the character
+ * @param {string} next the character after it
+ * @returns {{state: string, skip: number}} the new state and how many following characters were used
+ */
+const scan = (state, ch, next) => {
+    if (state === '/*') {
+        return ch === '*' && next === '/' ? {state: '', skip: 1} : {state, skip: 0};
+    }
+    if (state === '//') {
+        return {state, skip: 0};
+    }
+    if (state) {
+        if (ch === '\\') {
+            return {state, skip: 1};
+        }
+        return {state: ch === state ? '' : state, skip: 0};
+    }
+    if (ch === '/' && (next === '/' || next === '*')) {
+        return {state: ch + next, skip: 1};
+    }
+    return {state: ch === '"' || ch === "'" || ch === '`' ? ch : '', skip: 0};
+};
+
+/**
  * The blocks of braces that span more than one line.
  *
  * @param {string} text the code
@@ -36,53 +63,33 @@ const BRACE_LANGUAGES = ['javascript', 'typescript', 'c', 'cpp', 'java', 'csharp
 export const braceRanges = (text) => {
     const ranges = [];
     const stack = [];
-    let line = 1;
-    let quote = '';
-    let comment = '';
     const source = String(text);
     const lines = source.split('\n');
+    let line = 1;
+    let state = '';
     for (let i = 0; i < source.length; i++) {
         const ch = source[i];
-        const next = source[i + 1];
         if (ch === '\n') {
             line++;
-            if (comment === '//') {
-                comment = '';
-            }
-            if (quote === '"' || quote === "'") {
-                quote = '';
-            }
+            // A line comment and a string in quotes end with the line (a template literal may go on).
+            state = state === '//' || state === '"' || state === "'" ? '' : state;
             continue;
         }
-        if (comment === '/*') {
-            if (ch === '*' && next === '/') {
-                comment = '';
-                i++;
-            }
-        } else if (comment === '//') {
+        const wasPlain = state === '';
+        const step = scan(state, ch, source[i + 1]);
+        state = step.state;
+        i += step.skip;
+        if (!wasPlain || state !== '') {
             continue;
-        } else if (quote) {
-            if (ch === '\\') {
-                i++;
-            } else if (ch === quote) {
-                quote = '';
-            }
-        } else if (ch === '/' && (next === '/' || next === '*')) {
-            comment = ch + next;
-            i++;
-        } else if (ch === '"' || ch === "'" || ch === '`') {
-            quote = ch;
-        } else if (ch === '{') {
+        }
+        if (ch === '{') {
             stack.push(line);
         } else if (ch === '}' && stack.length) {
-            let start = stack.pop();
-            // The lines after the opening brace up to the one before the closing brace.
-            if (line - 1 > start) {
+            const open = stack.pop();
+            if (line - 1 > open) {
                 // A brace alone on its line (Allman style): the line of the header folds too.
-                if (lines[start - 1].trim() === '{' && start > 1) {
-                    start--;
-                }
-                ranges.push({start, end: line - 1});
+                const first = lines[open - 1].trim() === '{' && open > 1 ? open - 1 : open;
+                ranges.push({start: first, end: line - 1});
             }
         }
     }

@@ -184,8 +184,8 @@ export const openDialog = async(editor) => {
         themes: themeKeys.map((value, i) => ({value, name: themeNames[i], selected: value === selectedTheme})),
         run: block.run,
         noassist: block.noassist,
-        shortcuts_title: shortcutTexts[0],
-        shortcuts_note: shortcutTexts[1],
+        shortcutsTitle: shortcutTexts[0],
+        shortcutsNote: shortcutTexts[1],
         shortcuts: shortcutRows(shortcutTexts.slice(2)),
     });
     const modal = await ModalSaveCancel.create({
