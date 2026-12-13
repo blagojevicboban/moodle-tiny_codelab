@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.49.0 (2026-12-13)
+
+- The editor can mark one line (option markLine, used by Find the bug in qtype_codelab 1.30): a click left of the line
+  numbers marks the line, a second click removes the mark, and the mark moves with its line while the code is edited.
+  On a touch screen a tap on a line number marks too, and the keyboard has Alt+M for the line of the cursor.
+
 ## 1.48.1 (2026-12-08)
 
 - The Edit and Data buttons and the VIEW title in the ER diagram are language strings now, so they can be translated.

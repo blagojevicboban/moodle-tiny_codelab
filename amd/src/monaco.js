@@ -380,14 +380,23 @@ const attachMarkLine = (editor, monaco, enabled, hint) => {
     };
 
     if (enabled) {
+        const toggle = (line) => {
+            set(get() === line ? null : line);
+            // The same change, told again as the click of the user (a set() above told it as 'set').
+            listeners.forEach((fn) => fn(get(), 'click'));
+        };
+        // A finger is too big for the narrow margin left of the line numbers: on a touch screen the numbers mark too.
+        const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
         editor.onMouseDown((e) => {
-            if (e.target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN && e.target.position) {
-                const line = e.target.position.lineNumber;
-                set(get() === line ? null : line);
-                // The same change, told again as the click of the user (a set() above told it as 'set').
-                listeners.forEach((fn) => fn(get(), 'click'));
+            const type = e.target.type;
+            const types = monaco.editor.MouseTargetType;
+            if ((type === types.GUTTER_GLYPH_MARGIN || (touch && type === types.GUTTER_LINE_NUMBERS)) && e.target.position) {
+                toggle(e.target.position.lineNumber);
             }
         });
+        // The keyboard: Alt+M marks or unmarks the line of the cursor.
+        // eslint-disable-next-line no-bitwise
+        editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.KeyM, () => toggle(editor.getPosition().lineNumber));
         editor.onDidChangeModelContent(() => notify('edit'));
     }
 

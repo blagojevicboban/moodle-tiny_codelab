@@ -211,6 +211,10 @@ n, n log n and n², and the growth is named. **Keep for comparison** puts a seco
 
 A click left of a line number sets or removes a **breakpoint** (a red dot); Run then stops there, also without Step.
 
+The editor can also mark **one line** (option `markLine`, used by the Find the bug question of qtype_codelab): a click left of
+the line numbers marks the line and a second click removes the mark; on a touch screen a tap on a line number does it, and
+Alt+M marks the line of the cursor. The mark moves with its line while the code above it is edited.
+
 ## Manual
 
 The [CodeLab manual](docs/MANUAL.md) covers the three plugins for teachers, students and administrators:
