@@ -18,9 +18,11 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 Veb deo (DOM, događaji, forme, canvas, fetch, React) je u `moodle-filter_weblab/TODO.md`; SQL u
 `moodle-filter_dblab/TODO.md`.
 
-**Pitanje za maintainera:** CodeLab ima svoj Web Lab (HTML/CSS/JS pregled od 1.24.0, ocenjivanje u jsdom-u na runner-u od
-1.45.0), a postoji i poseban plugin WebLab. Predlozi za Veb dizajn su upisani u WebLab; treba dogovoriti koji od ta dva
-je glavni za nastavu veba, da se isti posao ne radi dvaput.
+**Odluka (2026-12-13): podela po nivou.** CodeLab Web Lab (HTML/CSS/JS pregled od 1.24.0, ocenjivanje u jsdom-u na
+runner-u od 1.45.0) je uvodni nivo: jedan zadatak, pregled pored koda, veb u okviru kursa programiranja. WebLab
+(`filter_weblab`, `tiny_weblab`, `qtype_weblab`) je za ozbiljnu nastavu veba (Veb dizajn II, Veb programiranje III):
+sajt od više fajlova, DOM i događaji, React, Tailwind, lažni REST, ocenjivanje u pregledaču i rubrika. Nove veb
+funkcije idu u WebLab, ne u CodeLab Web Lab. Preostalo: jedna rečenica o podeli u Marketplace opisima oba plugina.
 
 Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 
