@@ -25,6 +25,8 @@
     * themes - list of {value, name, selected}
     * run - the block has a Run button
     * noassist - typing help is off
+    * shortcuts_title, shortcuts_note - texts of the help with the keyboard shortcuts
+    * shortcuts - list of {text, keys: [{key, sep}]}
 
     Example context (json):
     {
@@ -32,7 +34,10 @@
         "languages": [{"value": "c", "name": "C", "selected": true}, {"value": "python", "name": "Python"}],
         "themes": [{"value": "auto", "name": "Auto", "selected": true}, {"value": "vs", "name": "Light"}],
         "run": true,
-        "noassist": false
+        "noassist": false,
+        "shortcuts_title": "Keyboard shortcuts",
+        "shortcuts_note": "On a Mac use Cmd instead of Ctrl.",
+        "shortcuts": [{"text": "Comment or uncomment lines", "keys": [{"key": "Ctrl"}, {"key": "/"}]}]
     }
 }}
 <div class="tiny_codelab-dialog">
@@ -101,6 +106,15 @@
             <div class="tiny_codelab-vars mt-2" data-region="vars" hidden></div>
         </div>
     </div>
+    <details class="tiny_codelab-shortcuts mt-2" data-region="shortcuts">
+        <summary>{{shortcuts_title}}</summary>
+        <ul class="list-unstyled small mb-1 mt-1">
+            {{#shortcuts}}
+            <li class="d-flex flex-wrap gap-2 mb-1"><span class="text-nowrap">{{#keys}}{{#sep}} / {{/sep}}{{^sep}}<kbd>{{key}}</kbd> {{/sep}}{{/keys}}</span><span>{{text}}</span></li>
+            {{/shortcuts}}
+        </ul>
+        <div class="form-text">{{shortcuts_note}}</div>
+    </details>
     <details class="tiny_codelab-files mt-2" data-region="filesfield">
         <summary data-region="filessummary">{{#str}}files, tiny_codelab{{/str}}</summary>
         <div class="form-text mb-1" data-region="filesnote" hidden>{{#str}}filesnote, tiny_codelab{{/str}}</div>

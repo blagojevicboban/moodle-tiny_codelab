@@ -2178,3 +2178,7 @@ pre.codelab-erlayout {
     font-weight: 700;
     cursor: help;
 }
+
+.tiny_codelab-shortcuts summary {
+    cursor: pointer;
+}

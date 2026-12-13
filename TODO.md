@@ -102,7 +102,7 @@ Za duge programe i nastavnika koji pregleda mnogo odgovora.
   bugom, tačke prekida; isključeno na telefonu.
 
 ### 2.8 Prečice i pomoć
-- [ ] Mali "Prečice" prikaz u dijalogu: višestruki kursori, preimenovanje, komentar linije, sklapanje. Samo tekst, bez
+- [x] (gotovo 2026-12-13: shortcuts.js + details u dijalogu, 15 stringova u 28 jezika) Mali "Prečice" prikaz u dijalogu: višestruki kursori, preimenovanje, komentar linije, sklapanje. Samo tekst, bez
   koda editora; stringovi u 28 jezika.
 
 ### 2.9 Za kasnije (nije planirano)

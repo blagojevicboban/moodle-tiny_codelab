@@ -27,6 +27,7 @@ import {getString, getStrings} from 'core/str';
 import {getContextId} from 'editor_tiny/options';
 import {component, languages, defaultLanguage, setupLanguages, browserOnlyLanguages, defaultTheme, MAX_FILES,
     filesProblem, cStandards, cppStandards} from './common';
+import {SHORTCUTS, shortcutRows} from './shortcuts';
 import {TEMPLATE_KEYS, templatesFor, filesToAdd} from './codetemplates';
 import {readBlock, blockHtml, isBlock, stdinOf, setupOf, erLayoutOf, filesOf, newBlockId} from './embed';
 import {parseLayoutMap, serializeLayoutMap} from './sqlddl';
@@ -173,6 +174,9 @@ export const openDialog = async(editor) => {
     const themeNames = await getStrings(themeKeys.map((k) => ({key: `theme_${k.replace('-', '_')}`, component})));
     const selectedTheme = block.theme || defaultThemeVal;
 
+    const shortcutKeys = ['shortcuts_title', 'shortcuts_note', ...SHORTCUTS.map((s) => `shortcut_${s.key}`)];
+    const shortcutTexts = await getStrings(shortcutKeys.map((key) => ({key, component})));
+
     const uniqid = `tiny_codelab_${++counter}`;
     const body = Templates.render('tiny_codelab/dialog', {
         uniqid,
@@ -180,6 +184,9 @@ export const openDialog = async(editor) => {
         themes: themeKeys.map((value, i) => ({value, name: themeNames[i], selected: value === selectedTheme})),
         run: block.run,
         noassist: block.noassist,
+        shortcuts_title: shortcutTexts[0],
+        shortcuts_note: shortcutTexts[1],
+        shortcuts: shortcutRows(shortcutTexts.slice(2)),
     });
     const modal = await ModalSaveCancel.create({
         title: getString('dialogtitle', component),
