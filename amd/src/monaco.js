@@ -194,6 +194,7 @@ const attachBreakpoints = (editor, monaco, win, enabled) => {
             options: {
                 isWholeLine: false,
                 glyphMarginClassName: cond ? 'codelab-breakpoint-cond' : 'codelab-breakpoint',
+                overviewRuler: {color: cond ? '#e67e22' : '#d9534f', position: monaco.editor.OverviewRulerLane.Left},
                 glyphMarginHoverMessage: {
                     value: cond ? labels.active.replace('{$a}', cond) : labels.hint,
                 },
@@ -379,6 +380,8 @@ const attachMarkLine = (editor, monaco, enabled, hint) => {
                 isWholeLine: true,
                 className: 'codelab-marked-line',
                 glyphMarginClassName: 'codelab-marked-glyph',
+                overviewRuler: {color: '#d9534f', position: monaco.editor.OverviewRulerLane.Full},
+                minimap: {color: '#d9534f', position: monaco.editor.MinimapPosition.Inline},
                 glyphMarginHoverMessage: {value: hint},
                 stickiness: 1,
             },
@@ -575,6 +578,17 @@ const attachLockedRanges = (editor, monaco, options) => {
     };
 };
 
+// A long program gets a minimap (with the marks of errors, breakpoints and the marked line); not on a phone or a narrow
+// window, where it would take the width of the code.
+const isNarrow = () => window.matchMedia('(pointer: coarse), (max-width: 767px)').matches;
+const MINIMAP_MIN_LINES = 40;
+const minimapFor = (lineCount) => ({
+    enabled: lineCount >= MINIMAP_MIN_LINES && !isNarrow(),
+    renderCharacters: false,
+    maxColumn: 60,
+    showSlider: 'mouseover',
+});
+
 /**
  * Registers the language providers (typing help, tooltips, hints, quick fixes) once per editor frame.
  *
@@ -648,7 +662,7 @@ export const createEditor = async(container, options = {}) => {
         theme,
         readOnly: !!options.readOnly,
         automaticLayout: true,
-        minimap: {enabled: false},
+        minimap: minimapFor(lines),
         scrollBeyondLastLine: false,
         fontSize: getPrefs().fontSize,
         lineHeight,
@@ -678,11 +692,17 @@ export const createEditor = async(container, options = {}) => {
         editor.getModel().codelabSqlSetup = options.sqlSetup;
     }
 
+    let minimapOn = minimapFor(lines).enabled;
     // What the tooltips show (tiny_codelab/hover): help and numbers with typing help, values while stepping.
     editor.getModel().codelab = {help: !options.noassist, values: null, line: null, build: options.build || null};
     editor.onDidChangeModelContent(() => {
         editor.getModel().codelab.values = null;
         monaco.codelabInlayRefresh?.();
+        const wanted = minimapFor(editor.getModel().getLineCount()).enabled;
+        if (wanted !== minimapOn) {
+            minimapOn = wanted;
+            editor.updateOptions({minimap: minimapFor(editor.getModel().getLineCount())});
+        }
     });
     if (options.noassist) {
         // Ctrl+Space would still open the list of suggestions. Monaco combines keys with a bitwise or.
@@ -765,7 +785,8 @@ export const createEditor = async(container, options = {}) => {
             monaco.codelabInlayRefresh?.();
             current.set(line ? [{
                 range: new monaco.Range(line, 1, line, 1),
-                options: {isWholeLine: true, className: 'codelab-current-line', linesDecorationsClassName: 'codelab-current-mark'},
+                options: {isWholeLine: true, className: 'codelab-current-line', linesDecorationsClassName: 'codelab-current-mark',
+                    overviewRuler: {color: '#d4a800', position: monaco.editor.OverviewRulerLane.Right}},
             }] : []);
             if (line) {
                 editor.revealLineInCenterIfOutsideViewport(line);

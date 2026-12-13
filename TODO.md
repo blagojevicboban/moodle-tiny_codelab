@@ -98,7 +98,7 @@ Za duge programe i nastavnika koji pregleda mnogo odgovora.
   za Python, jezička pravila za ostale; dugme "Sklopi sve" u pregledu.
 
 ### 2.7 Minimap i anotacije na traci skrolovanja
-- [ ] U pregledu i u dugim programima uključiti minimap ili samo markere na traci skrolovanja: greške, linija sa
+- [x] (gotovo 2026-12-13: minimap od 40 linija, ne na telefonu; markeri tačke prekida, linije sa bugom, trenutne linije; greške Monaco crta sam) U pregledu i u dugim programima uključiti minimap ili samo markere na traci skrolovanja: greške, linija sa
   bugom, tačke prekida; isključeno na telefonu.
 
 ### 2.8 Prečice i pomoć
