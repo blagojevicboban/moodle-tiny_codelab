@@ -30,7 +30,7 @@ const {getPrefs, zoom, space, toggleWrap, resetPrefs, onPrefsChange, lineHeightF
     SPACINGS} = await import('../amd/src/editorprefs.js');
 
 test('the remembered settings are read; an unknown spacing is normal', () => {
-    assert.deepEqual(getPrefs(), {fontSize: 18, spacing: 1, wrap: true});
+    assert.deepEqual(getPrefs(), {fontSize: 18, spacing: 1, wrap: true, hints: true});
 });
 
 test('font size and spacing go in steps, stop at the ends, are stored and told', () => {
@@ -63,7 +63,7 @@ test('back to the defaults', () => {
     space(2);
     toggleWrap(true);
     resetPrefs();
-    assert.deepEqual(getPrefs(), {fontSize: FONT_SIZE, spacing: 1, wrap: false});
+    assert.deepEqual(getPrefs(), {fontSize: FONT_SIZE, spacing: 1, wrap: false, hints: true});
 });
 
 test('line height follows the font size and the spacing', () => {
