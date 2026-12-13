@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.51.0 (2026-12-13)
+
+- CodeLens: links Run and Step above main (C, C++, Java, C#) or the main block (Python), calling what the buttons of the
+  page call. Option lens of createEditor; used by filter_codelab 1.29.
+- Notes under lines: addLineNote and clearLineNotes show a note between lines, and the explanation of a compiler error
+  now also stands under its line.
+- Inlay hints: parameter names in calls and, while stepping, the values of the variables at the end of the line. New
+  setting Show hints in the code in Editor settings (off without typing help).
+- Quick fixes: the light bulb adds the semicolon, bracket or colon the compiler names (C, C++, Java, C#, Python). The
+  editor reports a used fix, so a teacher can see it in the review of an answer.
+- Folding of blocks (by braces or by indentation), a minimap for programs of 40 lines or more (not on a phone) with marks
+  for breakpoints, the marked line and the current line, and a small Keyboard shortcuts help in the dialog.
+- New messages in all 28 languages.
+
 ## 1.50.0 (2026-12-13)
 
 - The editor can lock whole lines (option lockedRanges, with lockedLabel): they are shown but cannot be changed. A change
