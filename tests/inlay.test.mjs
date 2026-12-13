@@ -13,7 +13,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-// Tests of the inlay hints: names of parameters in calls and the values of a step.
+/**
+ * Tests of the inlay hints: names of parameters in calls and the values of a step.
+ *
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mask, parameterHints, valuesText} from '../amd/src/inlay.js';

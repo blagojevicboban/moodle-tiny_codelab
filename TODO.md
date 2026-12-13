@@ -94,7 +94,7 @@ Timeline odgovora već postoji; dodati inline diff između dve tačke istorije.
 
 ### 2.6 Sklapanje blokova (folding)
 Za duge programe i nastavnika koji pregleda mnogo odgovora.
-- [ ] Proveriti da li je folding uključen u `frame.html`/opcijama, uključiti `folding: true`, `foldingStrategy: 'indentation'`
+- [x] (gotovo 2026-12-13: folding.js za jezike sa zagradama, indentation za Python, foldAll/unfoldAll u editoru, dugme u qtype pregledu, 28 jezika, node + CDP test) Proveriti da li je folding uključen u `frame.html`/opcijama, uključiti `folding: true`, `foldingStrategy: 'indentation'`
   za Python, jezička pravila za ostale; dugme "Sklopi sve" u pregledu.
 
 ### 2.7 Minimap i anotacije na traci skrolovanja

@@ -14,8 +14,6 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
-
-/**
  * Grey hints in the code (Monaco inlay hints), for beginners:
  *
  * - the names of the parameters in a call of a function of the same program: f(3, 4) shows "a:" and "b:" before the
@@ -197,7 +195,7 @@ export const parameterHints = (lang, code) => {
             }
             // The line of the definition itself (C-like: a type before the name) is not a call.
             const before = line.slice(0, match.index + match[1].length).trim();
-            if (CLIKE.includes(lang) && /^(?:[A-Za-z_][\w:<>,\[\]]*[\s*&]+)+$/.test(`${before} `) && before !== '' &&
+            if (CLIKE.includes(lang) && /^(?:[A-Za-z_][\w:<>,[\]]*[\s*&]+)+$/.test(`${before} `) && before !== '' &&
                 !NOT_A_TYPE.has(before.split(/\s+/).pop())) {
                 continue;
             }
@@ -208,7 +206,11 @@ export const parameterHints = (lang, code) => {
             let depth = 1;
             let close = open;
             while (close < line.length && depth > 0) {
-                depth += '([{'.includes(line[close]) ? 1 : (')]}'.includes(line[close]) ? -1 : 0);
+                if ('([{'.includes(line[close])) {
+                    depth++;
+                } else if (')]}'.includes(line[close])) {
+                    depth--;
+                }
                 close++;
             }
             if (depth !== 0) {

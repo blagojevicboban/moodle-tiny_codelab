@@ -28,6 +28,7 @@ import {component, languages, defaultLanguage} from './common';
 import {registerAssist} from './intellisense';
 import {registerHover} from './hover';
 import {registerInlay} from './inlay';
+import {registerFolding} from './folding';
 import {registerQuickFix} from './quickfix';
 import {announceChanges, getPrefs, lineHeightFor, onPrefsChange, toggleWrap, zoom} from './editorprefs';
 
@@ -575,6 +576,25 @@ const attachLockedRanges = (editor, monaco, options) => {
 };
 
 /**
+ * Registers the language providers (typing help, tooltips, hints, quick fixes) once per editor frame.
+ *
+ * @param {object} monaco the Monaco namespace of the frame
+ * @param {object} options the options of createEditor
+ */
+const registerProviders = async(monaco, options) => {
+    if (!options.noassist) {
+        registerAssist(monaco, options.pyodide || '');
+    }
+    registerHover(monaco);
+    registerInlay(monaco);
+    registerFolding(monaco);
+    if (!options.noassist) {
+        const addTitle = await getString('quickfix_add', component, '\u0000').catch(() => 'Add \u0000');
+        registerQuickFix(monaco, (text) => addTitle.replace('\u0000', text));
+    }
+};
+
+/**
  * Create a code editor inside a container.
  *
  * @param {HTMLElement} container element the frame is added to
@@ -618,15 +638,7 @@ export const createEditor = async(container, options = {}) => {
 
     const win = await ready;
     const monaco = win.monaco;
-    if (!options.noassist) {
-        registerAssist(monaco, options.pyodide || '');
-    }
-    registerHover(monaco);
-    registerInlay(monaco);
-    if (!options.noassist) {
-        const addTitle = await getString('quickfix_add', component, '\u0000').catch(() => 'Add \u0000');
-        registerQuickFix(monaco, (text) => addTitle.replace('\u0000', text));
-    }
+    await registerProviders(monaco, options);
     const lang = Object.prototype.hasOwnProperty.call(languages, options.lang) ? options.lang : defaultLanguage;
     const theme = resolveTheme(options.theme || 'auto');
     win.document.body.className = `theme-${theme}`;
@@ -648,6 +660,11 @@ export const createEditor = async(container, options = {}) => {
         hover: {delay: 500},
         inlayHints: {enabled: getPrefs().hints ? 'on' : 'off'},
         lineNumbersMinChars: 3,
+        // Blocks fold: by indentation (Python and the like) or by braces (tiny_codelab/folding); the arrows are always
+        // there, because a touch screen has no hover.
+        folding: true,
+        foldingStrategy: 'auto',
+        showFoldingControls: 'always',
         glyphMargin: !!options.breakpoints || !!options.markLine,
         tabSize: 4,
         insertSpaces: true,
@@ -796,6 +813,9 @@ export const createEditor = async(container, options = {}) => {
             win.document.body.className = `theme-${actual}`;
             monaco.editor.setTheme(actual);
         },
+        // Folding: all blocks closed or open (the review of a long program); resolves with true when it was possible.
+        foldAll: () => editor.getAction('editor.foldAll')?.run().then(() => true, () => false),
+        unfoldAll: () => editor.getAction('editor.unfoldAll')?.run().then(() => true, () => false),
         setReadOnly: (value) => editor.updateOptions({readOnly: !!value}),
         onChange: (callback) => editor.onDidChangeModelContent(() => callback(editor.getValue())),
         focus: () => editor.focus(),
