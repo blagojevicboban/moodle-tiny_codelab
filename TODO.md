@@ -73,7 +73,7 @@ Blok između linija koda za objašnjenje greške, napomenu nastavnika ili "ovde 
   boje za svetlu i tamnu temu, tastaturna dostupnost (`role="note"`).
 - [x] (urađeno 2026-12-13, qtype daef25b; ostaje test na pravom pitanju) Upotreba 1: pregled Find the bug pitanja ("The bug is on line N" ispod te linije).
 - [x] (urađeno 2026-12-13, test `devtools/cdp-codelab-errnote.mjs`: Python, Java, C# objašnjenje greške i ispod linije) Upotreba 2: poruka kompajlera ispod linije umesto samo u konzoli, uz postojeće AI objašnjenje.
-- [ ] Upotreba 3: nastavnikova napomena uz liniju u odgovoru učenika **[dizajn]** (čuvanje napomena u bazi).
+- [x] (urađeno 2026-12-13: qtype 1.32.0, tabela `qtype_codelab_notes`, servis `qtype_codelab_save_note`, `amd/src/notes.js`; vide je svi nastavnici kursa, učenik gde pregled prikazuje komentare nastavnika; privacy export/brisanje; test `devtools/cdp-codelab-notes-teacher.mjs`, PHPUnit `notes_test`; nije probano na pravom pokušaju kviza) Upotreba 3: nastavnikova napomena uz liniju u odgovoru učenika.
 
 ### 2.3 Inlay hints (sivi tekst u kodu)
 Imena parametara (`f(x: 3)`), tipovi promenljivih, a u Step režimu vrednost promenljive na kraju linije. Za početnike
@@ -109,8 +109,9 @@ Za duge programe i nastavnika koji pregleda mnogo odgovora.
 
 ### 2.9 Za kasnije (nije planirano)
 - [x] (urađeno 2026-12-13: `amd/src/codelens.js`, linkovi "Run" i "Step" iznad `main` / `__main__` bloka, opcija `lens` u `createEditor`, filter viewer je koristi; test `devtools/cdp-codelab-codelens.mjs`; "Run test" po funkciji nije urađen) **CodeLens**
-- **inline completions** (predlog koji se prihvata tasterom Tab, samo
-  uz uključenu pomoć) **[dizajn]** i **semantic highlighting** za sopstvene jezike.
+- [x] (urađeno 2026-12-13: `amd/src/ghost.js`, pravila a ne model: dvotačka ili zagrada bloka, brojačka petlja, parametri main-a, `__main__`; Tab; podešavanje u Editor settings; test `devtools/cdp-codelab-ghost.mjs`) **Inline completions**.
+- **Semantic highlighting** za sopstvene jezike (nije planirano, mala korist).
+- Inline completions iz AI-ja Moodle-a (ne samo pravila) **[dizajn]**: pedagoški rizik da predlog reši zadatak.
 
 ### Redosled i zavisnosti
 2.0 (u toku) → 2.1 zaključani regioni (traži ga i 2.0 u punom obliku) → 2.2 inline poruke (pregled Find the bug) →

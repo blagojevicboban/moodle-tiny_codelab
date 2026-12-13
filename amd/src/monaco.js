@@ -133,7 +133,7 @@ const NO_ASSIST = {
  *     the cause: 'click' (the user), 'edit' (the line moved or the mark slid when the code changed) or 'set'
  * @property {function(Array<{from: number, to: number}>): void} setLockedRanges lock whole lines (first, last), [] to unlock
  * @property {function(): Array<{from: number, to: number}>} getLockedRanges where the locked lines are now
- * @property {function(number, string, string=): void} addLineNote a note block under a line (kind: 'info', 'bug', 'error', 'teacher')
+ * @property {function(number, string, string=): void} addLineNote a note under a line (kind: info, bug, error or teacher)
  * @property {function(): void} clearLineNotes remove all notes
  * @property {function(): void} dispose
  * @property {HTMLIFrameElement} frame
