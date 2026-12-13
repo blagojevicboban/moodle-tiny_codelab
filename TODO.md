@@ -45,7 +45,7 @@ Stavke sa **[dizajn]** traže odobrenje pre koda.
 Marker prati svoju liniju, radio dugmad ostaju kao rezerva (telefon, čitač ekrana, tastatura).
 - [x] Korak 1: opcija `markLine` u `amd/src/monaco.js` (`attachMarkLine`, `getMarkedLine`, `setMarkedLine`,
   `onMarkedLineChange`, stil u `frame.html`), test `devtools/cdp-codelab-markline.mjs`. Komitovano lokalno.
-- [ ] Korak 2 (`qtype_codelab`, `attempt.js`): uključiti `markLine` za Find the bug; pretvarati liniju markera u liniju
+- [x] Korak 2 (`qtype_codelab`, `attempt.js`, modul `findbug.js`; urađeno lokalno 2026-12-13, test `devtools/cdp-codelab-findbug-click.mjs`): uključiti `markLine` za Find the bug; pretvarati liniju markera u liniju
   ŠABLONA (diff trenutnog programa prema šablonu; izmenjena linija zadržava marker, obrisana ga uklanja i javlja
   "Choose the line with the bug"); sinhronizovati sa skrivenim poljem `bugline` i radio dugmadima; posle `setValue`
   ponovo postaviti marker; pregled: marker samo za čitanje i tačna linija kad je dozvoljeno.
