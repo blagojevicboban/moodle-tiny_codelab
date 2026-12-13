@@ -511,6 +511,7 @@ $string['privacy:metadata:trial:email'] = 'O email do administrador que pede o t
 $string['privacy:metadata:trial:wwwroot'] = 'O endereço do site Moodle';
 $string['pyodideurl'] = 'Endereço do Pyodide';
 $string['pyodideurl_desc'] = 'Pasta com os ficheiros do Pyodide (pyodide.mjs e os restantes). Vazio: {$a} (jsDelivr; o navegador do leitor carrega-os então daí). Uma cópia no seu próprio servidor evita que os navegadores dos leitores contactem outros servidores.';
+$string['quickfix_add'] = 'Add {$a}';
 $string['ratelimit'] = 'Execuções por minuto';
 $string['ratelimit_desc'] = 'Quantas vezes um utilizador pode executar programas num minuto (0: sem limite).';
 $string['relalg'] = 'Álgebra relacional';

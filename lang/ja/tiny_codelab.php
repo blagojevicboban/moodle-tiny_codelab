@@ -511,6 +511,7 @@ $string['privacy:metadata:trial:email'] = 'トライアルを申し込んだ管�
 $string['privacy:metadata:trial:wwwroot'] = 'Moodleサイトのアドレス';
 $string['pyodideurl'] = 'Pyodideのアドレス';
 $string['pyodideurl_desc'] = 'Pyodideファイル（pyodide.mjs等）が置かれているフォルダ。空欄の場合は {$a}（jsDelivr。閲覧者のブラウザはそこから読み込みます）。自前サーバーに配置すると外部サーバーへの接続を避けられます。';
+$string['quickfix_add'] = 'Add {$a}';
 $string['ratelimit'] = '1分あたりの実行回数上限';
 $string['ratelimit_desc'] = '1人のユーザーが1分間にプログラムを実行できる回数（0: 無制限）。';
 $string['relalg'] = '関係代数';

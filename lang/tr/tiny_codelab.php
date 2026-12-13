@@ -511,6 +511,7 @@ $string['privacy:metadata:trial:email'] = 'Denemeyi isteyen yöneticinin e-posta
 $string['privacy:metadata:trial:wwwroot'] = 'Moodle sitesinin adresi';
 $string['pyodideurl'] = 'Pyodide adresi';
 $string['pyodideurl_desc'] = 'Pyodide dosyalarının (pyodide.mjs ve diğerleri) bulunduğu klasör. Boşsa: {$a} (jsDelivr; okuyucunun tarayıcısı dosyaları oradan yükler). Kendi sunucunuzdaki bir kopya okuyucu tarayıcılarını başka sunuculara bağlanmaktan kurtarır.';
+$string['quickfix_add'] = 'Add {$a}';
 $string['ratelimit'] = 'Dakikadaki çalıştırma sayısı';
 $string['ratelimit_desc'] = 'Bir kullanıcının bir dakikada programları kaç kez çalıştırabileceği (0: sınır yok).';
 $string['relalg'] = 'İlişkisel cebir';

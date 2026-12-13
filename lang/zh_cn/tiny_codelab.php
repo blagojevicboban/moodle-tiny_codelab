@@ -511,6 +511,7 @@ $string['privacy:metadata:trial:email'] = '申请试用的管理员的电子邮�
 $string['privacy:metadata:trial:wwwroot'] = 'Moodle 站点的地址';
 $string['pyodideurl'] = 'Pyodide 地址';
 $string['pyodideurl_desc'] = '存放 Pyodide 文件（pyodide.mjs 等）的目录。留空则使用 {$a}（jsDelivr，读者浏览器将从该地址加载）。部署到自有服务器可避免读者浏览器访问外部服务器。';
+$string['quickfix_add'] = 'Add {$a}';
 $string['ratelimit'] = '每分钟运行次数';
 $string['ratelimit_desc'] = '单个用户每分钟最多可运行程序的次数（0 表示不限制）。';
 $string['relalg'] = '关系代数';

@@ -511,6 +511,7 @@ $string['privacy:metadata:trial:email'] = 'Η διεύθυνση email του δ
 $string['privacy:metadata:trial:wwwroot'] = 'Η διεύθυνση του ιστότοπου Moodle';
 $string['pyodideurl'] = 'Διεύθυνση Pyodide';
 $string['pyodideurl_desc'] = 'Φάκελος με τα αρχεία Pyodide (pyodide.mjs και τα υπόλοιπα). Κενό: {$a} (jsDelivr· το πρόγραμμα περιήγησης του αναγνώστη τα φορτώνει από εκεί). Ένα αντίγραφο στον δικό σας διακομιστή κρατά τα προγράμματα περιήγησης των αναγνωστών μακριά από εξωτερικούς διακομιστές.';
+$string['quickfix_add'] = 'Add {$a}';
 $string['ratelimit'] = 'Εκτελέσεις ανά λεπτό';
 $string['ratelimit_desc'] = 'Πόσες φορές μπορεί ένας χρήστης να εκτελέσει προγράμματα μέσα σε ένα λεπτό (0: χωρίς όριο).';
 $string['relalg'] = 'Σχεσιακή άλγεβρα';

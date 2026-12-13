@@ -511,6 +511,7 @@ $string['privacy:metadata:trial:email'] = 'E-adresa administratora koji traži p
 $string['privacy:metadata:trial:wwwroot'] = 'Adresa Moodle sajta';
 $string['pyodideurl'] = 'Adresa Pyodide-a';
 $string['pyodideurl_desc'] = 'Folder sa Pyodide fajlovima (pyodide.mjs i ostali). Prazno: {$a} (jsDelivr; pregledač čitaoca ih tada učitava odande). Kopija na vašem serveru čuva pregledače čitalaca od drugih servera.';
+$string['quickfix_add'] = 'Dodaj {$a}';
 $string['ratelimit'] = 'Pokretanja u minuti';
 $string['ratelimit_desc'] = 'Koliko puta jedan korisnik može da pokrene programe u minuti (0: bez ograničenja).';
 $string['relalg'] = 'Relaciona algebra';

@@ -511,6 +511,7 @@ $string['privacy:metadata:trial:email'] = 'Adresa de e-mail a administratorului 
 $string['privacy:metadata:trial:wwwroot'] = 'Adresa site-ului Moodle';
 $string['pyodideurl'] = 'Adresa Pyodide';
 $string['pyodideurl_desc'] = 'Folderul cu fișierele Pyodide (pyodide.mjs și restul). Gol: {$a} (jsDelivr; browserul cititorului le încarcă de acolo). O copie pe propriul server ține browserele cititorilor departe de alte servere.';
+$string['quickfix_add'] = 'Add {$a}';
 $string['ratelimit'] = 'Rulări pe minut';
 $string['ratelimit_desc'] = 'De câte ori poate rula programe un utilizator într-un minut (0: fără limită).';
 $string['relalg'] = 'Algebră relațională';

@@ -23,11 +23,12 @@
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-import {getStrings} from 'core/str';
+import {getString, getStrings} from 'core/str';
 import {component, languages, defaultLanguage} from './common';
 import {registerAssist} from './intellisense';
 import {registerHover} from './hover';
 import {registerInlay} from './inlay';
+import {registerQuickFix} from './quickfix';
 import {announceChanges, getPrefs, lineHeightFor, onPrefsChange, toggleWrap, zoom} from './editorprefs';
 
 const PADDING = 8;
@@ -622,6 +623,10 @@ export const createEditor = async(container, options = {}) => {
     }
     registerHover(monaco);
     registerInlay(monaco);
+    if (!options.noassist) {
+        const addTitle = await getString('quickfix_add', component, '\u0000').catch(() => 'Add \u0000');
+        registerQuickFix(monaco, (text) => addTitle.replace('\u0000', text));
+    }
     const lang = Object.prototype.hasOwnProperty.call(languages, options.lang) ? options.lang : defaultLanguage;
     const theme = resolveTheme(options.theme || 'auto');
     win.document.body.className = `theme-${theme}`;

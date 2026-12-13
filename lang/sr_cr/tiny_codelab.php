@@ -511,6 +511,7 @@ $string['privacy:metadata:trial:email'] = 'Е-адреса администра�
 $string['privacy:metadata:trial:wwwroot'] = 'Адреса Moodle сајта';
 $string['pyodideurl'] = 'Адреса Pyodide-а';
 $string['pyodideurl_desc'] = 'Фолдер са Pyodide фајловима (pyodide.mjs и остали). Празно: {$a} (jsDelivr; прегледач читаоца их тада учитава одатле). Копија на вашем серверу чува прегледаче читалаца од других сервера.';
+$string['quickfix_add'] = 'Додај {$a}';
 $string['ratelimit'] = 'Покретања у минути';
 $string['ratelimit_desc'] = 'Колико пута један корисник може да покрене програме у минути (0: без ограничења).';
 $string['relalg'] = 'Релациона алгебра';

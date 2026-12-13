@@ -511,6 +511,7 @@ $string['privacy:metadata:trial:email'] = 'Het e-mailadres van de beheerder die 
 $string['privacy:metadata:trial:wwwroot'] = 'Het adres van de Moodle-site';
 $string['pyodideurl'] = 'Adres van Pyodide';
 $string['pyodideurl_desc'] = 'Map met de Pyodide-bestanden (pyodide.mjs en de rest). Leeg: {$a} (jsDelivr; de browser van de lezer laadt ze dan daarvandaan). Een kopie op je eigen server houdt de browsers van lezers weg bij externe servers.';
+$string['quickfix_add'] = 'Add {$a}';
 $string['ratelimit'] = 'Uitvoeringen per minuut';
 $string['ratelimit_desc'] = 'Hoe vaak één gebruiker per minuut programma\'s mag uitvoeren (0: geen limiet).';
 $string['relalg'] = 'Relationele algebra';

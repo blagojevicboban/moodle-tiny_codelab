@@ -511,6 +511,7 @@ $string['privacy:metadata:trial:email'] = 'E-mailová adresa administrátora, kt
 $string['privacy:metadata:trial:wwwroot'] = 'Adresa webu Moodle';
 $string['pyodideurl'] = 'Adresa Pyodide';
 $string['pyodideurl_desc'] = 'Složka se soubory Pyodide (pyodide.mjs a ostatní). Prázdné: {$a} (jsDelivr; prohlížeč čtenáře je pak načítá odtud). Kopie na vašem vlastním serveru zajistí, že se prohlížeče čtenářů nepřipojují k jiným serverům.';
+$string['quickfix_add'] = 'Add {$a}';
 $string['ratelimit'] = 'Spuštění za minutu';
 $string['ratelimit_desc'] = 'Kolikrát smí jeden uživatel spustit programy za minutu (0: bez omezení).';
 $string['relalg'] = 'Relační algebra';

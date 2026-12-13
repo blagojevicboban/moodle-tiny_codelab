@@ -83,8 +83,8 @@ je objašnjenje bez dodatnog prozora; korisno za sve jezike, ne samo za jedno pi
 
 ### 2.4 Brze popravke (code actions, sijalica)
 Uz grešku kompajlera ili intellisense marker ponuditi popravku jednim klikom (dodaj `;`, dodaj dvotačku, zatvori zagradu).
-- [ ] `registerCodeActionProvider` za najčešće greške početnika po jeziku (lista iz postojećih AI objašnjenja grešaka).
-- [ ] Isključeno kad je `noassist` i u testu; opciona veza sa AI objašnjenjem (postojeći `aihint`).
+- [x] (urađeno 2026-12-13: `amd/src/quickfix.js`, ; ) ] } u C/C++/Java/C# po poruci kompajlera, : i ) u Pythonu; test `devtools/cdp-codelab-quickfix.mjs`) `registerCodeActionProvider` za najčešće greške početnika po jeziku (lista iz postojećih AI objašnjenja grešaka).
+- [x] (urađeno) Isključeno kad je `noassist` i u testu; opciona veza sa AI objašnjenjem (postojeći `aihint`).
 - [ ] Brojač upotrebe u analitici da vidimo da li pomaže ili samo rešava zadatak umesto učenika **[dizajn]**.
 
 ### 2.5 Diff u istoriji pisanja

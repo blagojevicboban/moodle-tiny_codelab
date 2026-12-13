@@ -511,6 +511,7 @@ $string['privacy:metadata:trial:email'] = 'A próbaidőszakot kérő adminisztr�
 $string['privacy:metadata:trial:wwwroot'] = 'A Moodle-webhely címe';
 $string['pyodideurl'] = 'Pyodide címe';
 $string['pyodideurl_desc'] = 'A Pyodide fájlokat (pyodide.mjs és a többi) tartalmazó mappa. Üresen hagyva: {$a} (jsDelivr; az olvasó böngészője innen tölti be őket). Saját szerveren tárolt másolattal az olvasók böngészői nem csatlakoznak külső szerverekhez.';
+$string['quickfix_add'] = 'Add {$a}';
 $string['ratelimit'] = 'Futtatások percenként';
 $string['ratelimit_desc'] = 'Hányszor futtathat egy felhasználó programot egy perc alatt (0: nincs korlát).';
 $string['relalg'] = 'Relációs algebra';
