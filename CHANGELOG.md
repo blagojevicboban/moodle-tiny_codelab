@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.52.0 (2026-12-14)
+
+- Command line arguments: a field Program arguments in the dialog, one argument per line, kept in the block (a pre of
+  class codelab-args after the input). C and C++ read them as argv, Java and C# as args, Python as sys.argv, the other
+  languages of the runner the way they read theirs. They go to the CodeLab runner 0.34 (Run, Step in C, C++ and C#, and
+  grading), to Jobe as runargs, and to Python in the browser. At most 16 arguments of 256 characters; not for SQL.
+  The web service tiny_codelab_run has a new parameter args. New strings in all 28 languages.
+
 ## 1.51.0 (2026-12-13)
 
 - CodeLens: links Run and Step above main (C, C++, Java, C#) or the main block (Python), calling what the buttons of the

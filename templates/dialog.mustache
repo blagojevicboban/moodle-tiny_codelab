@@ -96,6 +96,11 @@
         <div class="col-md-4">
             <label for="{{uniqid}}-stdin" class="form-label mb-1">{{#str}}input, tiny_codelab{{/str}}</label>
             <textarea id="{{uniqid}}-stdin" class="form-control font-monospace" rows="3" spellcheck="false" data-region="stdin"></textarea>
+            <div data-region="argsbox" class="mt-2">
+                <label for="{{uniqid}}-args" class="form-label mb-1">{{#str}}args, tiny_codelab{{/str}}</label>
+                <textarea id="{{uniqid}}-args" class="form-control font-monospace" rows="2" spellcheck="false" aria-describedby="{{uniqid}}-args-help" data-region="args"></textarea>
+                <div id="{{uniqid}}-args-help" class="form-text">{{#str}}args_help, tiny_codelab{{/str}}</div>
+            </div>
             <button type="button" class="btn btn-secondary mt-2" data-action="run">{{#str}}run, tiny_codelab{{/str}}</button>
             <button type="button" class="btn btn-secondary mt-2" data-action="step" hidden>{{#str}}step, tiny_codelab{{/str}}</button>
             <button type="button" class="btn btn-danger mt-2" data-action="stop" hidden>{{#str}}stop, tiny_codelab{{/str}}</button>

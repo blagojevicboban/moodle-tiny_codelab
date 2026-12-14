@@ -25,11 +25,11 @@ import ModalEvents from 'core/modal_events';
 import Templates from 'core/templates';
 import {getString, getStrings} from 'core/str';
 import {getContextId} from 'editor_tiny/options';
-import {component, languages, defaultLanguage, setupLanguages, browserOnlyLanguages, defaultTheme, MAX_FILES,
+import {component, languages, defaultLanguage, setupLanguages, browserOnlyLanguages, argumentLanguages, defaultTheme, MAX_FILES,
     filesProblem, cStandards, cppStandards} from './common';
 import {SHORTCUTS, shortcutRows} from './shortcuts';
 import {TEMPLATE_KEYS, templatesFor, filesToAdd} from './codetemplates';
-import {readBlock, blockHtml, isBlock, stdinOf, setupOf, erLayoutOf, filesOf, newBlockId} from './embed';
+import {readBlock, blockHtml, isBlock, stdinOf, argsOf, argsFromText, setupOf, erLayoutOf, filesOf, newBlockId} from './embed';
 import {parseLayoutMap, serializeLayoutMap} from './sqlddl';
 import {createEditor} from './monaco';
 import {run} from './runner';
@@ -214,6 +214,7 @@ export const openDialog = async(editor) => {
     panel.hidden = true;
     // The input is saved with the block: readers start from it.
     region('stdin').value = block.stdin || '';
+    region('args').value = block.args || '';
     // SQL: the tables and data, run before the reader's code and not shown to readers.
     region('setup').value = block.setup || '';
     const setupEr = wireSetupEr(root, block);
@@ -221,10 +222,16 @@ export const openDialog = async(editor) => {
         region('setupfield').hidden = !setupLanguages.includes(langSelect.value) && region('setup').value === '';
     };
     showSetup();
+    const showArgs = () => {
+        region('argsbox').hidden = !argumentLanguages.includes(langSelect.value);
+    };
+    showArgs();
 
     // Files the program reads (Python in the browser for now): a name and a text per file, at most MAX_FILES.
     const fileStrings = await getStrings(['filename', 'filetext', 'removefile', 'filescount'].map((key) => ({key, component})));
     const [fileNameLabel, fileTextLabel, removeLabel, countLabel] = fileStrings;
+    // The command line arguments of the program, one per line (not for SQL, HTML, CSS or JS preview).
+    const args = () => (argumentLanguages.includes(langSelect.value) ? argsFromText(region('args').value) : []);
     const fileRows = () => [...region('files').querySelectorAll('.tiny_codelab-file')];
     const files = () => fileRows().map((row) => ({name: row.querySelector('input').value.trim(),
         text: row.querySelector('textarea').value})).filter((f) => f.name !== '' || f.text !== '');
@@ -322,7 +329,7 @@ export const openDialog = async(editor) => {
         await showRunning(panel);
         try {
             await showResult(panel, await run(langSelect.value, code.getValue(), region('stdin').value,
-                getContextId(editor), files(), cc.compiler(), cc.std()), {lang: langSelect.value});
+                getContextId(editor), files(), cc.compiler(), cc.std(), args()), {lang: langSelect.value});
         } catch (e) {
             await showError(panel, e);
         }
@@ -357,6 +364,7 @@ export const openDialog = async(editor) => {
         vars: region('vars'),
         onState,
         files,
+        args,
     });
     remoteSession = new RemoteSession({
         lang: () => langSelect.value,
@@ -368,6 +376,7 @@ export const openDialog = async(editor) => {
         vars: region('vars'),
         setup: () => (setupLanguages.includes(langSelect.value) ? region('setup').value : ''),
         files,
+        args,
         compiler: () => cc.compiler(),
         std: () => cc.std(),
     });
@@ -426,6 +435,7 @@ export const openDialog = async(editor) => {
         code.setLanguage(langSelect.value);
         showPythonButtons();
         showSetup();
+        showArgs();
         showTemplates();
         showFiles();
         cc.update();
@@ -477,12 +487,13 @@ export const openDialog = async(editor) => {
             noassist: region('noassist').checked,
             code: code.getValue(),
             stdin: region('stdin').value,
+            args: argumentLanguages.includes(langSelect.value) ? region('args').value.replace(/\n+$/, '') : '',
             setup: setupLanguages.includes(langSelect.value) ? region('setup').value : '',
             erlayout: setupLanguages.includes(langSelect.value) ? setupEr.erLayout() : '',
             files: files(),
         });
         if (existing) {
-            for (const old of [stdinOf(existing), setupOf(existing), erLayoutOf(existing),
+            for (const old of [stdinOf(existing), argsOf(existing), setupOf(existing), erLayoutOf(existing),
                 ...filesOf(existing).map((f) => f.element)]) {
                 if (old) {
                     editor.dom.remove(old);

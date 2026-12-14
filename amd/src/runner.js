@@ -44,10 +44,12 @@ import Ajax from 'core/ajax';
  * @param {Array<{name: string, text: string}>} [files] input files in the working folder
  * @param {string} [compiler] C/C++ compiler profile
  * @param {string} [std] C/C++ language standard
+ * @param {string[]} [args] command line arguments of the program
  * @returns {Promise<RunResult>}
  */
-export const run = (lang, code, stdin = '', contextid = M.cfg.contextid, files = [], compiler = '', std = '') => Ajax.call([{
+export const run = (lang, code, stdin = '', contextid = M.cfg.contextid, files = [], compiler = '', std = '',
+    args = []) => Ajax.call([{
     methodname: 'tiny_codelab_run',
     args: {contextid, lang, code, stdin, ...(files && files.length ? {files} : {}),
-        ...(compiler ? {compiler} : {}), ...(std ? {std} : {})},
+        ...(compiler ? {compiler} : {}), ...(std ? {std} : {}), ...(args && args.length ? {args} : {})},
 }])[0];

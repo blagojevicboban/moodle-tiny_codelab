@@ -21,7 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 import {blockClass, langPrefix, themePrefix, ccPrefix, compilers, stdClassOf, stdFromClass, runClass, noAssistClass,
-    stdinClass, setupClass, erLayoutClass, languages, defaultLanguage, themes, defaultTheme, fileClass, fileClassOf, fileNameOf,
+    stdinClass, argsClass, setupClass, erLayoutClass, languages, defaultLanguage, themes, defaultTheme, fileClass, fileClassOf,
+    fileNameOf,
     validFileName} from './common';
 
 /** Class of the id of a block: codelab-id- and eight letters or digits, kept when the block is edited. */
@@ -68,6 +69,22 @@ const companionOf = (pre, className) => {
 export const stdinOf = (pre) => companionOf(pre, stdinClass);
 
 /**
+ * The command line arguments of a CodeLab block: <pre class="codelab-args"> right after it, one argument per line.
+ *
+ * @param {HTMLElement} pre the <pre class="codelab"> element
+ * @returns {?HTMLElement}
+ */
+export const argsOf = (pre) => companionOf(pre, argsClass);
+
+/**
+ * The arguments of a text with one argument per line: empty lines are dropped.
+ *
+ * @param {string} text
+ * @returns {string[]}
+ */
+export const argsFromText = (text) => String(text || '').split(/\r?\n/).filter((line) => line !== '');
+
+/**
  * The setup of a CodeLab block: <pre class="codelab-setup"> right after it, with SQL run before the block's code.
  *
  * @param {HTMLElement} pre the <pre class="codelab"> element
@@ -99,7 +116,8 @@ export const filesOf = (pre) => {
             if (name && !files.some((f) => f.name === name)) {
                 files.push({name, text: next.textContent, element: next});
             }
-        } else if (!next.classList.contains(stdinClass) && !next.classList.contains(setupClass) &&
+        } else if (!next.classList.contains(stdinClass) && !next.classList.contains(argsClass) &&
+                !next.classList.contains(setupClass) &&
                 !next.classList.contains(erLayoutClass)) {
             break;
         }
@@ -134,6 +152,8 @@ export const readBlock = (pre) => {
         // A block ends with a new line (so the closing tag is on its own line in the HTML source); the editor does not need it.
         code: pre.textContent.replace(/\n$/, ''),
         stdin: stdinOf(pre) ? stdinOf(pre).textContent : '',
+        // One command line argument per line (tiny_codelab 1.52).
+        args: argsOf(pre) ? argsOf(pre).textContent : '',
         setup: setupOf(pre) ? setupOf(pre).textContent : '',
         erlayout: erLayoutOf(pre) ? erLayoutOf(pre).textContent : '',
         // Stable across moves of the block on the page (tiny_codelab 1.18); '' for older blocks.
@@ -146,8 +166,8 @@ export const readBlock = (pre) => {
 /**
  * HTML of a CodeLab block, followed by its setup, its input block and its files when it has them.
  *
- * @param {{lang: string, theme?: string, run: boolean, noassist: boolean, code: string, stdin?: string, setup?: string,
- *     id?: string, files?: Array<{name: string, text: string}>}} block
+ * @param {{lang: string, theme?: string, run: boolean, noassist: boolean, code: string, stdin?: string, args?: string,
+ *     setup?: string, id?: string, files?: Array<{name: string, text: string}>}} block
  * @returns {string}
  */
 export const blockHtml = (block) => {
@@ -174,7 +194,8 @@ export const blockHtml = (block) => {
     pre.className = classes.join(' ');
     pre.textContent = block.code;
     let html = pre.outerHTML;
-    for (const [className, text] of [[setupClass, block.setup], [erLayoutClass, block.erlayout], [stdinClass, block.stdin]]) {
+    for (const [className, text] of [[setupClass, block.setup], [erLayoutClass, block.erlayout], [stdinClass, block.stdin],
+        [argsClass, block.args]]) {
         if (text) {
             const companion = document.createElement('pre');
             companion.className = className;

@@ -122,13 +122,16 @@ export class PythonSession {
      *     the hidden lines and marks the editor's lines
      * @param {function(): Array<{name: string, text: string}>} [options.files] the files put in the working folder before
      *     each run (tiny_codelab 1.22)
+     * @param {function(): string[]} [options.args] command line arguments (sys.argv[1:])
      * @param {boolean} [options.errorHints] explain the Python error of a run under the console (false without typing
      *     help, noassist)
      */
-    constructor({base, editor, panel, vars, onState, program = null, offset = 0, files = null, errorHints = true}) {
+    constructor({base, editor, panel, vars, onState, program = null, offset = 0, files = null, args = null,
+            errorHints = true}) {
         this.errorHints = errorHints;
         this.base = base;
         this.files = files || (() => []);
+        this.args = args || (() => []);
         this.editor = editor;
         this.program = program || (() => editor.getValue());
         this.offset = offset;
@@ -260,7 +263,7 @@ export class PythonSession {
                     this.showErrorHints(errors);
                 }
             },
-        }, step, breakpoints, this.files(), this.debug.getWatches());
+        }, step, breakpoints, this.files(), this.debug.getWatches(), this.args());
     }
 
     /**

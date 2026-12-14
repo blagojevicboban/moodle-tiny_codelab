@@ -63,6 +63,8 @@ export const stdFromClass = (className) => {
 };
 /** Input readers start from: <pre class="codelab-stdin"> right after the block. */
 export const stdinClass = 'codelab-stdin';
+/** Command line arguments of the program, one per line: <pre class="codelab-args"> right after the block. */
+export const argsClass = 'codelab-args';
 /** Hidden code run before the block (the tables and data of SQL): <pre class="codelab-setup"> right after the block. */
 export const setupClass = 'codelab-setup';
 /** Hidden ER diagram table layout coordinates: <pre class="codelab-erlayout"> right after the block. */
@@ -182,6 +184,9 @@ export const languages = {
 export const setupLanguages = ['mysql'];
 /** Languages that run directly in the browser without a server and read no stdin. */
 export const browserOnlyLanguages = ['html'];
+/** Languages whose programs get command line arguments (all but SQL and the HTML preview). */
+export const argumentLanguages = Object.keys(languages).filter((lang) => !setupLanguages.includes(lang) &&
+    !browserOnlyLanguages.includes(lang) && lang !== 'web');
 export const defaultLanguage = 'c';
 
 export const iconSvg =

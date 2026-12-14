@@ -297,6 +297,7 @@ class jobe {
      * @param array $files input files, each ['name' => string, 'text' => string]
      * @param string $compiler
      * @param string $std
+     * @param array $args command line arguments of the program
      * @return array url, headers, body
      */
     public function request(
@@ -305,10 +306,11 @@ class jobe {
         string $stdin = '',
         array $files = [],
         string $compiler = '',
-        string $std = ''
+        string $std = '',
+        array $args = []
     ): array {
         return ['url' => $this->runs_url(), 'headers' => $this->headers(),
-            'body' => json_encode($this->run_spec($lang, $code, $stdin, $files, $compiler, $std))];
+            'body' => json_encode(self::with_args($this->run_spec($lang, $code, $stdin, $files, $compiler, $std), $args))];
     }
 
     /**
@@ -354,6 +356,9 @@ class jobe {
      * @param array $files input files, each ['name' => string, 'text' => string]
      * @param string $compiler C/C++ compiler profile
      * @param string $std C/C++ language standard
+     * @param string $setup unused (SQL runs on the runner only)
+     * @param array|null $steps unused (SQL runs on the runner only)
+     * @param array $args command line arguments of the program (Jobe runargs)
      * @return array status (ok, compile, runtime, time, memory, illegal, busy, error, notconfigured, nolanguage),
      *     outcome, cmpinfo, stdout, stderr
      */
@@ -363,7 +368,10 @@ class jobe {
         string $stdin = '',
         array $files = [],
         string $compiler = '',
-        string $std = ''
+        string $std = '',
+        string $setup = '',
+        ?array $steps = null,
+        array $args = []
     ): array {
         if (!isset(self::LANGUAGES[$lang])) {
             throw new \invalid_parameter_exception('Unknown language: ' . $lang);
@@ -393,7 +401,7 @@ class jobe {
         $curl->setHeader($this->headers());
         $body = $curl->post(
             $this->runs_url(),
-            json_encode($this->run_spec($lang, $code, $stdin, $files, $compiler, $std)),
+            json_encode(self::with_args($this->run_spec($lang, $code, $stdin, $files, $compiler, $std), $args)),
             [
                 'CURLOPT_TIMEOUT' => $this->cputime + 30,
                 'CURLOPT_CONNECTTIMEOUT' => 10,
@@ -425,5 +433,19 @@ class jobe {
      */
     protected function fallback_memory(): int {
         return 0;
+    }
+
+    /**
+     * A run spec with the command line arguments of the program (Jobe's runargs).
+     *
+     * @param array $spec result of run_spec()
+     * @param array $args
+     * @return array
+     */
+    protected static function with_args(array $spec, array $args): array {
+        if (!empty($args)) {
+            $spec['run_spec']['parameters']['runargs'] = array_values($args);
+        }
+        return $spec;
     }
 }

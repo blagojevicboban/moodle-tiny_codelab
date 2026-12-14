@@ -245,6 +245,7 @@ const HARNESS = [
     '',
     'def __codelab_run(code, trace):',
     '    __codelab_forget()',
+    '    sys.argv = [str(a) for a in __codelab_argv]',
     '    builtins.input = __codelab_input',
     '    sys.modules.pop("turtle", None)',
     '    if "turtle" in code:',
@@ -527,6 +528,7 @@ onmessage = async(e) => {
             // The tracer slows the program down: only when it may stop.
             pyodide.globals.set('__codelab_step', m.step || breakpoints.size > 0);
             given = putFiles(m.files);
+            pyodide.globals.set('__codelab_argv', ['main.py', ...(m.args || [])]);
             postMessage({type: 'started'});
             const status = await pyodide.runPythonAsync(HARNESS + '\\n__codelab_run(__codelab_code, __codelab_step)');
             postFiles();
@@ -595,10 +597,11 @@ const stopWorker = () => {
  * @param {number[]} [breakpoints] lines to stop at
  * @param {Array<{name: string, text: string}>} [files] files put in the working folder before the run
  * @param {string[]} [watches] expressions evaluated at every stop
+ * @param {string[]} [args] command line arguments, sys.argv[1:]
  * @returns {{sendInput: function(string): void, resume: function(string): void, setBreakpoints: function(number[]): void,
  *     setWatches: function(string[]): void, stop: function(): void}} resume with step, next, out or continue
  */
-export const runPython = (base, code, handlers, step = false, breakpoints = [], files = [], watches = []) => {
+export const runPython = (base, code, handlers, step = false, breakpoints = [], files = [], watches = [], args = []) => {
     // A program still running is stopped; an idle worker keeps Pyodide loaded for the next run.
     if (current) {
         stopWorker();
@@ -651,7 +654,7 @@ export const runPython = (base, code, handlers, step = false, breakpoints = [], 
             handlers.onDone(toolong ? {status: 'toolong'} : {status: m.status, message: m.message});
         }
     };
-    own.postMessage({type: 'run', code, step, breakpoints, files, watches, packages: neededPackages(code)});
+    own.postMessage({type: 'run', code, step, breakpoints, files, watches, args, packages: neededPackages(code)});
     return {
         sendInput: (text) => own.postMessage({type: 'line', text}),
         resume: (mode) => own.postMessage({type: 'resume', mode}),

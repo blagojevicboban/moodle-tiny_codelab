@@ -166,6 +166,7 @@ class runner_client extends jobe {
      * @param string $std C/C++ language standard
      * @param string $setup SQL: statements that prepare the database before the steps
      * @param array|null $steps SQL with practice accounts: steps instead of the program
+     * @param array $args command line arguments of the program (runner 0.34)
      * @return array status, outcome, cmpinfo, stdout, stderr, and time/files when the runner sends them
      */
     public function run(
@@ -176,7 +177,8 @@ class runner_client extends jobe {
         string $compiler = '',
         string $std = '',
         string $setup = '',
-        ?array $steps = null
+        ?array $steps = null,
+        array $args = []
     ): array {
         $result = ['status' => 'error', 'outcome' => 0, 'cmpinfo' => '', 'stdout' => '', 'stderr' => ''];
         if (!$this->is_configured()) {
@@ -184,7 +186,7 @@ class runner_client extends jobe {
         }
         global $CFG;
         require_once($CFG->libdir . '/filelib.php');
-        ['url' => $url, 'body' => $body] = $this->request($lang, $code, $stdin, $files, $compiler, $std, $setup, $steps);
+        ['url' => $url, 'body' => $body] = $this->request($lang, $code, $stdin, $files, $compiler, $std, $setup, $steps, $args);
         $sent = $this->post_run($url, $body, true);
         // A runner older than 0.6.0 does not know the nonce and refuses its signature: then once more without it.
         if ($sent['error'] === '' && $sent['code'] === 401) {
@@ -212,6 +214,7 @@ class runner_client extends jobe {
      * @param string $std C/C++ language standard
      * @param string $setup SQL: statements that prepare the database before the steps
      * @param array|null $steps SQL with practice accounts (runner 0.32.1): steps run instead of the program
+     * @param array $args command line arguments of the program (runner 0.34)
      * @return array url, headers, body
      */
     public function request(
@@ -222,7 +225,8 @@ class runner_client extends jobe {
         string $compiler = '',
         string $std = '',
         string $setup = '',
-        ?array $steps = null
+        ?array $steps = null,
+        array $args = []
     ): array {
         $payload = ['lang' => $lang, 'code' => $code, 'stdin' => $stdin, 'cputime' => $this->cputime];
         if ($this->memorylimit > 0) {
@@ -230,6 +234,9 @@ class runner_client extends jobe {
         }
         if (!empty($files)) {
             $payload['files'] = array_values($files);
+        }
+        if (!empty($args) && $lang !== 'mysql') {
+            $payload['args'] = array_values($args);
         }
         if ($lang === 'mysql' && $steps !== null) {
             $payload['steps'] = $steps;

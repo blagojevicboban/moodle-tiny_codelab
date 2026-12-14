@@ -71,6 +71,14 @@ final class jobe_test extends \advanced_testcase {
         $this->assertSame('pascal', (new jobe('x'))->run_spec('pascal', 'begin end.')['run_spec']['language_id']);
     }
 
+    public function test_request_with_arguments(): void {
+        $client = new jobe('https://jobe.example.org');
+        $with = json_decode($client->request('c', 'int main(int c, char **v) { return 0; }', '', [], '', '', ['a', 'b c'])['body'], true);
+        $this->assertSame(['a', 'b c'], $with['run_spec']['parameters']['runargs']);
+        $none = json_decode($client->request('c', 'int main(void) { return 0; }')['body'], true);
+        $this->assertArrayNotHasKey('runargs', $none['run_spec']['parameters']);
+    }
+
     public function test_parse_response(): void {
         $ok = jobe::parse_response(200, json_encode(['outcome' => 15, 'cmpinfo' => '', 'stdout' => "5\n", 'stderr' => '']));
         $this->assertSame('ok', $ok['status']);

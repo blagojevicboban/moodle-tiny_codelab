@@ -23,7 +23,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validFileName, fileClassOf, fileNameOf, filesProblem, MAX_FILE_SIZE} from '../amd/src/common.js';
-import {filesOf} from '../amd/src/embed.js';
+import {filesOf, argsOf, argsFromText} from '../amd/src/embed.js';
 import {lineCount} from '../amd/src/session.js';
 
 /**
@@ -108,4 +108,20 @@ test('the lines of a file after a run', () => {
     assert.equal(lineCount('one\n'), 1);
     assert.equal(lineCount('one\ntwo\n'), 2);
     assert.equal(lineCount('one\n\n'), 2);
+});
+
+test('command line arguments: one per line, kept after the input, not taken for a file', () => {
+    assert.deepEqual(argsFromText('a\n\nb c\r\n'), ['a', 'b c']);
+    assert.deepEqual(argsFromText(''), []);
+    assert.deepEqual(argsFromText(undefined), []);
+    const [pre, input, args, file] = siblings([
+        {classes: ['codelab']}, {classes: ['codelab-stdin'], text: '1'}, {classes: ['codelab-args'], text: 'x\ny'},
+        {classes: ['codelab-file', 'codelab-file-a-txt'], text: 'A'},
+    ]);
+    assert.equal(argsOf(pre), args);
+    assert.equal(input.textContent, '1');
+    // The files after the arguments are still found.
+    assert.deepEqual(filesOf(pre).map((f) => f.name), ['a.txt']);
+    assert.equal(file.textContent, 'A');
+    assert.equal(argsOf(siblings([{classes: ['codelab']}])[0]), null);
 });

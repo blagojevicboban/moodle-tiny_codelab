@@ -97,16 +97,18 @@ export class RemoteSession {
      * @param {number} [options.offset] lines of hidden code before the editor's code; Step passes over hidden lines
      * @param {function(): string} [options.setup] SQL run before the program without showing its output
      * @param {function(): Array<{name: string, text: string}>} [options.files] input files in the working folder
+     * @param {function(): string[]} [options.args] command line arguments of the program
      * @param {function(): string} [options.compiler] C/C++ compiler profile (gcc, msvc, clang)
      * @param {function(): string} [options.std] C/C++ language standard
      * @param {function(): boolean} [options.sanitize] safe mode (ASan/UBSan)
      * @param {boolean} [options.errorHints] explain Python, Java and C# errors (false without typing help, noassist)
      */
     constructor({lang, program, panel, onState, contextid = M.cfg.contextid, editor = null, vars = null, offset = 0,
-            setup = () => '', files = null, compiler = null, std = null, sanitize = null, errorHints = true}) {
+            setup = () => '', files = null, args = null, compiler = null, std = null, sanitize = null, errorHints = true}) {
         this.errorHints = errorHints;
         this.setup = setup;
         this.files = files || (() => []);
+        this.args = args || (() => []);
         this.compiler = compiler || (() => '');
         this.std = std || (() => '');
         this.sanitize = sanitize || (() => false);
@@ -192,6 +194,7 @@ export class RemoteSession {
         this.stderrText = '';
         ws.onopen = () => {
             const inputFiles = this.files();
+            const argv = this.args();
             const cc = this.compiler();
             const std = this.std();
             const san = this.sanitize();
@@ -203,6 +206,7 @@ export class RemoteSession {
                 debug, step, breakpoints, setup: setupSql,
                 ...(watches.length ? {watches} : {}),
                 ...(inputFiles.length ? {files: inputFiles} : {}),
+                ...(argv.length ? {args: argv} : {}),
                 ...(cc ? {compiler: cc} : {}),
                 ...(std ? {std} : {}),
                 ...(san ? {sanitize: true} : {})}));

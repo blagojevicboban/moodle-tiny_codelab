@@ -71,6 +71,12 @@ class run extends external_api {
                 VALUE_DEFAULT,
                 ''
             ),
+            'args' => new external_multiple_structure(
+                new external_value(PARAM_RAW, 'One command line argument'),
+                'Command line arguments of the program (at most 16, each at most 256 characters; not for SQL)',
+                VALUE_DEFAULT,
+                []
+            ),
         ]);
     }
 
@@ -86,6 +92,7 @@ class run extends external_api {
      * @param string $std
      * @param string $setup
      * @param string $steps
+     * @param array $args command line arguments of the program
      * @return array
      */
     public static function execute(
@@ -97,7 +104,8 @@ class run extends external_api {
         string $compiler = '',
         string $std = '',
         string $setup = '',
-        string $steps = ''
+        string $steps = '',
+        array $args = []
     ): array {
         global $USER;
         $params = self::validate_parameters(
@@ -112,6 +120,7 @@ class run extends external_api {
                 'std' => $std,
                 'setup' => $setup,
                 'steps' => $steps,
+                'args' => $args,
             ]
         );
         $context = \context::instance_by_id($params['contextid']);
@@ -168,6 +177,15 @@ class run extends external_api {
             $seen[$name] = true;
             $cleanfiles[] = ['name' => $name, 'text' => $text];
         }
+        $cleanargs = array_values(array_map('strval', $params['args']));
+        if (count($cleanargs) > 16 || ($cleanargs && $params['lang'] === 'mysql')) {
+            throw new \invalid_parameter_exception('Invalid command line arguments');
+        }
+        foreach ($cleanargs as $arg) {
+            if (strlen($arg) > 256 || str_contains($arg, "\0")) {
+                throw new \invalid_parameter_exception('Invalid command line argument');
+            }
+        }
         if (!self::allow_run((int) $USER->id)) {
             return self::result(['status' => 'ratelimit']);
         }
@@ -180,7 +198,8 @@ class run extends external_api {
             $params['compiler'],
             $params['std'],
             $params['setup'],
-            $steps
+            $steps,
+            $cleanargs
         ));
     }
 

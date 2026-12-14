@@ -49,6 +49,17 @@ final class interactive_test extends \advanced_testcase {
         $this->assertSame('self-secret-123456', interactive::secret());
     }
 
+    public function test_runner_request_with_arguments(): void {
+        $client = new runner_client(7, 256);
+        $with = json_decode($client->request('c', 'int main(int c, char **v) { return 0; }', '', [], '', '', '', null, ['a', 'b c'])['body'], true);
+        $this->assertSame(['a', 'b c'], $with['args']);
+        $none = json_decode($client->request('c', 'int main(void) { return 0; }')['body'], true);
+        $this->assertArrayNotHasKey('args', $none);
+        // SQL has no program arguments.
+        $sql = json_decode($client->request('mysql', 'SELECT 1;', '', [], '', '', '', null, ['a'])['body'], true);
+        $this->assertArrayNotHasKey('args', $sql);
+    }
+
     public function test_runner_client_not_configured_and_signatures(): void {
         $this->resetAfterTest();
         set_config('cloudkey', '', 'tiny_codelab');
