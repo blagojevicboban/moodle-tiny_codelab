@@ -73,7 +73,8 @@ final class jobe_test extends \advanced_testcase {
 
     public function test_request_with_arguments(): void {
         $client = new jobe('https://jobe.example.org');
-        $with = json_decode($client->request('c', 'int main(int c, char **v) { return 0; }', '', [], '', '', ['a', 'b c'])['body'], true);
+        $code = 'int main(int c, char **v) { return 0; }';
+        $with = json_decode($client->request('c', $code, '', [], '', '', '', null, ['a', 'b c'])['body'], true);
         $this->assertSame(['a', 'b c'], $with['run_spec']['parameters']['runargs']);
         $none = json_decode($client->request('c', 'int main(void) { return 0; }')['body'], true);
         $this->assertArrayNotHasKey('runargs', $none['run_spec']['parameters']);

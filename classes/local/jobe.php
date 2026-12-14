@@ -297,6 +297,8 @@ class jobe {
      * @param array $files input files, each ['name' => string, 'text' => string]
      * @param string $compiler
      * @param string $std
+     * @param string $setup not used by Jobe (the signature matches the runner client)
+     * @param array|null $steps not used by Jobe
      * @param array $args command line arguments of the program
      * @return array url, headers, body
      */
@@ -307,6 +309,8 @@ class jobe {
         array $files = [],
         string $compiler = '',
         string $std = '',
+        string $setup = '',
+        ?array $steps = null,
         array $args = []
     ): array {
         return ['url' => $this->runs_url(), 'headers' => $this->headers(),
@@ -416,7 +420,10 @@ class jobe {
                 $stdin,
                 $files,
                 $compiler,
-                $std
+                $std,
+                '',
+                null,
+                $args
             );
         }
         if ($curl->get_errno()) {

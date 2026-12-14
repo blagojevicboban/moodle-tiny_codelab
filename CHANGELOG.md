@@ -1,5 +1,10 @@
 # Changelog
 
+
+## 1.52.1 (2026-12-14)
+
+- Fix: the PHP signature of the Jobe request matches the runner client (a fatal error when both classes were loaded); the
+  fallback from Jobe to the runner passes the command line arguments.
 ## 1.52.0 (2026-12-14)
 
 - Command line arguments: a field Program arguments in the dialog, one argument per line, kept in the block (a pre of

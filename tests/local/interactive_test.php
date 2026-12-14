@@ -51,7 +51,8 @@ final class interactive_test extends \advanced_testcase {
 
     public function test_runner_request_with_arguments(): void {
         $client = new runner_client(7, 256);
-        $with = json_decode($client->request('c', 'int main(int c, char **v) { return 0; }', '', [], '', '', '', null, ['a', 'b c'])['body'], true);
+        $code = 'int main(int c, char **v) { return 0; }';
+        $with = json_decode($client->request('c', $code, '', [], '', '', '', null, ['a', 'b c'])['body'], true);
         $this->assertSame(['a', 'b c'], $with['args']);
         $none = json_decode($client->request('c', 'int main(void) { return 0; }')['body'], true);
         $this->assertArrayNotHasKey('args', $none);
