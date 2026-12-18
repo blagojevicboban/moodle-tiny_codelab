@@ -381,13 +381,22 @@ const serviceSignatureHelp = async(model, position) => {
 };
 
 /**
- * Mark the errors and warnings of the C# or Java compiler (language service of the runner), a moment after the reader
- * stops typing.
+ * Mark the errors and warnings of the compiler (language service of the runner) when the reader first enters the
+ * editor, and a moment after they stop typing.
  *
  * @param {Object} monaco
  */
 const markServiceErrors = (monaco) => {
     const owner = 'codelab-roslyn';
+    // The check of each model, until the model was checked once.
+    const unchecked = new WeakMap();
+    monaco.editor.onDidCreateEditor((editor) => editor.onDidFocusEditorText(() => {
+        const model = editor.getModel();
+        const check = model && unchecked.get(model);
+        if (check) {
+            check();
+        }
+    }));
     monaco.editor.onDidCreateModel((model) => {
         let timer = null;
         const check = async() => {
@@ -398,6 +407,7 @@ const markServiceErrors = (monaco) => {
                 monaco.editor.setModelMarkers(model, owner, []);
                 return;
             }
+            unchecked.delete(model);
             const version = model.getVersionId();
             const found = await LangService.diagnostics(model);
             if (found && !model.isDisposed() && model.getVersionId() === version) {
@@ -413,7 +423,8 @@ const markServiceErrors = (monaco) => {
             clearTimeout(timer);
             timer = setTimeout(check, 800);
         });
-        // Only after the reader types: a page with many C# examples opens no connection by itself.
+        // Only in an editor the reader uses: a page with many examples opens no connection by itself.
+        unchecked.set(model, check);
         model.onDidChangeLanguage(() => monaco.editor.setModelMarkers(model, owner, []));
     });
 };
