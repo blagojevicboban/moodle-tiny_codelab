@@ -21,7 +21,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {crc32, makeZip} from '../amd/src/zip.js';
+import {crc32, makeZip} from '../amd/src/zip-lazy.js';
 
 const bytes = (text) => new TextEncoder().encode(text);
 

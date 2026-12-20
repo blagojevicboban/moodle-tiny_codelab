@@ -28,7 +28,7 @@ import {getStrings} from 'core/str';
 import Templates from 'core/templates';
 import Notification from 'core/notification';
 import {component} from './common';
-import {stripLayoutComments} from './sqlddl';
+import {stripLayoutComments} from './sqlddl-lazy';
 
 /** The panes and the statements they start with. */
 const PANES = [

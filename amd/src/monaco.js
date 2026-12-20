@@ -25,13 +25,13 @@
  */
 import {getString, getStrings} from 'core/str';
 import {component, languages, defaultLanguage} from './common';
-import {registerAssist} from './intellisense';
-import {registerHover} from './hover';
-import {registerInlay} from './inlay';
-import {registerFolding} from './folding';
-import {registerQuickFix} from './quickfix';
-import {registerCodeLens} from './codelens';
-import {registerGhost} from './ghost';
+import {registerAssist} from './intellisense-lazy';
+import {registerHover} from './hover-lazy';
+import {registerInlay} from './inlay-lazy';
+import {registerFolding} from './folding-lazy';
+import {registerQuickFix} from './quickfix-lazy';
+import {registerCodeLens} from './codelens-lazy';
+import {registerGhost} from './ghost-lazy';
 import {announceChanges, getPrefs, lineHeightFor, onPrefsChange, toggleWrap, zoom} from './editorprefs';
 
 const PADDING = 8;

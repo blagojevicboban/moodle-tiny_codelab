@@ -23,9 +23,9 @@
 import {getTinyMCE} from 'editor_tiny/loader';
 import {getPluginMetadata} from 'editor_tiny/utils';
 import {component, pluginName} from './common';
-import * as Configuration from './configuration';
-import {getSetup} from './commands';
-import * as Options from './options';
+import * as Configuration from './configuration-lazy';
+import {getSetup} from './commands-lazy';
+import * as Options from './options-lazy';
 
 const init = async() => {
     const [tinyMCE, setup, pluginMetadata] = await Promise.all([

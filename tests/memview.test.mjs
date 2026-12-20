@@ -21,7 +21,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseValue, buildView, refText, indexNames, matrixIndexNames, heat, sharedRows} from '../amd/src/memview.js';
+import {parseValue, buildView, refText, indexNames, matrixIndexNames, heat, sharedRows} from '../amd/src/memview-lazy.js';
 
 test('gdb values: arrays, repeats, structs, vectors, strings and plain values', () => {
     assert.equal(parseValue('5'), null);

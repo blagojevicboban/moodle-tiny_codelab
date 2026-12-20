@@ -21,8 +21,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sqlCompletions, statementTables} from '../amd/src/sqlcomplete.js';
-import {tokenizeSql} from '../amd/src/sqlddl.js';
+import {sqlCompletions, statementTables} from '../amd/src/sqlcomplete-lazy.js';
+import {tokenizeSql} from '../amd/src/sqlddl-lazy.js';
 
 const SETUP = `CREATE TABLE author (id INT PRIMARY KEY, name VARCHAR(80));
 CREATE TABLE book (id INT PRIMARY KEY, title VARCHAR(120), author_id INT,

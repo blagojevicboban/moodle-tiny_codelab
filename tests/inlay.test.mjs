@@ -21,7 +21,7 @@
  */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mask, parameterHints, valuesText} from '../amd/src/inlay.js';
+import {mask, parameterHints, valuesText} from '../amd/src/inlay-lazy.js';
 
 const labels = (lang, code) => parameterHints(lang, code).map((h) => `${h.line}:${h.column}:${h.label}`);
 

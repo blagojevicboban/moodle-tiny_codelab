@@ -21,7 +21,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {neededPackages, stripStrings, chartFileName, MAX_CHARTS, MAX_CHART_SIZE} from '../amd/src/chart.js';
+import {neededPackages, stripStrings, chartFileName, MAX_CHARTS, MAX_CHART_SIZE} from '../amd/src/chart-lazy.js';
 
 test('imports of matplotlib, numpy and pandas in their usual forms', () => {
     assert.deepEqual(neededPackages('import matplotlib.pyplot as plt\nplt.plot([1, 2])'), ['matplotlib']);

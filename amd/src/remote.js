@@ -27,13 +27,13 @@
 import Ajax from 'core/ajax';
 import {getStrings} from 'core/str';
 import {component} from './common';
-import {stripLayoutComments} from './sqlddl';
-import {Terminal} from './terminal';
-import {DebugPanel} from './debugpanel';
+import {stripLayoutComments} from './sqlddl-lazy';
+import {Terminal} from './terminal-lazy';
+import {DebugPanel} from './debugpanel-lazy';
 import {editorStack, filesAfterRun} from './session';
-import {parseSanitizer, formatSanitizer} from './sanitizer';
-import {firstErrorLine, renderCompileHints} from './compilehint';
-import {hasSqlError, renderSqlHints} from './sqlhint';
+import {parseSanitizer, formatSanitizer} from './sanitizer-lazy';
+import {firstErrorLine, renderCompileHints} from './compilehint-lazy';
+import {hasSqlError, renderSqlHints} from './sqlhint-lazy';
 import {LANGUAGES as ERROR_LANGUAGES, errorLine, errorNotes, hasErrorHint, renderErrorHints, renderTimeHint,
     waitsTooLong} from './errorhint';
 

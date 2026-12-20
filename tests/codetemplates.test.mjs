@@ -26,7 +26,7 @@ import {tmpdir} from 'node:os';
 import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {TEMPLATES, TEMPLATE_KEYS, templatesFor, filesToAdd} from '../amd/src/codetemplates.js';
+import {TEMPLATES, TEMPLATE_KEYS, templatesFor, filesToAdd} from '../amd/src/codetemplates-lazy.js';
 
 const strings = readFileSync(new URL('../lang/en/tiny_codelab.php', import.meta.url), 'utf8');
 

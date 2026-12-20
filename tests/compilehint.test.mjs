@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {PATTERNS, parseCompilerErrors, firstErrorLine} from '../amd/src/compilehint.js';
+import {PATTERNS, parseCompilerErrors, firstErrorLine} from '../amd/src/compilehint-lazy.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

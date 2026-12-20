@@ -20,7 +20,7 @@
  */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {entryLine} from '../amd/src/codelens.js';
+import {entryLine} from '../amd/src/codelens-lazy.js';
 
 const at = (lang, code) => entryLine(lang, code.split('\n'));
 

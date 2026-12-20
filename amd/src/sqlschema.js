@@ -23,7 +23,7 @@
  */
 import {getStrings} from 'core/str';
 import {component} from './common';
-import {parseLayoutMap, serializeLayoutMap} from './sqlddl';
+import {parseLayoutMap, serializeLayoutMap} from './sqlddl-lazy';
 
 const MAX_SAMPLE_ROWS = 5;
 const CREATE_RE = /\bCREATE\s+(?:TEMPORARY\s+)?TABLE\b/i;

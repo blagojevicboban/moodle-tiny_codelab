@@ -20,7 +20,7 @@
  */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {suggest} from '../amd/src/ghost.js';
+import {suggest} from '../amd/src/ghost-lazy.js';
 
 const s = (lang, before, after = '') => suggest(lang, before, after);
 

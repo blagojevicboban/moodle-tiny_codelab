@@ -23,7 +23,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {TURTLE_PY, cssColor, linesPerFrame} from '../amd/src/turtle.js';
+import {TURTLE_PY, cssColor, linesPerFrame} from '../amd/src/turtle-lazy.js';
 
 const python = ['python3', 'python'].find((cmd) => spawnSync(cmd, ['--version']).status === 0);
 

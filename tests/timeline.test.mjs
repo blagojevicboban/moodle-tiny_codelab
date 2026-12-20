@@ -21,7 +21,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Timeline, outputUpTo, outputLength} from '../amd/src/timeline.js';
+import {Timeline, outputUpTo, outputLength} from '../amd/src/timeline-lazy.js';
 
 test('records stops and copies the stack', () => {
     const t = new Timeline();

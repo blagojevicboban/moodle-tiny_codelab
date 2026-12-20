@@ -20,7 +20,7 @@
  */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {braceRanges} from '../amd/src/folding.js';
+import {braceRanges} from '../amd/src/folding-lazy.js';
 
 test('a function folds from its header to the line before the closing brace', () => {
     const code = 'int main() {\n    int x = 1;\n    return x;\n}\n';

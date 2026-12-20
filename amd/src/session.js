@@ -26,10 +26,10 @@ import {getStrings} from 'core/str';
 import {component} from './common';
 import {runPython} from './python';
 import {errorNotes, renderErrorHints} from './errorhint';
-import {Terminal} from './terminal';
-import {DebugPanel} from './debugpanel';
-import {TurtleView} from './turtle';
-import {ChartView} from './chart';
+import {Terminal} from './terminal-lazy';
+import {DebugPanel} from './debugpanel-lazy';
+import {TurtleView} from './turtle-lazy';
+import {ChartView} from './chart-lazy';
 
 const KEYS = ['loadingpython', 'running_browser', 'paused', 'status_ok', 'status_runtime', 'status_stopped',
     'status_toolong', 'inputline', 'inputok', 'turtle', 'turtlelimit', 'filesafter', 'filelines', 'filecut',

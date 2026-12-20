@@ -23,7 +23,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MAX_ANNOUNCED, announceEnd, announcedOutput, liveRegion, outputAnnouncement} from '../amd/src/announce.js';
-import {linesPerFrame, reducedMotion} from '../amd/src/turtle.js';
+import {linesPerFrame, reducedMotion} from '../amd/src/turtle-lazy.js';
 
 const label = async(text) => `Output: ${text}`;
 

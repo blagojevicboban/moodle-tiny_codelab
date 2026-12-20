@@ -21,7 +21,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseSanitizer, formatSanitizer} from '../amd/src/sanitizer.js';
+import {parseSanitizer, formatSanitizer} from '../amd/src/sanitizer-lazy.js';
 
 test('parses UBSan array index out of bounds with line and detail', () => {
     const stderr = "prog.c:5:21: runtime error: index 5 out of bounds for type 'int [3]'\n";

@@ -21,8 +21,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {findTrees, findGraphs, graphLayout, graphMarks, symmetric, treeFields} from '../amd/src/memgraph.js';
-import {buildView} from '../amd/src/memview.js';
+import {findTrees, findGraphs, graphLayout, graphMarks, symmetric, treeFields} from '../amd/src/memgraph-lazy.js';
+import {buildView} from '../amd/src/memview-lazy.js';
 
 /**
  * A Python node object of the memory view.

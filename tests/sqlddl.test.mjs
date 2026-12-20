@@ -36,7 +36,7 @@ import {
     parseLayoutMap,
     serializeLayoutMap,
     stripLayoutComments,
-} from '../amd/src/sqlddl.js';
+} from '../amd/src/sqlddl-lazy.js';
 
 test('tokenizer handles semicolons inside strings, escaped quotes and comments', () => {
     const sql = `-- comment with ; semicolon\nINSERT INTO t VALUES (1, 'a; b''c', "x;y"); /* block ; */ SELECT 1;`;
@@ -240,7 +240,7 @@ test('layout map helpers parse, serialize and strip layout comments', () => {
 });
 
 test('DELIMITER keeps a trigger body whole; views, triggers and routines are in the model', async() => {
-    const {parseDdl: parse} = await import('../amd/src/sqlddl.js');
+    const {parseDdl: parse} = await import('../amd/src/sqlddl-lazy.js');
     const sql = `CREATE TABLE book (id INT PRIMARY KEY, title VARCHAR(60), author_id INT);
 CREATE TABLE author (id INT PRIMARY KEY, name VARCHAR(60));
 CREATE VIEW book_list AS SELECT b.title, a.name AS author FROM book b JOIN author a ON a.id = b.author_id;

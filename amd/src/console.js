@@ -24,8 +24,8 @@ import {getStrings} from 'core/str';
 import {component} from './common';
 import {announceEnd, announceStart} from './announce';
 import {filesAfterRun} from './session';
-import {renderCompileHints} from './compilehint';
-import {hasSqlError, renderSqlHints} from './sqlhint';
+import {renderCompileHints} from './compilehint-lazy';
+import {hasSqlError, renderSqlHints} from './sqlhint-lazy';
 import {hasErrorHint, renderErrorHints, renderTimeHint, waitsTooLong} from './errorhint';
 
 const STATUSES = ['ok', 'compile', 'runtime', 'time', 'memory', 'illegal', 'busy', 'error', 'notconfigured', 'nolanguage',

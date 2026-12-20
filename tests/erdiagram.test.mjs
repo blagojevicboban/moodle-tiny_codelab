@@ -22,7 +22,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseDdl} from '../amd/src/sqlddl.js';
+import {parseDdl} from '../amd/src/sqlddl-lazy.js';
 import {computeAutoLayout, relationCardinality, tableAriaLabel} from '../amd/src/erdiagram.js';
 
 test('computeAutoLayout places parent tables to the left of child tables', () => {

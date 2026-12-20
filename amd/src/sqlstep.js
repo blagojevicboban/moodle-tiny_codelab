@@ -27,7 +27,7 @@ import {getStrings} from 'core/str';
 import Templates from 'core/templates';
 import Notification from 'core/notification';
 import {component} from './common';
-import {tokenizeSql} from './sqlddl';
+import {tokenizeSql} from './sqlddl-lazy';
 import {run} from './runner';
 
 /** Rows shown by the first steps, before GROUP BY makes the result small. */

@@ -25,7 +25,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {SQL_ERRORS, parseSqlErrors, hasSqlError} from '../amd/src/sqlhint.js';
+import {SQL_ERRORS, parseSqlErrors, hasSqlError} from '../amd/src/sqlhint-lazy.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 

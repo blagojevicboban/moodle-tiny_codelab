@@ -22,7 +22,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateRows, kindOf, parseCsv, guessType, csvToTable, sqlName} from '../amd/src/sqlgen.js';
-import {parseDdl} from '../amd/src/sqlddl.js';
+import {parseDdl} from '../amd/src/sqlddl-lazy.js';
 
 const model = parseDdl(`CREATE TABLE city (id INT PRIMARY KEY, name VARCHAR(40));
 INSERT INTO city VALUES (7, 'Beograd'), (9, 'Nis');

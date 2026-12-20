@@ -21,7 +21,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {placeOf, numberAt, formatAt, operatorAt, charCode, numberLines, markdown} from '../amd/src/hover.js';
+import {placeOf, numberAt, formatAt, operatorAt, charCode, numberLines, markdown} from '../amd/src/hover-lazy.js';
 
 const LABELS = {num_dec: 'decimal', num_hex: 'hexadecimal', num_bin: 'binary', num_oct: 'octal', num_char: 'character'};
 

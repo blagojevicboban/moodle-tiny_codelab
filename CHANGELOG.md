@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.52.2 - 2026-12-20
+
+- Faster pages on the whole site: the internal modules of the editor are no longer part of the JavaScript that Moodle loads on every page (first.js). They are loaded only when needed.
+
 ## 1.52.1 (2026-12-14)
 
 - Fix: the PHP signature of the Jobe request matches the runner client (a fatal error when both classes were loaded); the

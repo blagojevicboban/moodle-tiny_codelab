@@ -34,8 +34,8 @@ import {
     extractQueryJoins,
     lintSchema,
     syncColumnKeyFlags,
-} from './sqlddl';
-import {openTableModal, openRelationModal, openDataModal} from './ermodals';
+} from './sqlddl-lazy';
+import {openTableModal, openRelationModal, openDataModal} from './ermodals-lazy';
 import {csvToTable} from './sqlgen';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

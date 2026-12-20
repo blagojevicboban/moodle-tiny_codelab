@@ -21,7 +21,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {IMPORT_KEY, takeImport} from '../amd/src/importcode.js';
+import {IMPORT_KEY, takeImport} from '../amd/src/importcode-lazy.js';
 
 /**
  * A session storage in memory.

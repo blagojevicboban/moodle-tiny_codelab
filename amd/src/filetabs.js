@@ -24,7 +24,7 @@
 import {getString} from 'core/str';
 import {component} from './common';
 import {setIcon} from './icons';
-import {downloadZip} from './zip';
+import {downloadZip} from './zip-lazy';
 
 /** Display name of the main program tab for each CodeLab language. */
 const MAIN_FILES = {

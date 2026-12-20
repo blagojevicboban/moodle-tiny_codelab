@@ -21,7 +21,7 @@
  */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {suggest} from '../amd/src/quickfix.js';
+import {suggest} from '../amd/src/quickfix-lazy.js';
 
 const at = (code) => {
     const lines = code.split('\n');

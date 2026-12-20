@@ -24,9 +24,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {TURTLE_PY} from './turtle';
+import {TURTLE_PY} from './turtle-lazy';
 import {MAX_FILE_SIZE} from './common';
-import {MAX_CHARTS, MAX_CHART_SIZE, neededPackages} from './chart';
+import {MAX_CHARTS, MAX_CHART_SIZE, neededPackages} from './chart-lazy';
 
 /** Most characters of output passed on; then the program is stopped (an endless print would freeze the page). */
 const MAX_OUTPUT = 200000;

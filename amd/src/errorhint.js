@@ -26,7 +26,7 @@
  */
 import {getStrings} from 'core/str';
 import {component} from './common';
-import {appendFormatted, lineBadge} from './compilehint';
+import {appendFormatted, lineBadge} from './compilehint-lazy';
 
 /**
  * Python errors: the exception type, an optional test of its message and the key of the explanation (err_py_<key>).

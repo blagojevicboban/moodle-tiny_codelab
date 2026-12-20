@@ -21,7 +21,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CallTree, MAX_NODES, layoutTree, paramNames} from '../amd/src/calltree.js';
+import {CallTree, MAX_NODES, layoutTree, paramNames} from '../amd/src/calltree-lazy.js';
 
 const PY = `def fib(n):
     if n < 2:
