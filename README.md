@@ -211,6 +211,13 @@ animated by `speed()` (0 draws at once), and Step shows the drawing line by line
 from a template (`{n}`, `{random}`, `{sorted}`, `{reversed}`), the lines it runs are counted and drawn against n beside
 n, n log n and n², and the growth is named. **Keep for comparison** puts a second version on the same chart.
 
+In the other languages (C, C++, Java, JavaScript and all others of the CodeLab runner but SQL; runner 0.40.0 or newer) the
+same button measures the **run time**: the runner compiles the program once, makes the inputs itself (n = 100 … 500 000)
+and counts the shortest of up to five runs of each size. The measuring ends by itself once a size takes 1.5 s, so a slow
+program is not measured for the big sizes, and the curve that fits is drawn beside the times. A time holds the start of the
+program too and is approximate: O(n) and O(n log n) are named together, and when the time hardly changes the reader is told
+to try bigger sizes. One measuring counts as one run of the limit per minute. A site with Jobe only has no such button.
+
 A click left of a line number sets or removes a **breakpoint** (a red dot); Run then stops there, also without Step.
 A right-click or Shift+click there sets a condition (`i == 5`) and the pass from which the program stops.
 

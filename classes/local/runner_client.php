@@ -132,7 +132,9 @@ class runner_client extends jobe {
         foreach ($langs as $lang) {
             $versions[$lang] = is_string($data['versions'][$lang] ?? null) ? $data['versions'][$lang] : '';
         }
-        return ['ok' => true, 'versions' => $versions, 'error' => ''];
+        // Runner 0.40.0 and newer can measure the run time (see measure).
+        $measure = !empty($data['measure']) ? ['measure' => true] : [];
+        return ['ok' => true, 'versions' => $versions, 'error' => ''] + $measure;
     }
 
     /**
@@ -204,6 +206,50 @@ class runner_client extends jobe {
     }
 
     /**
+     * Measure the run time of a program for several sizes of its input (runner 0.40.0).
+     *
+     * @param string $lang
+     * @param string $code
+     * @param string $template input of a size
+     * @param int[] $sizes
+     * @param array $options files, args, compiler and std, when they are not the usual ones
+     * @return array status (ok, compile or why it was not measured), message, and points: each n, status, and time (s) or
+     *     message
+     */
+    public function measure(string $lang, string $code, string $template, array $sizes, array $options = []): array {
+        $result = ['status' => 'error', 'message' => '', 'points' => []];
+        if (!$this->is_configured()) {
+            return ['status' => 'notconfigured'] + $result;
+        }
+        $measure = ['template' => $template, 'sizes' => $sizes];
+        $body = json_encode(['lang' => $lang, 'code' => $code, 'measure' => $measure] + $options);
+        $sent = $this->post_run(preg_replace('~^ws~', 'http', interactive::url()) . '/run', $body, true);
+        if ($sent['error'] !== '') {
+            return ['message' => 'CodeLab runner: ' . $sent['error']] + $result;
+        }
+        $parsed = self::parse_data($sent['code'], $sent['data']);
+        if ($parsed['status'] !== 'ok') {
+            return ['status' => $parsed['status'], 'message' => $parsed['cmpinfo'] ?: $parsed['stderr']] + $result;
+        }
+        if (!is_array($sent['data']['points'] ?? null)) {
+            // An older runner has run the program once instead.
+            return ['message' => 'CodeLab runner 0.40.0 or newer is needed.'] + $result;
+        }
+        $points = [];
+        foreach ($sent['data']['points'] as $point) {
+            $known = in_array($point['status'] ?? '', ['ok', 'time', 'memory', 'runtime', 'toolarge', 'skipped'], true);
+            $clean = ['n' => (int) ($point['n'] ?? 0), 'status' => $known ? $point['status'] : 'runtime'];
+            if ($clean['status'] === 'ok') {
+                $clean['time'] = (float) ($point['time'] ?? 0);
+            } else if (is_string($point['stderr'] ?? null)) {
+                $clean['message'] = $point['stderr'];
+            }
+            $points[] = $clean;
+        }
+        return ['status' => 'ok', 'points' => $points] + $result;
+    }
+
+    /**
      * The request of a run for grading, signed with a nonce of its own (see server_test for runs sent together).
      *
      * @param string $lang
@@ -244,16 +290,7 @@ class runner_client extends jobe {
                 $payload['setup'] = $setup;
             }
         }
-        if ($lang === 'c' || $lang === 'cpp') {
-            $norm = compiler::normalize($lang, $compiler, $std);
-            if ($norm['compiler'] !== 'gcc') {
-                $payload['compiler'] = $norm['compiler'];
-            }
-            if ($norm['std'] !== compiler::DEFAULT_STD[$lang]) {
-                $payload['std'] = $norm['std'];
-            }
-        }
-        $body = json_encode($payload);
+        $body = json_encode($payload + compiler::payload($lang, $compiler, $std));
         return ['url' => preg_replace('~^ws~', 'http', interactive::url()) . '/run',
             'headers' => self::signature_headers($body), 'body' => $body];
     }

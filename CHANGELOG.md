@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.57.0 (2026-12-27)
+
+- Complexity for C, C++, Java, JavaScript and every other language of the CodeLab runner but SQL: the run time of the
+  program is measured for sizes from 100 to 500 000, drawn against n, and the growth is named. A slow program is measured
+  only as far as it gets in a reasonable time. Needs the CodeLab runner 0.40.0 and filter_codelab 1.33.0; Python in the
+  browser still counts lines.
+- New web service tiny_codelab_measure; one measuring counts as one run of the limit per minute.
+- Seven new strings in all 29 languages.
+
 ## 1.56.0 (2026-12-27)
 
 - Breakpoints can wait for a pass: right-click or Shift+click left of a line number, From pass 5. The program stops there

@@ -91,6 +91,28 @@ class compiler {
     }
 
     /**
+     * The compiler and the standard for a request to the CodeLab runner: only those that differ from its defaults.
+     *
+     * @param string $lang
+     * @param string $compiler
+     * @param string $std
+     * @return array compiler and std, when they are needed
+     */
+    public static function payload(string $lang, string $compiler = '', string $std = ''): array {
+        $payload = [];
+        if ($lang === 'c' || $lang === 'cpp') {
+            $norm = self::normalize($lang, $compiler, $std);
+            if ($norm['compiler'] !== 'gcc') {
+                $payload['compiler'] = $norm['compiler'];
+            }
+            if ($norm['std'] !== self::DEFAULT_STD[$lang]) {
+                $payload['std'] = $norm['std'];
+            }
+        }
+        return $payload;
+    }
+
+    /**
      * MSVC compatibility shim headers sent as support files when compiling in MSVC mode on Jobe.
      *
      * @return array list of ['name' => string, 'text' => string]

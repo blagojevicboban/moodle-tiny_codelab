@@ -20,16 +20,23 @@
  * (it looks like O(n²)). The result can be kept, so a second version of the program is drawn beside it. As the
  * complexity chart of the algorithm plugins.
  *
+ * Programs in other languages run on the CodeLab runner (0.40.0 or newer), which measures their time instead: the sizes
+ * are bigger, the result is approximate, and the measuring ends by itself once the program becomes slow.
+ *
  * @module     tiny_codelab/complexity
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+import Ajax from 'core/ajax';
 import {getStrings} from 'core/str';
 import {component} from './common';
 import {countLines} from './python';
 
 /** Sizes measured unless the reader chooses others. */
 export const DEFAULT_SIZES = [10, 20, 50, 100, 200, 500];
+
+/** Sizes whose time is measured unless the reader chooses others; a slow program gets only as far as it can. */
+export const TIME_SIZES = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000];
 
 /** Input template unless the reader writes another: n, then n numbers on one line. */
 export const DEFAULT_TEMPLATE = '{n}\n{random}';
@@ -40,6 +47,12 @@ export const MAX_LINES = 3000000;
 /** Most sizes in one measuring, and the biggest size. */
 const MAX_SIZES = 12;
 const MAX_N = 100000;
+
+/** The biggest size on the runner, which makes the inputs itself (and refuses an input over 8 MB). */
+export const MAX_TIME_N = 1000000000;
+
+/** Longest message of the compiler or of the program shown in the panel. */
+const MAX_DETAIL = 2000;
 
 /** Seed of the random numbers, so a measuring can be repeated. */
 const SEED = 20261112;
@@ -58,10 +71,11 @@ export const GROWTHS = [
  * The sizes of a text such as "10 20 50, 100": whole numbers from 1, without repeats, sorted.
  *
  * @param {string} text
+ * @param {number} [most] the biggest size
  * @returns {number[]}
  */
-export const parseSizes = (text) => [...new Set(String(text).split(/[\s,;]+/).map(Number)
-    .filter((n) => Number.isInteger(n) && n >= 1 && n <= MAX_N))].sort((a, b) => a - b).slice(0, MAX_SIZES);
+export const parseSizes = (text, most = MAX_N) => [...new Set(String(text).split(/[\s,;]+/).map(Number)
+    .filter((n) => Number.isInteger(n) && n >= 1 && n <= most))].sort((a, b) => a - b).slice(0, MAX_SIZES);
 
 /**
  * Random whole numbers from 1 to 1000 (always the same for a seed).
@@ -104,9 +118,11 @@ export const makeInput = (template, n) => {
  * error is less than half of the error of the slower one, so a straight line is not called n log n.
  *
  * @param {Array<{n: number, steps: ?number}>} points
- * @returns {?{key: string, a: number, b: number}} null with fewer than three sizes
+ * @param {string[]} [keys] the growth rates to choose from (default: all)
+ * @returns {?{key: string, a: number, b: number, err: number}} null with fewer than three sizes; err is the part of the
+ *     differences between the sizes that the curve does not explain, from 0 to 1
  */
-export const classify = (points) => {
+export const classify = (points, keys = null) => {
     const pts = points.filter((p) => p.steps !== null);
     if (pts.length < 3) {
         return null;
@@ -114,7 +130,7 @@ export const classify = (points) => {
     const total = pts.reduce((s, p) => s + p.steps, 0) / pts.length;
     const variance = pts.reduce((s, p) => s + (p.steps - total) ** 2, 0) || 1;
     let best = null;
-    GROWTHS.forEach((g) => {
+    GROWTHS.filter((g) => !keys || keys.includes(g.key)).forEach((g) => {
         const xs = pts.map((p) => g.f(p.n));
         const mx = xs.reduce((s, x) => s + x, 0) / xs.length;
         const sxx = xs.reduce((s, x) => s + (x - mx) ** 2, 0);
@@ -128,7 +144,47 @@ export const classify = (points) => {
             best = {key: g.key, a: g.key === 'o1' ? 0 : a, b: g.key === 'o1' ? total : b, err};
         }
     });
-    return best && {key: best.key, a: best.a, b: best.b};
+    return best;
+};
+
+/** Growth rates a time can tell apart: that of O(n log n) is as good as a straight line, O(log n) is too fast to see. */
+const TIME_GROWTHS = ['o1', 'on', 'on2', 'on3'];
+
+/**
+ * The growth of measured times: ms ≈ a·f(n) + b, where b is mostly the start of the program (of its runtime).
+ *
+ * @param {Array<{n: number, steps: ?number}>} points steps are milliseconds
+ * @returns {?{key: string, a: number, b: number}} null with fewer than three sizes; key is on for O(n) and O(n log n), on2,
+ *     on3, or unclear when the time hardly changes with n or no curve fits it
+ */
+export const classifyTime = (points) => {
+    const best = classify(points, TIME_GROWTHS);
+    if (!best) {
+        return null;
+    }
+    const times = points.filter((p) => p.steps !== null).map((p) => p.steps);
+    const least = Math.min(...times);
+    // Smaller differences are those between two runs of the same input.
+    const clear = Math.max(...times) - least >= Math.max(10, least * 0.3) && best.key !== 'o1' && best.err <= 0.25;
+    return clear ? best : {key: 'unclear', a: 0, b: least};
+};
+
+/**
+ * The points of the chart from the answer of the runner, and why the measuring ended.
+ *
+ * @param {Array<{n: number, status: string, time: ?number, message: ?string}>} measured
+ * @returns {{points: Array<{n: number, steps: ?number}>, slow: ?number,
+ *     problem: ?{n: number, status: string, message: string}}}
+ *     slow: the first size that was not measured because the program runs too long
+ */
+export const timePoints = (measured) => {
+    const first = measured.find((p) => p.status !== 'ok');
+    const slow = first && ['time', 'skipped'].includes(first.status) ? first.n : null;
+    return {
+        points: measured.map((p) => ({n: p.n, steps: p.status === 'ok' ? Math.round(p.time * 10000) / 10 : null})),
+        slow,
+        problem: first && slow === null ? {n: first.n, status: first.status, message: (first.message || '').trim()} : null,
+    };
 };
 
 /**
@@ -178,16 +234,38 @@ const COLORS = ['#2a78d6', '#eb6834'];
 /** Reference curves drawn behind the measured ones. */
 const REFERENCES = ['on', 'onlogn', 'on2'];
 
-const fmt = (v) => (v >= 10000 ? `${Math.round(v / 1000)}k` : String(Math.round(v)));
+const fmt = (v, small = false) => {
+    if (v >= 10000) {
+        return `${Math.round(v / 1000)}k`;
+    }
+    return small && v < 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v));
+};
+
+/**
+ * The curves behind the measured ones: a·f(n) + b.
+ *
+ * @param {?{growth: ?Object}} timed as in drawChart
+ * @param {{n: number, steps: number}} start the first point
+ * @returns {Array<{key: string, a: number, b: number}>}
+ */
+const references = (timed, start) => {
+    if (timed) {
+        return timed.growth && timed.growth.key !== 'unclear' ? [timed.growth] : [];
+    }
+    return REFERENCES.map((key) => ({key, a: start.steps / GROWTHS.find((g) => g.key === key).f(start.n), b: 0}));
+};
 
 /**
  * Draw the counts of one or two programs against n, with the reference curves through the first point of the first.
  *
  * @param {Array<{label: string, points: Array}>} series
  * @param {Object<string, string>} s strings
+ * @param {?{growth: ?Object}} [timed] times instead of counts: the only reference curve is then the growth that fits
+ *     (of classifyTime), since the start of the program is in every time
  * @returns {SVGElement}
  */
-export const drawChart = (series, s) => {
+export const drawChart = (series, s, timed = null) => {
+    const unit = timed ? s.cxtime : s.cxsteps;
     const W = 560;
     const H = 300;
     const m = {l: 56, r: 92, t: 22, b: 40};
@@ -196,11 +274,13 @@ export const drawChart = (series, s) => {
     const maxS = Math.max(...all.map((p) => p.steps), 1);
     const x = (n) => m.l + (n / maxN) * (W - m.l - m.r);
     const y = (v) => H - m.b - (Math.min(v, maxS * 1.05) / (maxS * 1.05)) * (H - m.t - m.b);
-    const root = svg('svg', {viewBox: `0 0 ${W} ${H}`, 'class': 'tiny_codelab-cx-chart', role: 'img', 'aria-label': s.cxchart});
+    const root = svg('svg', {viewBox: `0 0 ${W} ${H}`, 'class': 'tiny_codelab-cx-chart', role: 'img',
+        'aria-label': timed ? s.cxtimechart : s.cxchart});
     for (let i = 0; i <= 4; i++) {
         const v = (maxS * 1.05 * i) / 4;
         root.append(svg('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), 'class': 'tiny_codelab-cx-grid'}),
-            svg('text', {x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', 'class': 'tiny_codelab-cx-tick'}, fmt(v)));
+            svg('text', {x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', 'class': 'tiny_codelab-cx-tick'},
+                fmt(v, Boolean(timed) && maxS < 40)));
     }
     let lastTick = -Infinity;
     [...new Set(all.map((p) => p.n))].sort((a, b) => a - b).filter((n) => {
@@ -211,7 +291,7 @@ export const drawChart = (series, s) => {
         'class': 'tiny_codelab-cx-tick'}, String(n))));
     root.append(svg('text', {x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle', 'class': 'tiny_codelab-cx-axis'}, 'n'),
         svg('text', {x: 12, y: (m.t + H - m.b) / 2, 'text-anchor': 'middle', 'class': 'tiny_codelab-cx-axis',
-            transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})`}, s.cxsteps));
+            transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})`}, unit));
     const right = [];
     const first = series[0].points.filter((p) => p.steps !== null);
     if (first.length) {
@@ -221,14 +301,13 @@ export const drawChart = (series, s) => {
         clip.append(svg('rect', {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b}));
         root.append(clip);
         const start = first[0];
-        REFERENCES.forEach((key) => {
+        references(timed, start).forEach(({key, a, b}) => {
             const g = GROWTHS.find((x2) => x2.key === key);
-            const c = start.steps / g.f(start.n);
             const pts = [];
             let end = null;
             for (let i = 0; i <= 80; i++) {
                 const n = start.n + ((maxN - start.n) * i) / 80;
-                const v = c * g.f(n);
+                const v = a * g.f(n) + b;
                 pts.push(`${x(n).toFixed(1)},${(H - m.b - (v / top) * (H - m.t - m.b)).toFixed(1)}`);
                 if (v <= top) {
                     end = {n, v};
@@ -252,7 +331,7 @@ export const drawChart = (series, s) => {
             'class': 'tiny_codelab-cx-line', stroke: COLORS[k]}));
         pts.forEach((p) => {
             const dot = svg('circle', {cx: x(p.n), cy: y(p.steps), r: 4, fill: COLORS[k], 'class': 'tiny_codelab-cx-dot'});
-            dot.append(svg('title', {}, `${line.label}: n = ${p.n}, ${s.cxsteps} = ${p.steps}`));
+            dot.append(svg('title', {}, `${line.label}: n = ${p.n}, ${unit} = ${p.steps}`));
             root.append(dot);
         });
         const lp = pts[pts.length - 1];
@@ -275,7 +354,10 @@ export const drawChart = (series, s) => {
 
 const KEYS = ['complexity', 'cxsizes', 'cxinput', 'cxinputhelp', 'cxmeasure', 'cxkeep', 'cxclose', 'cxmeasuring',
     'cxsteps', 'cxlooks', 'cxunknown', 'cxfailed', 'cxtoolong', 'cxerror', 'cxchart', 'cxcurrent', 'cxkept',
-    'cxo1', 'cxologn', 'cxon', 'cxonlogn', 'cxon2', 'cxon3'];
+    'cxo1', 'cxologn', 'cxon', 'cxonlogn', 'cxon2', 'cxon3', 'cxtime', 'cxtimechart', 'cxtimehelp', 'cxrunning', 'cxlinear',
+    'cxunclear', 'cxslow', 'status_compile', 'status_runtime', 'status_memory', 'status_toolarge', 'status_busy',
+    'status_error', 'status_notconfigured', 'status_nolanguage', 'status_ratelimit', 'status_quota', 'status_suspended',
+    'status_expired'];
 let strings = null;
 
 /**
@@ -313,12 +395,13 @@ const el = (tag, className, text) => {
  *
  * @param {Array<{label: string, points: Array}>} series
  * @param {Object<string, string>} s strings
+ * @param {boolean} [timed] the values are milliseconds
  * @returns {HTMLTableElement}
  */
-const countTable = (series, s) => {
+const countTable = (series, s, timed = false) => {
     const table = el('table', 'tiny_codelab-vars-table tiny_codelab-cx-table');
     const head = table.createTHead().insertRow();
-    ['n', ...series.map((x) => x.label)].forEach((text) => {
+    ['n', ...series.map((x) => (timed ? `${x.label}, ${s.cxtime}` : x.label))].forEach((text) => {
         const th = document.createElement('th');
         th.scope = 'col';
         th.textContent = text;
@@ -344,6 +427,87 @@ const countTable = (series, s) => {
 };
 
 /**
+ * Measure a Python program in the browser: the lines it runs.
+ *
+ * @param {string} base address of the Pyodide files
+ * @param {string} program
+ * @param {string} template
+ * @param {number[]} sizes
+ * @param {HTMLElement} status
+ * @param {Object<string, string>} s strings
+ * @returns {Promise<{points: Array, text: string, growth: ?Object}>}
+ */
+const countRun = async(base, program, template, sizes, status, s) => {
+    const {points, problem} = await measure((stdin) => countLines(base, program, stdin, MAX_LINES), template, sizes,
+        (n) => (status.textContent = s.cxmeasuring.replace('{$a}', String(n))));
+    const growth = classify(points);
+    let text = growth ? s.cxlooks.replace('{$a}', s[`cx${growth.key}`]) : s.cxunknown;
+    if (problem) {
+        const why = problem.status === 'toolong' ? s.cxtoolong : problem.message;
+        text += ' ' + s.cxerror.replace('{$a->n}', String(problem.n)).replace('{$a->error}', why);
+    }
+    return {points, text, growth};
+};
+
+/**
+ * What the reader is told about measured times.
+ *
+ * @param {{slow: ?number, problem: ?Object}} measured of timePoints
+ * @param {?Object} growth of classifyTime
+ * @param {Object<string, string>} s strings
+ * @returns {string}
+ */
+export const timeText = ({slow, problem}, growth, s) => {
+    const parts = [];
+    if (!growth || growth.key === 'unclear') {
+        // After an error, more or bigger sizes would not help.
+        parts.push(...(problem ? [] : [growth ? s.cxunclear : s.cxunknown]));
+    } else {
+        parts.push(s.cxlooks.replace('{$a}', growth.key === 'on' ? s.cxlinear : s[`cx${growth.key}`]));
+    }
+    if (slow !== null) {
+        parts.push(s.cxslow.replace('{$a}', String(slow)));
+    }
+    if (problem) {
+        parts.push(s.cxerror.replace('{$a->n}', String(problem.n))
+            .replace('{$a->error}', () => s[`status_${problem.status}`] || s.status_error));
+    }
+    return parts.join(' ');
+};
+
+/**
+ * Measure the time of a program on the CodeLab runner.
+ *
+ * @param {Object} timed as in openComplexity
+ * @param {string} program
+ * @param {string} template
+ * @param {number[]} sizes
+ * @param {HTMLElement} status
+ * @param {Object<string, string>} s strings
+ * @returns {Promise<{points: Array, text: string, growth: ?Object, detail: string}>} detail: what the compiler or the
+ *     program wrote
+ */
+const timeRun = async(timed, program, template, sizes, status, s) => {
+    status.textContent = s.cxrunning;
+    let answer;
+    try {
+        answer = await Ajax.call([{methodname: 'tiny_codelab_measure', args: {
+            contextid: timed.contextid, lang: timed.lang, code: program, template, sizes,
+            files: timed.files().map(({name, text}) => ({name, text})), args: timed.args(),
+            compiler: timed.compiler || '', std: timed.std || '',
+        }}])[0];
+    } catch (e) {
+        answer = {status: 'error', message: e?.message || '', points: []};
+    }
+    if (answer.status !== 'ok') {
+        return {points: [], text: s[`status_${answer.status}`] || s.status_error, growth: null, detail: answer.message};
+    }
+    const measured = timePoints(answer.points);
+    const growth = classifyTime(measured.points);
+    return {points: measured.points, text: timeText(measured, growth, s), growth, detail: measured.problem?.message || ''};
+};
+
+/**
  * The complexity panel of an editor: sizes, the input template, Measure, Keep for comparison, the chart and the table.
  *
  * @param {HTMLElement} container where the panel is shown (emptied)
@@ -351,10 +515,14 @@ const countTable = (series, s) => {
  * @param {string} options.base address of the Pyodide files
  * @param {function(): string} options.code the program
  * @param {string} [options.template] input template to start with
+ * @param {?Object} [options.timed] measure the time on the CodeLab runner instead of counting lines in the browser:
+ *     {lang, contextid, compiler, std, files: function(): Array<{name: string, text: string}>, args: function(): string[]}
  * @param {function(): void} [options.onClose]
  * @returns {Promise<void>}
  */
-export const openComplexity = async(container, {base, code, template = DEFAULT_TEMPLATE, onClose = () => undefined}) => {
+export const openComplexity = async(container, {base = '', code, template = DEFAULT_TEMPLATE, timed = null,
+        onClose = () => undefined}) => {
+    const defaults = (timed ? TIME_SIZES : DEFAULT_SIZES).join(' ');
     const s = await loadComplexityStrings();
     container.replaceChildren();
     container.hidden = false;
@@ -365,7 +533,7 @@ export const openComplexity = async(container, {base, code, template = DEFAULT_T
     sizesLabel.htmlFor = `${id}_sizes`;
     const sizes = el('input', 'form-control form-control-sm tiny_codelab-cx-sizes');
     sizes.id = `${id}_sizes`;
-    sizes.value = DEFAULT_SIZES.join(' ');
+    sizes.value = defaults;
     const sizesWrap = el('div', 'd-flex flex-column');
     sizesWrap.append(sizesLabel, sizes);
     const inputLabel = el('label', 'mb-0 small', s.cxinput);
@@ -395,38 +563,39 @@ export const openComplexity = async(container, {base, code, template = DEFAULT_T
     status.setAttribute('role', 'status');
     const result = el('div', 'tiny_codelab-cx-result');
     container.append(title, form, status, result);
+    if (timed) {
+        sizes.classList.add('tiny_codelab-cx-manysizes');
+        form.after(el('div', 'form-text small mt-0 mb-2', s.cxtimehelp));
+    }
 
     let kept = null;
     let last = null;
     const show = () => {
         result.replaceChildren();
+        if (last.detail) {
+            result.append(el('pre', 'tiny_codelab-cx-detail', last.detail.slice(0, MAX_DETAIL)));
+        }
         const series = [{label: s.cxcurrent, points: last.points}];
         if (kept) {
             series.push({label: s.cxkept, points: kept});
         }
         if (series.some((x) => x.points.some((p) => p.steps !== null))) {
-            result.append(drawChart(series, s), countTable(series, s));
+            result.append(drawChart(series, s, timed && {growth: last.growth}), countTable(series, s, Boolean(timed)));
         }
     };
     measureButton.addEventListener('click', async() => {
-        const list = parseSizes(sizes.value);
+        const list = parseSizes(sizes.value, timed ? MAX_TIME_N : MAX_N);
         if (!list.length) {
-            sizes.value = DEFAULT_SIZES.join(' ');
+            sizes.value = defaults;
             return;
         }
         measureButton.disabled = true;
         keepButton.disabled = true;
         const program = code();
         try {
-            last = await measure((stdin) => countLines(base, program, stdin, MAX_LINES), input.value, list,
-                (n) => (status.textContent = s.cxmeasuring.replace('{$a}', String(n))));
-            const growth = classify(last.points);
-            let text = growth ? s.cxlooks.replace('{$a}', s[`cx${growth.key}`]) : s.cxunknown;
-            if (last.problem) {
-                const why = last.problem.status === 'toolong' ? s.cxtoolong : last.problem.message;
-                text += ' ' + s.cxerror.replace('{$a->n}', String(last.problem.n)).replace('{$a->error}', why);
-            }
-            status.textContent = text;
+            last = timed ? await timeRun(timed, program, input.value, list, status, s)
+                : await countRun(base, program, input.value, list, status, s);
+            status.textContent = last.text;
             show();
             keepButton.disabled = !last.points.some((p) => p.steps !== null);
         } finally {

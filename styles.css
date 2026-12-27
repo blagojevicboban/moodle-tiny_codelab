@@ -1155,6 +1155,19 @@ tr.tiny_codelab-mem-changed td {
     min-width: 12rem;
 }
 
+.tiny_codelab-cx-manysizes {
+    width: 30rem;
+    max-width: 100%;
+}
+
+.tiny_codelab-cx-detail {
+    max-height: 12rem;
+    margin: 0 0 .5rem;
+    overflow: auto;
+    font-size: .8125rem;
+    white-space: pre-wrap;
+}
+
 .tiny_codelab-cx-input {
     min-width: 14rem;
 }

@@ -33,6 +33,14 @@ $functions = [
         'loginrequired' => true,
         'capabilities' => 'tiny/codelab:run',
     ],
+    'tiny_codelab_measure' => [
+        'classname' => 'tiny_codelab\external\measure',
+        'description' => 'Measure the run time of a program for several sizes of its input on the CodeLab runner.',
+        'type' => 'write',
+        'ajax' => true,
+        'loginrequired' => true,
+        'capabilities' => 'tiny/codelab:run',
+    ],
     'tiny_codelab_ai_hint' => [
         'classname' => 'tiny_codelab\external\ai_hint',
         'description' => 'Ask the AI of the site to explain a compiler message or an error of a program.',

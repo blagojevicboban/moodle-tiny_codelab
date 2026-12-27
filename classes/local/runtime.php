@@ -58,7 +58,8 @@ class runtime {
      * Settings for JavaScript.
      *
      * @return array ['pyodide' => address of the Pyodide files ending with /, or '' when Python runs only on Jobe,
-     *     'interactive' => languages that run on the interactive server, 'theme' => default editor theme,
+     *     'interactive' => languages that run on the interactive server,
+     *     'measure' => languages whose run time the CodeLab runner measures (complexity chart), 'theme' => default editor theme,
      *     'flowchart' => whether a Python example can be drawn as a flowchart (tiny_algorithm),
      *     'aihints' => whether the reader can ask the AI to explain an error on this page]
      */
@@ -69,6 +70,7 @@ class runtime {
         return [
             'pyodide' => self::pyodide(),
             'interactive' => interactive::languages(),
+            'measure' => languages::measurable(),
             'theme' => $theme !== '' ? $theme : 'auto',
             'flowchart' => self::flowchart(),
             'aihints' => ai_hint::available($context),

@@ -124,6 +124,24 @@ class languages {
     }
 
     /**
+     * Languages whose run time the CodeLab runner of this site can measure for several sizes of the input (runner 0.40.0).
+     *
+     * @return string[]
+     */
+    public static function measurable(): array {
+        if (interactive::url() === '') {
+            return [];
+        }
+        // Asked of the runner itself: on a site that grades on Jobe, server() is Jobe's.
+        $info = self::server(new runner_client());
+        if (!$info['ok'] || empty($info['measure'])) {
+            return [];
+        }
+        $can = array_diff(array_keys($info['versions']), ['mysql'], interactive::GRADED);
+        return array_values(array_intersect(self::enabled(), $can));
+    }
+
+    /**
      * Every language of CodeLab: those of Jobe, then those that run only on the interactive server (SQL).
      *
      * @return string[]
