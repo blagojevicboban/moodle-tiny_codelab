@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Condición del punto de interrupción';
 $string['bpcondition_active'] = 'Condición: {$a} (clic derecho o Mayús+clic para editar)';
 $string['bpcondition_hint'] = 'Punto de interrupción (clic derecho o Mayús+clic para añadir una condición)';
 $string['bpcondition_placeholder'] = 'ej. i == 5';
+$string['bphits'] = 'Desde la pasada';
+$string['bphits_active'] = 'desde la pasada {$a}';
 $string['browserpython'] = 'Python en el navegador';
 $string['browserpython_desc'] = 'Los programas Python de los ejemplos se ejecutan en el navegador del lector (Pyodide): input() pide la entrada mientras el programa se ejecuta, y Paso muestra el programa línea a línea con sus variables. Las calificaciones de los cuestionarios siguen viniendo del servidor de ejecución y calificación. Necesita un navegador con JavaScript Promise Integration (Chrome, Edge 137+); los demás navegadores ejecutan los programas en ese servidor.';
 $string['button'] = 'CodeLab';

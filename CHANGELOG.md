@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.56.0 (2026-12-27)
+
+- Breakpoints can wait for a pass: right-click or Shift+click left of a line number, From pass 5. The program stops there
+  the fifth time and every time after it. With a condition, only the passes where it holds count.
+- It works for Python in the browser, and for C, C++, C#, Java, JavaScript and TypeScript with the CodeLab runner 0.38. An
+  older runner stops at every pass.
+- Two new strings in all 29 languages.
+
 ## 1.55.0 (2026-12-27)
 
 - Images a program makes: PNG and SVG files in the working folder are shown under the console after Run and Step, with a

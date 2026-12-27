@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Pogoj prekinitvene točke';
 $string['bpcondition_active'] = 'Pogoj: {$a} (desni klik ali Shift+klik za urejanje)';
 $string['bpcondition_hint'] = 'Prekinitvena točka (desni klik ali Shift+klik za pogoj)';
 $string['bpcondition_placeholder'] = 'npr. i == 5';
+$string['bphits'] = 'Od prehoda';
+$string['bphits_active'] = 'od prehoda {$a}';
 $string['browserpython'] = 'Python v brskalniku';
 $string['browserpython_desc'] = 'Programi Python v primerih se izvajajo v bralčevem brskalniku (Pyodide): input() zahteva vnos med izvajanjem programa, Korak pa prikaže program vrstico za vrstico z njegovimi spremenljivkami. Ocene v kvizih še vedno daje strežnik za izvajanje in ocenjevanje. Potreben je brskalnik z JavaScript Promise Integration (Chrome, Edge 137+); drugi brskalniki izvajajo programe na tem strežniku.';
 $string['button'] = 'CodeLab';

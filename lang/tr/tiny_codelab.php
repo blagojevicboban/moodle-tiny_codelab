@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Kesme noktası koşulu';
 $string['bpcondition_active'] = 'Koşul: {$a} (düzenlemek için sağ tık veya Shift+tık)';
 $string['bpcondition_hint'] = 'Kesme noktası (koşul eklemek için sağ tık veya Shift+tık)';
 $string['bpcondition_placeholder'] = 'örn. i == 5';
+$string['bphits'] = 'Şu geçişten itibaren';
+$string['bphits_active'] = '{$a}. geçişten itibaren';
 $string['browserpython'] = 'Tarayıcıda Python';
 $string['browserpython_desc'] = 'Örneklerdeki Python programları okuyucunun tarayıcısında (Pyodide) çalışır: program çalışırken input() girdi ister ve Adım adım özelliği programı değişkenleriyle birlikte satır satır gösterir. Sınav notları yine çalıştırma ve değerlendirme sunucusundan gelir. JavaScript Promise Integration destekli bir tarayıcı gerekir (Chrome, Edge 137+); diğer tarayıcılar programları sunucuda çalıştırır.';
 $string['button'] = 'CodeLab';

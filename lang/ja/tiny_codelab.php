@@ -50,6 +50,8 @@ $string['bpcondition'] = 'ブレークポイント条件';
 $string['bpcondition_active'] = '条件: {$a}（右クリックまたはShift+クリックで編集）';
 $string['bpcondition_hint'] = 'ブレークポイント（右クリックまたはShift+クリックで条件を追加）';
 $string['bpcondition_placeholder'] = '例: i == 5';
+$string['bphits'] = '停止を始める回数';
+$string['bphits_active'] = '{$a} 回目の通過から';
 $string['browserpython'] = 'ブラウザ内でのPython実行';
 $string['browserpython_desc'] = 'サンプルのPythonプログラムを閲覧者のブラウザ内（Pyodide）で実行します。input()は実行中に入力を求め、ステップ実行では変数の値とともに1行ずつ確認できます。小テストの採点は引き続き実行・採点用サーバーで行われます。JavaScript Promise Integration対応ブラウザ（Chrome、Edge 137+）が必要で、それ以外のブラウザではサーバー上で実行されます。';
 $string['button'] = 'CodeLab';

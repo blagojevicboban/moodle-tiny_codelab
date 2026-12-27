@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Условие точки останова';
 $string['bpcondition_active'] = 'Условие: {$a} (правый клик или Shift+клик для изменения)';
 $string['bpcondition_hint'] = 'Точка останова (правый клик или Shift+клик для условия)';
 $string['bpcondition_placeholder'] = 'напр. i == 5';
+$string['bphits'] = 'С прохода';
+$string['bphits_active'] = 'с прохода {$a}';
 $string['browserpython'] = 'Python в браузере';
 $string['browserpython_desc'] = 'Программы на Python в примерах выполняются в браузере читателя (Pyodide): input() запрашивает ввод во время работы программы, а режим «Шаг» показывает выполнение построчно вместе со значениями переменных. Оценка вопросов в тестах по-прежнему выполняется на сервере запуска и проверки. Требуется браузер с поддержкой JavaScript Promise Integration (Chrome, Edge 137+); в остальных браузерах программы выполняются на сервере.';
 $string['button'] = 'CodeLab';

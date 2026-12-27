@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Uslov tačke prekida';
 $string['bpcondition_active'] = 'Uslov: {$a} (desni klik ili Shift+klik za izmenu)';
 $string['bpcondition_hint'] = 'Tačka prekida (desni klik ili Shift+klik za uslov)';
 $string['bpcondition_placeholder'] = 'npr. i == 5';
+$string['bphits'] = 'Od prolaza';
+$string['bphits_active'] = 'od prolaza {$a}';
 $string['browserpython'] = 'Python u pregledaču';
 $string['browserpython_desc'] = 'Python programi primera izvršavaju se u pregledaču čitaoca (Pyodide): input() traži ulaz dok program radi, a Korak prikazuje program red po red sa promenljivim. Ocene u kvizu i dalje daje server za izvršavanje i ocenjivanje. Potreban je pregledač sa JavaScript Promise Integration (Chrome, Edge 137+); ostali pregledači izvršavaju programe na tom serveru.';
 $string['button'] = 'CodeLab';

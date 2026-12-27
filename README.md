@@ -212,6 +212,7 @@ from a template (`{n}`, `{random}`, `{sorted}`, `{reversed}`), the lines it runs
 n, n log n and n², and the growth is named. **Keep for comparison** puts a second version on the same chart.
 
 A click left of a line number sets or removes a **breakpoint** (a red dot); Run then stops there, also without Step.
+A right-click or Shift+click there sets a condition (`i == 5`) and the pass from which the program stops.
 
 The editor can also mark **one line** (option `markLine`, used by the Find the bug question of qtype_codelab): a click left of
 the line numbers marks the line and a second click removes the mark; on a touch screen a tap on a line number does it, and

@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Voorwaarde van onderbrekingspunt';
 $string['bpcondition_active'] = 'Voorwaarde: {$a} (rechtermuisklik of Shift+klik om te bewerken)';
 $string['bpcondition_hint'] = 'Onderbrekingspunt (rechtermuisklik of Shift+klik voor een voorwaarde)';
 $string['bpcondition_placeholder'] = 'bijv. i == 5';
+$string['bphits'] = 'Vanaf keer';
+$string['bphits_active'] = 'vanaf keer {$a}';
 $string['browserpython'] = 'Python in de browser';
 $string['browserpython_desc'] = 'Python-programma\'s in voorbeelden worden uitgevoerd in de browser van de lezer (Pyodide): input() vraagt om invoer terwijl het programma draait, en Stappen toont het programma regel voor regel met de variabelen. Cijfers in toetsen komen nog steeds van de server voor uitvoeren en beoordelen. Vereist een browser met JavaScript Promise Integration (Chrome, Edge 137+); andere browsers voeren de programma\'s op die server uit.';
 $string['button'] = 'CodeLab';

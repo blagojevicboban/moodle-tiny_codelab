@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Kushti i pikës së ndërprerjes';
 $string['bpcondition_active'] = 'Kushti: {$a} (klik i djathtë ose Shift+klik për ta ndryshuar)';
 $string['bpcondition_hint'] = 'Pikë ndërprerjeje (klik i djathtë ose Shift+klik për kusht)';
 $string['bpcondition_placeholder'] = 'p.sh. i == 5';
+$string['bphits'] = 'Nga kalimi';
+$string['bphits_active'] = 'nga kalimi {$a}';
 $string['browserpython'] = 'Python në shfletues';
 $string['browserpython_desc'] = 'Programet Python të shembujve ekzekutohen në shfletuesin e lexuesit (Pyodide): input() kërkon të dhënat hyrëse ndërsa programi ekzekutohet, dhe Hapi tregon programin rresht pas rreshti me variablat e tij. Notat e kuizeve vijnë ende nga serveri për ekzekutim dhe vlerësim. Kërkon një shfletues me JavaScript Promise Integration (Chrome, Edge 137+); shfletuesit e tjerë i ekzekutojnë programet në atë server.';
 $string['button'] = 'CodeLab';

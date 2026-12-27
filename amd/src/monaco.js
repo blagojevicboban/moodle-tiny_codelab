@@ -139,6 +139,24 @@ const NO_ASSIST = {
  * @property {HTMLIFrameElement} frame
  */
 
+/** Largest pass a breakpoint can wait for (the same as in the CodeLab runner). */
+const MAX_HITS = 1000000;
+
+/**
+ * What a breakpoint waits for, cleaned.
+ *
+ * @param {unknown} condition
+ * @param {unknown} hits the pass from which the program stops
+ * @returns {{condition: string, hits: number}} hits is 1 for every pass
+ */
+export const breakpointRule = (condition, hits) => {
+    const number = Math.floor(Number(hits));
+    return {
+        condition: typeof condition === 'string' ? condition.trim().slice(0, 200) : '',
+        hits: number >= 1 ? Math.min(number, MAX_HITS) : 1,
+    };
+};
+
 /**
  * Attach click, Shift+click and right-click breakpoint handling (including conditional breakpoints) to a Monaco editor.
  *
@@ -146,20 +164,25 @@ const NO_ASSIST = {
  * @param {Object} monaco Monaco API
  * @param {Window} win iframe window
  * @param {boolean} enabled whether interactive breakpoints are enabled
- * @returns {{get: function(): Array<number|{line: number, condition: string}>,
- *            onChange: function(function(Array<number|{line: number, condition: string}>): void): void,
- *            setCondition: function(number, string): void,
+ * @returns {{get: function(): Array<number|{line: number, condition?: string, hits?: number}>,
+ *            onChange: function(function(Array<number|{line: number, condition?: string, hits?: number}>): void): void,
+ *            setCondition: function(number, string, number=): void,
  *            close: function(): void}}
  */
 const attachBreakpoints = (editor, monaco, win, enabled) => {
     const collection = editor.createDecorationsCollection();
     const listeners = [];
-    const conditions = new Map();
+    // Breakpoints that do not stop at every pass: decoration -> breakpointRule.
+    const rules = new Map();
+    const always = breakpointRule('', 1);
+    const special = (rule) => rule.condition !== '' || rule.hits > 1;
     let labels = {
         condition: 'Condition',
         active: 'Condition: {$a}',
         hint: 'Breakpoint',
         placeholder: 'i == 5',
+        hits: 'From pass',
+        hitsActive: 'from pass {$a}',
         ok: 'OK',
         cancel: 'Cancel',
     };
@@ -181,24 +204,32 @@ const attachBreakpoints = (editor, monaco, win, enabled) => {
         for (const id of (collection._decorationIds || [])) {
             const range = model.getDecorationRange(id);
             if (range) {
-                byLine.set(range.startLineNumber, conditions.get(id) || '');
+                byLine.set(range.startLineNumber, rules.get(id) || always);
             }
         }
         return [...byLine.entries()].sort((a, b) => a[0] - b[0]);
     };
 
-    const exportList = () => currentEntries().map(([line, cond]) => (cond ? {line, condition: cond} : line));
+    const exportList = () => currentEntries().map(([line, rule]) => (special(rule) ? {
+        line,
+        ...(rule.condition ? {condition: rule.condition} : {}),
+        ...(rule.hits > 1 ? {hits: rule.hits} : {}),
+    } : line));
+
+    // What the dot says on hover: the condition, the pass or both.
+    const describe = (rule) => labels.active.replace('{$a}', [rule.condition,
+        rule.hits > 1 ? labels.hitsActive.replace('{$a}', rule.hits) : ''].filter(Boolean).join(', '));
 
     const applyEntries = (entries, notify = true) => {
-        conditions.clear();
-        const specs = entries.map(([line, cond]) => ({
+        rules.clear();
+        const specs = entries.map(([line, rule]) => ({
             range: new monaco.Range(line, 1, line, 1),
             options: {
                 isWholeLine: false,
-                glyphMarginClassName: cond ? 'codelab-breakpoint-cond' : 'codelab-breakpoint',
-                overviewRuler: {color: cond ? '#e67e22' : '#d9534f', position: monaco.editor.OverviewRulerLane.Left},
+                glyphMarginClassName: special(rule) ? 'codelab-breakpoint-cond' : 'codelab-breakpoint',
+                overviewRuler: {color: special(rule) ? '#e67e22' : '#d9534f', position: monaco.editor.OverviewRulerLane.Left},
                 glyphMarginHoverMessage: {
-                    value: cond ? labels.active.replace('{$a}', cond) : labels.hint,
+                    value: special(rule) ? describe(rule) : labels.hint,
                 },
                 stickiness: 1,
             },
@@ -206,9 +237,7 @@ const attachBreakpoints = (editor, monaco, win, enabled) => {
         const ids = collection.set(specs);
         if (Array.isArray(ids)) {
             ids.forEach((id, i) => {
-                if (entries[i][1]) {
-                    conditions.set(id, entries[i][1]);
-                }
+                rules.set(id, entries[i][1]);
             });
         }
         if (notify) {
@@ -221,34 +250,39 @@ const attachBreakpoints = (editor, monaco, win, enabled) => {
         const map = new Map();
         for (const item of (list || [])) {
             if (typeof item === 'number' && Number.isInteger(item) && item > 0) {
-                map.set(item, '');
+                map.set(item, always);
             } else if (item && typeof item === 'object' && Number.isInteger(item.line) && item.line > 0) {
-                map.set(item.line, typeof item.condition === 'string' ? item.condition.trim().slice(0, 200) : '');
+                map.set(item.line, breakpointRule(item.condition, item.hits));
             }
         }
         applyEntries([...map.entries()].sort((a, b) => a[0] - b[0]), notify);
     };
 
-    const setCondition = (line, raw) => {
-        const cond = (raw || '').trim().slice(0, 200);
+    const setCondition = (line, condition, hits = 1) => {
         const map = new Map(currentEntries());
-        map.set(line, cond);
+        map.set(line, breakpointRule(condition, hits));
         applyEntries([...map.entries()].sort((a, b) => a[0] - b[0]));
     };
 
     const openPopover = (line, clientY) => {
         closePopover();
-        const existing = new Map(currentEntries()).get(line) || '';
+        const existing = new Map(currentEntries()).get(line) || always;
         const doc = win.document;
         const pop = doc.createElement('div');
         pop.className = 'codelab-bp-pop';
         pop.style.left = '28px';
-        pop.style.top = `${Math.max(4, Math.min(clientY - 12, win.innerHeight - 36))}px`;
         const input = doc.createElement('input');
         input.type = 'text';
-        input.value = existing;
+        input.value = existing.condition;
         input.placeholder = labels.placeholder;
         input.setAttribute('aria-label', labels.condition);
+        const passes = doc.createElement('label');
+        const hits = doc.createElement('input');
+        hits.type = 'number';
+        hits.min = 1;
+        hits.max = MAX_HITS;
+        hits.value = existing.hits;
+        passes.append(`${labels.hits} `, hits);
         const okBtn = doc.createElement('button');
         okBtn.type = 'button';
         okBtn.setAttribute('data-ok', '');
@@ -257,7 +291,7 @@ const attachBreakpoints = (editor, monaco, win, enabled) => {
         cancelBtn.type = 'button';
         cancelBtn.textContent = labels.cancel;
         const commit = () => {
-            setCondition(line, input.value);
+            setCondition(line, input.value, hits.value);
             closePopover();
             editor.focus();
         };
@@ -266,8 +300,8 @@ const attachBreakpoints = (editor, monaco, win, enabled) => {
             closePopover();
             editor.focus();
         });
-        input.addEventListener('keydown', (ev) => {
-            if (ev.key === 'Enter') {
+        pop.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') {
                 ev.preventDefault();
                 commit();
             } else if (ev.key === 'Escape') {
@@ -276,8 +310,10 @@ const attachBreakpoints = (editor, monaco, win, enabled) => {
                 editor.focus();
             }
         });
-        pop.append(input, okBtn, cancelBtn);
+        pop.append(input, passes, okBtn, cancelBtn);
         doc.body.append(pop);
+        // Two rows high in a narrow editor.
+        pop.style.top = `${Math.max(4, Math.min(clientY - 12, win.innerHeight - pop.offsetHeight - 4))}px`;
         popover = pop;
         input.focus();
         input.select();
@@ -289,6 +325,8 @@ const attachBreakpoints = (editor, monaco, win, enabled) => {
             {key: 'bpcondition_active', component},
             {key: 'bpcondition_hint', component},
             {key: 'bpcondition_placeholder', component},
+            {key: 'bphits', component},
+            {key: 'bphits_active', component},
             {key: 'ok', component: 'core'},
             {key: 'cancel', component: 'core'},
         ]).then((vals) => {
@@ -297,8 +335,10 @@ const attachBreakpoints = (editor, monaco, win, enabled) => {
                 active: vals[1],
                 hint: vals[2],
                 placeholder: vals[3],
-                ok: vals[4],
-                cancel: vals[5],
+                hits: vals[4],
+                hitsActive: vals[5],
+                ok: vals[6],
+                cancel: vals[7],
             };
             return labels;
         }).catch(() => null);
@@ -320,7 +360,7 @@ const attachBreakpoints = (editor, monaco, win, enabled) => {
             if (map.has(line)) {
                 map.delete(line);
             } else {
-                map.set(line, '');
+                map.set(line, always);
             }
             applyEntries([...map.entries()].sort((a, b) => a[0] - b[0]));
         });

@@ -201,10 +201,10 @@ const HARNESS = [
     '        stop = False',
     '        if cond is not None:',
     '            if cond == "":',
-    '                stop = True',
+    '                stop = c.breakpointPass(frame.f_lineno)',
     '            else:',
     '                try:',
-    '                    stop = bool(eval(cond, frame.f_globals, frame.f_locals))',
+    '                    stop = bool(eval(cond, frame.f_globals, frame.f_locals)) and c.breakpointPass(frame.f_lineno)',
     '                except Exception:',
     '                    stop = False',
     '        depth = 0',
@@ -366,13 +366,19 @@ const postFiles = () => {
 // breakpoints).
 let breakpoints = new Map();
 let watches = [];
-const setBreakpointMap = (list) => {
+// Line -> {condition, hits, count}: stops from the pass hits on. A breakpoint that did not change keeps its count.
+const setBreakpointMap = (list, restart = false) => {
+    const before = restart ? new Map() : breakpoints;
     breakpoints = new Map();
     for (const item of (list || [])) {
         if (typeof item === 'number' && Number.isInteger(item) && item > 0) {
-            breakpoints.set(item, '');
+            breakpoints.set(item, {condition: '', hits: 1, count: 0});
         } else if (item && typeof item === 'object' && Number.isInteger(item.line) && item.line > 0) {
-            breakpoints.set(item.line, typeof item.condition === 'string' ? item.condition.trim() : '');
+            const condition = typeof item.condition === 'string' ? item.condition.trim() : '';
+            const hits = Number.isInteger(item.hits) && item.hits > 1 ? item.hits : 1;
+            const old = before.get(item.line);
+            const same = old && old.condition === condition && old.hits === hits;
+            breakpoints.set(item.line, {condition, hits, count: same ? old.count : 0});
         }
     }
 };
@@ -401,7 +407,11 @@ self.codelab = {
     mode: 'continue',
     refDepth: 0,
     isBreakpoint: (line) => breakpoints.has(line),
-    breakpointCondition: (line) => (breakpoints.has(line) ? breakpoints.get(line) : null),
+    breakpointCondition: (line) => (breakpoints.has(line) ? breakpoints.get(line).condition : null),
+    breakpointPass: (line) => {
+        const bp = breakpoints.get(line);
+        return ++bp.count >= bp.hits;
+    },
     getWatches: () => watches,
     readLine: () => new Promise((resolve) => {
         pendingLine = resolve;
@@ -542,7 +552,7 @@ onmessage = async(e) => {
                     // The import then fails in the program with its own error.
                 }
             }
-            setBreakpointMap(m.breakpoints);
+            setBreakpointMap(m.breakpoints, true);
             setWatchList(m.watches);
             self.codelab.mode = m.step ? 'step' : 'continue';
             pyodide.globals.set('__codelab_code', m.code);

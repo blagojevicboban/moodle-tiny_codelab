@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Condiție punct de oprire';
 $string['bpcondition_active'] = 'Condiție: {$a} (clic dreapta sau Shift+clic pentru editare)';
 $string['bpcondition_hint'] = 'Punct de oprire (clic dreapta sau Shift+clic pentru condiție)';
 $string['bpcondition_placeholder'] = 'ex. i == 5';
+$string['bphits'] = 'De la trecerea';
+$string['bphits_active'] = 'de la trecerea {$a}';
 $string['browserpython'] = 'Python în browser';
 $string['browserpython_desc'] = 'Programele Python din exemple rulează în browserul cititorului (Pyodide): input() cere datele de intrare în timp ce programul rulează, iar Pas afișează programul linie cu linie împreună cu variabilele sale. Notele din teste provin în continuare de la serverul pentru rulare și notare. Necesită un browser cu JavaScript Promise Integration (Chrome, Edge 137+); alte browsere rulează programele pe acel server.';
 $string['button'] = 'CodeLab';

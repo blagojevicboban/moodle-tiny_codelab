@@ -50,6 +50,8 @@ $string['bpcondition'] = 'شرط نقطة التوقف';
 $string['bpcondition_active'] = 'الشرط: {$a} (انقر بزر الفأرة الأيمن أو Shift+نقر للتعديل)';
 $string['bpcondition_hint'] = 'نقطة توقف (انقر بزر الفأرة الأيمن أو Shift+نقر لإضافة شرط)';
 $string['bpcondition_placeholder'] = 'مثال: i == 5';
+$string['bphits'] = 'من المرور';
+$string['bphits_active'] = 'من المرور {$a}';
 $string['browserpython'] = 'Python في المتصفح';
 $string['browserpython_desc'] = 'تُشغَّل برامج Python في الأمثلة داخل متصفح القارئ (Pyodide): تطلب الدالة input() الإدخال أثناء عمل البرنامج، ويعرض زر «خطوة» البرنامج سطراً بسطر مع متغيراته. وتظل درجات الاختبارات تأتي من خادم التشغيل والتقييم. يتطلب متصفحاً يدعم JavaScript Promise Integration (Chrome وEdge 137+)؛ أما المتصفحات الأخرى فتُشغّل البرامج على ذلك الخادم.';
 $string['button'] = 'CodeLab';

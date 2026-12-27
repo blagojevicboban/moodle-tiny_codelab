@@ -50,6 +50,8 @@ $string['bpcondition'] = '중단점 조건';
 $string['bpcondition_active'] = '조건: {$a} (우클릭 또는 Shift+클릭으로 편집)';
 $string['bpcondition_hint'] = '중단점 (우클릭 또는 Shift+클릭으로 조건 추가)';
 $string['bpcondition_placeholder'] = '예: i == 5';
+$string['bphits'] = '중단 시작 횟수';
+$string['bphits_active'] = '{$a}번째 통과부터';
 $string['browserpython'] = '브라우저에서 Python 실행';
 $string['browserpython_desc'] = '예제의 Python 프로그램이 사용자의 브라우저(Pyodide)에서 실행됩니다. 실행 중에 input()으로 입력을 받을 수 있으며, 단계 실행으로 변수와 함께 한 줄씩 확인할 수 있습니다. 퀴즈 채점은 여전히 실행 및 채점 서버에서 이루어집니다. JavaScript Promise Integration을 지원하는 브라우저(Chrome, Edge 137 이상)가 필요하며, 다른 브라우저에서는 서버에서 실행됩니다.';
 $string['button'] = 'CodeLab';

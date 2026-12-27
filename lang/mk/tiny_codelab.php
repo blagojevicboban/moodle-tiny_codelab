@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Услов за точка на прекин';
 $string['bpcondition_active'] = 'Услов: {$a} (десен клик или Shift+клик за уредување)';
 $string['bpcondition_hint'] = 'Точка на прекин (десен клик или Shift+клик за услов)';
 $string['bpcondition_placeholder'] = 'на пр. i == 5';
+$string['bphits'] = 'Од минување';
+$string['bphits_active'] = 'од минување {$a}';
 $string['browserpython'] = 'Python во прелистувачот';
 $string['browserpython_desc'] = 'Python програмите од примерите се извршуваат во прелистувачот на читателот (Pyodide): input() бара влез додека програмата работи, а Чекор ја прикажува програмата ред по ред со нејзините променливи. Оценките во квизовите и понатаму ги дава серверот за извршување и оценување. Потребен е прелистувач со JavaScript Promise Integration (Chrome, Edge 137+); другите прелистувачи ги извршуваат програмите на тој сервер.';
 $string['button'] = 'CodeLab';

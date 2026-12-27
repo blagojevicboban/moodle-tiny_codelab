@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Условие на точката на прекъсв
 $string['bpcondition_active'] = 'Условие: {$a} (десен клик или Shift+клик за редакция)';
 $string['bpcondition_hint'] = 'Точка на прекъсване (десен клик или Shift+клик за условие)';
 $string['bpcondition_placeholder'] = 'напр. i == 5';
+$string['bphits'] = 'От преминаване';
+$string['bphits_active'] = 'от преминаване {$a}';
 $string['browserpython'] = 'Python в браузъра';
 $string['browserpython_desc'] = 'Програмите на Python в примерите се изпълняват в браузъра на читателя (Pyodide): input() пита за входни данни по време на изпълнението, а Стъпка показва програмата ред по ред с променливите ѝ. Оценките от тестовете все така идват от сървъра за изпълнение и оценяване. Изисква браузър с JavaScript Promise Integration (Chrome, Edge 137+); другите браузъри изпълняват програмите на този сървър.';
 $string['button'] = 'CodeLab';

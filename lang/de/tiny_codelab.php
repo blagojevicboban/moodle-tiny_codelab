@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Haltepunkt-Bedingung';
 $string['bpcondition_active'] = 'Bedingung: {$a} (Rechtsklick oder Shift+Klick zum Bearbeiten)';
 $string['bpcondition_hint'] = 'Haltepunkt (Rechtsklick oder Shift+Klick für eine Bedingung)';
 $string['bpcondition_placeholder'] = 'z. B. i == 5';
+$string['bphits'] = 'Ab Durchlauf';
+$string['bphits_active'] = 'ab Durchlauf {$a}';
 $string['browserpython'] = 'Python im Browser';
 $string['browserpython_desc'] = 'Python-Programme von Beispielen laufen im Browser des Lesers (Pyodide): input() fragt während der Ausführung nach der Eingabe, und Schritt zeigt das Programm Zeile für Zeile mit seinen Variablen. Bewertungen in Tests kommen weiterhin vom Server zum Ausführen und Bewerten. Benötigt einen Browser mit JavaScript Promise Integration (Chrome, Edge 137+); andere Browser führen die Programme auf diesem Server aus.';
 $string['button'] = 'CodeLab';

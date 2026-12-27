@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Warunek punktu przerwania';
 $string['bpcondition_active'] = 'Warunek: {$a} (prawy przycisk lub Shift+klik, aby edytować)';
 $string['bpcondition_hint'] = 'Punkt przerwania (prawy przycisk lub Shift+klik, aby dodać warunek)';
 $string['bpcondition_placeholder'] = 'np. i == 5';
+$string['bphits'] = 'Od przejścia';
+$string['bphits_active'] = 'od przejścia {$a}';
 $string['browserpython'] = 'Python w przeglądarce';
 $string['browserpython_desc'] = 'Programy Python w przykładach działają w przeglądarce czytelnika (Pyodide): input() pyta o dane w trakcie działania programu, a Krok pokazuje program wiersz po wierszu z jego zmiennymi. Oceny w quizach nadal pochodzą z serwera uruchamiania i oceniania. Wymaga przeglądarki z JavaScript Promise Integration (Chrome, Edge 137+); inne przeglądarki uruchamiają programy na tym serwerze.';
 $string['button'] = 'CodeLab';

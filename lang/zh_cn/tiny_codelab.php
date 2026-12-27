@@ -50,6 +50,8 @@ $string['bpcondition'] = '断点条件';
 $string['bpcondition_active'] = '条件：{$a}（右键或 Shift+点击编辑）';
 $string['bpcondition_hint'] = '断点（右键或 Shift+点击添加条件）';
 $string['bpcondition_placeholder'] = '例如 i == 5';
+$string['bphits'] = '从第几次经过起';
+$string['bphits_active'] = '从第 {$a} 次经过起';
 $string['browserpython'] = '浏览器内运行 Python';
 $string['browserpython_desc'] = '示例中的 Python 程序在读者浏览器中运行（Pyodide）：运行期间调用 input() 会实时请求输入，单步执行可逐行显示程序及变量值。测验评分仍由运行与评分服务器完成。需要支持 JavaScript Promise Integration 的浏览器（Chrome、Edge 137+）；其他浏览器将在该服务器上运行程序。';
 $string['button'] = 'CodeLab';

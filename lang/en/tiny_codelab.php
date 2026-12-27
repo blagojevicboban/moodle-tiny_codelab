@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Breakpoint condition';
 $string['bpcondition_active'] = 'Condition: {$a} (right-click or Shift+click to edit)';
 $string['bpcondition_hint'] = 'Breakpoint (right-click or Shift+click to add a condition)';
 $string['bpcondition_placeholder'] = 'e.g. i == 5';
+$string['bphits'] = 'From pass';
+$string['bphits_active'] = 'from pass {$a}';
 $string['browserpython'] = 'Python in the browser';
 $string['browserpython_desc'] = 'Python programs of examples run in the reader\'s browser (Pyodide): input() asks for the input while the program runs, and Step shows the program line by line with its variables. Quiz grades still come from the server for running and grading. Needs a browser with JavaScript Promise Integration (Chrome, Edge 137+); other browsers run the programs on that server.';
 $string['button'] = 'CodeLab';

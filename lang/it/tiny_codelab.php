@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Condizione del breakpoint';
 $string['bpcondition_active'] = 'Condizione: {$a} (clic destro o Maiusc+clic per modificare)';
 $string['bpcondition_hint'] = 'Breakpoint (clic destro o Maiusc+clic per aggiungere una condizione)';
 $string['bpcondition_placeholder'] = 'es. i == 5';
+$string['bphits'] = 'Dal passaggio';
+$string['bphits_active'] = 'dal passaggio {$a}';
 $string['browserpython'] = 'Python nel browser';
 $string['browserpython_desc'] = 'I programmi Python degli esempi vengono eseguiti nel browser del lettore (Pyodide): input() chiede l\'input mentre il programma è in esecuzione, e Passo mostra il programma riga per riga con le sue variabili. I voti dei quiz vengono sempre dal server di esecuzione e valutazione. Richiede un browser con JavaScript Promise Integration (Chrome, Edge 137+); gli altri browser eseguono i programmi su quel server.';
 $string['button'] = 'CodeLab';

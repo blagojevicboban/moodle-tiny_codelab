@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Condition du point d\'arrêt';
 $string['bpcondition_active'] = 'Condition : {$a} (clic droit ou Maj+clic pour modifier)';
 $string['bpcondition_hint'] = 'Point d\'arrêt (clic droit ou Maj+clic pour ajouter une condition)';
 $string['bpcondition_placeholder'] = 'ex. i == 5';
+$string['bphits'] = 'À partir du passage';
+$string['bphits_active'] = 'à partir du passage {$a}';
 $string['browserpython'] = 'Python dans le navigateur';
 $string['browserpython_desc'] = 'Les programmes Python des exemples s\'exécutent dans le navigateur du lecteur (Pyodide) : input() demande l\'entrée pendant l\'exécution, et Pas à pas montre le programme ligne par ligne avec ses variables. Les notes des tests viennent toujours du serveur d\'exécution et d\'évaluation. Nécessite un navigateur avec JavaScript Promise Integration (Chrome, Edge 137+) ; les autres navigateurs exécutent les programmes sur ce serveur.';
 $string['button'] = 'CodeLab';

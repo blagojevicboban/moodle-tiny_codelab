@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Töréspont feltétele';
 $string['bpcondition_active'] = 'Feltétel: {$a} (jobb kattintás vagy Shift+kattintás a szerkesztéshez)';
 $string['bpcondition_hint'] = 'Töréspont (jobb kattintás vagy Shift+kattintás feltételhez)';
 $string['bpcondition_placeholder'] = 'pl. i == 5';
+$string['bphits'] = 'Ettől az áthaladástól';
+$string['bphits_active'] = 'a(z) {$a}. áthaladástól';
 $string['browserpython'] = 'Python a böngészőben';
 $string['browserpython_desc'] = 'A példák Python-programjai az olvasó böngészőjében futnak (Pyodide): az input() futás közben kéri be a bemenetet, a Léptetés pedig soronként mutatja a programot a változóival együtt. A kvízek értékelése továbbra is a futtató és értékelő szerverről érkezik. JavaScript Promise Integration támogatással rendelkező böngésző szükséges hozzá (Chrome, Edge 137+); más böngészőkben a programok a szerveren futnak.';
 $string['button'] = 'CodeLab';

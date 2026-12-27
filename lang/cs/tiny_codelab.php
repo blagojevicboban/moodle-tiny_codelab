@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Podmínka bodu přerušení';
 $string['bpcondition_active'] = 'Podmínka: {$a} (pravý klik nebo Shift+klik pro úpravu)';
 $string['bpcondition_hint'] = 'Bod přerušení (pravý klik nebo Shift+klik pro přidání podmínky)';
 $string['bpcondition_placeholder'] = 'např. i == 5';
+$string['bphits'] = 'Od průchodu';
+$string['bphits_active'] = 'od průchodu {$a}';
 $string['browserpython'] = 'Python v prohlížeči';
 $string['browserpython_desc'] = 'Programy v Pythonu v příkladech běží v prohlížeči čtenáře (Pyodide): input() žádá o vstup během běhu programu a Krok ukazuje program řádek po řádku s jeho proměnnými. Známky v testech dál dává server pro spouštění a hodnocení. Vyžaduje prohlížeč s JavaScript Promise Integration (Chrome, Edge 137+); ostatní prohlížeče spouštějí programy na tomto serveru.';
 $string['button'] = 'CodeLab';

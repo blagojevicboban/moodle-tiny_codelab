@@ -50,6 +50,8 @@ $string['bpcondition'] = 'Condição do ponto de interrupção';
 $string['bpcondition_active'] = 'Condição: {$a} (clique direito ou Shift+clique para editar)';
 $string['bpcondition_hint'] = 'Ponto de interrupção (clique direito ou Shift+clique para adicionar condição)';
 $string['bpcondition_placeholder'] = 'ex. i == 5';
+$string['bphits'] = 'A partir da passagem';
+$string['bphits_active'] = 'a partir da passagem {$a}';
 $string['browserpython'] = 'Python no navegador';
 $string['browserpython_desc'] = 'Os programas Python dos exemplos correm no navegador do leitor (Pyodide): input() pede a entrada enquanto o programa corre, e Passo mostra o programa linha a linha com as suas variáveis. As notas dos testes continuam a vir do servidor de execução e avaliação. Precisa de um navegador com JavaScript Promise Integration (Chrome, Edge 137+); os outros navegadores executam os programas nesse servidor.';
 $string['button'] = 'CodeLab';
