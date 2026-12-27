@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.59.0 (2026-12-27)
+
+- Memory view for Java and C#: the objects of the program with arrows to them, as for Python. Two names of one list lead
+  to the same list, a linked list is a chain of objects, and binary trees, graphs and matrices are drawn as such. Changed
+  cells are green from stop to stop. Needs the CodeLab runner 0.43.0; with an older runner the view stays as it was, with
+  the values of each variable by themselves.
+
 ## 1.58.0 (2026-12-27)
 
 - Types in the code: where a program leaves out a type, the editor shows it in grey after the name, as List<int> after

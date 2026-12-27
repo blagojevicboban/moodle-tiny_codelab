@@ -162,3 +162,18 @@ test('heat: five shades between the smallest and the largest number', () => {
     assert.equal(heat(10, 0, 10), 4);
     assert.equal(heat(5, 0, 10), 2);
 });
+
+test('Java and C#: objects of the runner, the other variables by their value, changes by identity', () => {
+    const heap = {1: {t: 'List<int>', k: 'list', n: 2, items: [{v: '1'}, {v: '2'}]},
+        2: {t: 'Node', k: 'object', n: 2, items: [[{v: 'V'}, {v: '1'}], [{v: 'Next'}, {r: '2'}]]}};
+    const vars = {a: '{1, 2}', b: '{1, 2}', p: '{X = 1, Y = 2}', constructor: '5', n: '{V = 1, Next = {Node}}'};
+    const stack = [{func: 'Main', line: 3, vars, objects: {n: {r: '2'}, a: {r: '1'}, b: {r: '1'}}}];
+    const view = buildView(stack, heap);
+    assert.deepEqual(view.frames[0].rows.map((row) => row.name), ['a', 'b', 'p', 'constructor', 'n']);
+    assert.deepEqual(view.frames[0].rows[0].ref, view.frames[0].rows[1].ref);
+    assert.equal(view.heap[view.frames[0].rows[2].ref.r].k, 'object');
+    assert.deepEqual(view.frames[0].rows[3].ref, {v: '5'});
+    assert.equal(view.order.length, 3);
+    const later = {...heap, 1: {t: 'List<int>', k: 'list', n: 3, items: [{v: '1'}, {v: '7'}, {v: '3'}]}};
+    assert.deepEqual(buildView(stack, later, {stack, heap}).changed, {1: new Set([1, 2])});
+});

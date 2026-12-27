@@ -179,7 +179,8 @@ next is marked in the editor, and the debugger panel (below the console, or besi
   the editor marks the line of the shown step and the console shows the output as it was then; **Step again with
   the same input** starts a new Step run with the input of the last one;
 - **Memory**: the frames and the objects their variables point to, with arrows (Python in the browser: lists, dicts,
-  sets, objects of classes, two names of one object; C and C++: arrays, matrices, structs, std::vector). Lists and
+  sets, objects of classes, two names of one object; Java and C# with the CodeLab runner 0.43: the same, with arrays
+  and collections; C and C++: arrays, matrices, structs, std::vector). Lists and
   arrays are cells (numbers also as bars), changed cells are green, index variables (a[i]) stand under their cell.
   A matrix (a list of lists, a 2D array) is one table shaded from the smallest to the largest number, with the row
   and column index variables (t[i][j]) beside and under it and their cell outlined; rows that are one and the same

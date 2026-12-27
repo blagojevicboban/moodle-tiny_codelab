@@ -73,3 +73,17 @@ test('a pause in a file without a tab goes on', () => {
     assert.deepEqual(s.sent, [{type: 'step'}]);
     assert.deepEqual(s.marks, []);
 });
+
+test('the objects of Java and C# reach the panel with the frame they belong to; without them nothing changes', () => {
+    const s = fakeSession();
+    const shown = [];
+    s.debug = {show: (pause) => shown.push(pause)};
+    const stack = [{func: 'f', line: 3, vars: []}, {func: 'main', line: 9, vars: []}];
+    const objects = {refs: [{}, {a: {r: '1'}}], heap: {1: {t: 'int[]', k: 'list', n: 0, items: []}}};
+    RemoteSession.prototype.paused.call(s, {line: 3, func: 'f', vars: [], stack, objects});
+    assert.deepEqual(shown[0].stack.map((frame) => frame.objects), objects.refs);
+    assert.equal(shown[0].heap, objects.heap);
+    RemoteSession.prototype.paused.call(s, {line: 3, func: 'f', vars: [], stack});
+    assert.ok(shown[1].stack.every((frame) => !('objects' in frame)));
+    assert.equal(shown[1].heap, null);
+});

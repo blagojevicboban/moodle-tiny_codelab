@@ -309,9 +309,11 @@ export class RemoteSession {
      * @param {Array<{name: string, value: string}>} message.vars variables of the function
      * @param {Array<{func: string, line: number, vars: Array}>} [message.stack] the program's frames, innermost first
      * @param {Object<string, string>} [message.targets] what the pointers point to, by address (memory view)
+     * @param {{refs: Array<Object<string, Object>>, heap: Object<string, Object>}} [message.objects] Java and C# (runner
+     *     0.43): the objects of the program and the variables of each frame of the stack that refer to them
      * @param {Array<{expr: string, value: ?string}>} [message.watches] watched expressions evaluated at this stop
      */
-    paused({line, file = null, func, vars, stack, targets, watches}) {
+    paused({line, file = null, func, vars, stack, targets, objects, watches}) {
         const s = this.strings;
         const shown = file ? line : line - this.offset;
         const lines = this.editor ? this.mainSource().split('\n').length : 0;
@@ -323,7 +325,9 @@ export class RemoteSession {
         }
         this.terminal.setStatus(s.paused.replace('{$a}', file ? `${file}:${shown}` : shown), 'running');
         this.editor.highlightLine(shown, file);
-        this.debug?.show({line: shown, file, stack: editorStack(stack || [{func, line, file, vars}], this.offset, lines),
+        const frames = (stack || [{func, line, file, vars}])
+            .map((frame, i) => (objects?.refs?.[i] ? {...frame, objects: objects.refs[i]} : frame));
+        this.debug?.show({line: shown, file, stack: editorStack(frames, this.offset, lines), heap: objects?.heap || null,
             targets: targets || null, watches: watches || null});
         this.setState('paused');
     }

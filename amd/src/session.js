@@ -121,7 +121,8 @@ export const editorStack = (stack, offset, lines) => stack.map((frame) => {
     const vars = Array.isArray(frame.vars) ? Object.fromEntries(frame.vars.map((v) => [v.name, v.value])) : frame.vars;
     return {func: frame.func === '<module>' ? '' : frame.func, line: valid ? line : 0, vars,
         ...(frame.file ? {file: frame.file} : {}),
-        ...(frame.refs ? {refs: frame.refs} : {}), ...(frame.addrs ? {addrs: frame.addrs} : {})};
+        ...(frame.refs ? {refs: frame.refs} : {}), ...(frame.objects ? {objects: frame.objects} : {}),
+        ...(frame.addrs ? {addrs: frame.addrs} : {})};
 });
 
 export class PythonSession {

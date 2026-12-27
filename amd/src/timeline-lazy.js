@@ -78,7 +78,8 @@ export class Timeline {
             file: file || null,
             stack: (stack || []).map((f) => ({func: f.func, line: f.line, vars: {...(f.vars || {})},
                 ...(f.file ? {file: f.file} : {}),
-                ...(f.refs ? {refs: f.refs} : {}), ...(f.addrs ? {addrs: f.addrs} : {})})),
+                ...(f.refs ? {refs: f.refs} : {}), ...(f.objects ? {objects: f.objects} : {}),
+                ...(f.addrs ? {addrs: f.addrs} : {})})),
             out: out || 0,
             step: this.count,
             // Parsed for this stop only, so nobody changes it later.

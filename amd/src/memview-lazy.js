@@ -376,8 +376,9 @@ export const matrixView = (rows, ints, names) => {
  * The view of one stop: the frames with their references, the heap objects in the order they are first reached,
  * the index variables of each list and the cells changed since the stop before.
  *
- * @param {Array<{func: string, line: number, vars: Object<string, string>, refs?: Object<string, Object>}>} stack
- *     frames, innermost first; refs and heap come from Python, otherwise the values of vars are read (C, C++)
+ * @param {Array<{func: string, line: number, vars: Object<string, string>, refs?: Object<string, Object>,
+ *     objects?: Object<string, Object>}>} stack frames, innermost first; refs and heap come from Python, objects (the
+ *     references of some of the vars) and heap from the runner for Java and C#; the values of the other vars are read
  * @param {?Object<string, Object>} heap
  * @param {?{stack: Array, heap: ?Object}} [before] the stop before, for the changed cells
  * @param {?Set<string>} [indexNames] names used as an index in the program (in [...]); null: every integer
@@ -396,8 +397,11 @@ export const buildView = (stack, heap, before = null, indexNames = null, targets
             Object.entries(frame.refs).forEach(([name, ref]) => rows.push({name, ref}));
         } else {
             Object.entries(frame.vars || {}).forEach(([name, value]) => {
-                const node = parseValue(value);
-                if (node) {
+                const known = Object.entries(frame.objects || {}).find((entry) => entry[0] === name)?.[1];
+                const node = known ? null : parseValue(value);
+                if (known) {
+                    rows.push({name, ref: known});
+                } else if (node) {
                     // Objects of gdb values have no identity: the variable of the frame names them.
                     const id = `${stack.length - f}:${frame.func}:${name}`;
                     all[id] = node;
