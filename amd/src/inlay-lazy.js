@@ -18,6 +18,8 @@
  *
  * - the names of the parameters in a call of a function of the same program: f(3, 4) shows "a:" and "b:" before the
  *   arguments (Python, JavaScript, TypeScript, C, C++, Java, C#);
+ * - the types the code leaves out (var, auto, parameters of lambdas) in C#, Java, C and C++, from the language services
+ *   of the CodeLab runner (tiny_codelab/langservice): "var list: List<int> = ...";
  * - while a program is followed step by step: the values of the variables of the line that runs next, at its end.
  *
  * The parsing is simple on purpose (one definition per function name, no overloads); when it is not sure it shows
@@ -262,6 +264,67 @@ export const valuesText = (lang, lineText, values) => {
     return parts.join(', ');
 };
 
+/** Where a program of a language may leave out a type. */
+const UNTYPED = {csharp: /\bvar\b|[=]>/, java: /\bvar\b|->/, c: /\bauto\b/, cpp: /\bauto\b/};
+
+/**
+ * Whether a program leaves out a type, so that it is worth asking the language service for them.
+ *
+ * @param {string} lang Monaco language id
+ * @param {string[]} lines
+ * @returns {boolean}
+ */
+export const leavesTypesOut = (lang, lines) => Object.prototype.hasOwnProperty.call(UNTYPED, lang) &&
+    lines.some((line) => UNTYPED[lang].test(mask(line, lang)));
+
+/**
+ * The type hints of an earlier version of a program that still hold: those of the unchanged lines above and below the
+ * change, moved with their lines. The rest wait for the next answer of the service.
+ *
+ * @param {Array<{line: number, column: number, label: string}>} items
+ * @param {string[]} before the lines the hints were made for
+ * @param {string[]} after the lines now
+ * @returns {Array<{line: number, column: number, label: string}>}
+ */
+export const keptTypes = (items, before, after) => {
+    const shorter = Math.min(before.length, after.length);
+    let top = 0;
+    while (top < shorter && before[top] === after[top]) {
+        top++;
+    }
+    let bottom = 0;
+    while (bottom < shorter - top && before[before.length - 1 - bottom] === after[after.length - 1 - bottom]) {
+        bottom++;
+    }
+    const moved = after.length - before.length;
+    return items.filter((t) => t.line <= top || t.line > before.length - bottom)
+        .map((t) => (t.line <= top ? t : Object.assign({}, t, {line: t.line + moved})));
+};
+
+/**
+ * The type hints of a model as Monaco shows them. The provider is only asked while the reader shows the hints, so it is
+ * also the place that asks for types: monaco.codelabWantTypes(model) of tiny_codelab/intellisense.
+ *
+ * @param {Object} monaco
+ * @param {Object} model
+ * @param {Object} range the lines on the screen
+ * @returns {Object[]}
+ */
+const typeHints = (monaco, model, range) => {
+    monaco.codelabWantTypes?.(model);
+    const types = model.codelabTypes;
+    if (!types || types.lang !== model.getLanguageId()) {
+        return [];
+    }
+    return keptTypes(types.items, types.lines, model.getLinesContent())
+        .filter((t) => t.line >= range.startLineNumber && t.line <= range.endLineNumber)
+        .map((t) => ({
+            position: {lineNumber: t.line, column: t.column},
+            label: t.label,
+            kind: monaco.languages.InlayHintKind.Type,
+        }));
+};
+
 /**
  * Register the hints in a Monaco instance (once per frame). What a model shows is in model.codelab:
  * {help: boolean, values: ?Object<string, string>, line: ?number}. A change of the shown step is told with
@@ -295,6 +358,7 @@ export const registerInlay = (monaco) => {
                         });
                     }
                 });
+                hints.push(...typeHints(monaco, model, range));
             }
             if (state.line && state.values && state.line <= model.getLineCount()) {
                 const text = valuesText(lang, model.getLineContent(state.line), state.values);

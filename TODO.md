@@ -78,7 +78,7 @@ Blok između linija koda za objašnjenje greške, napomenu nastavnika ili "ovde 
 ### 2.3 Inlay hints (sivi tekst u kodu)
 Imena parametara (`f(x: 3)`), tipovi promenljivih, a u Step režimu vrednost promenljive na kraju linije. Za početnike
 je objašnjenje bez dodatnog prozora; korisno za sve jezike, ne samo za jedno pitanje.
-- [x] (urađeno lokalno 2026-12-13: `amd/src/inlay.js`, parametri za Python/JS/TS/C/C++/Java/C# iz definicija istog programa, test `devtools/cdp-codelab-inlay.mjs`; tipovi promenljivih iz jezičkih servisa nisu urađeni) `registerInlayHintsProvider` po jeziku: Python i JavaScript preko jednostavnog parsera, C#/Java/C/C++ preko
+- [x] (urađeno lokalno 2026-12-13: `amd/src/inlay.js`, parametri za Python/JS/TS/C/C++/Java/C# iz definicija istog programa, test `devtools/cdp-codelab-inlay.mjs`; tipovi promenljivih urađeni 2026-12-27: tiny 1.58.0 + runner 0.41.0, test `devtools/cdp-codelab-types.mjs`) `registerInlayHintsProvider` po jeziku: Python i JavaScript preko jednostavnog parsera, C#/Java/C/C++ preko
   postojećih jezičkih servisa runner-a gde već vraćaju tipove.
 - [x] (urađeno) Vrednosti u Step režimu iz `setValues` (već postoji za hover) kao hintovi na liniji.
 - [x] (urađeno: `getPrefs().hints`, meni Editor settings, 28 jezika; parametri se ne prikazuju uz noassist) Podešavanje "Prikaži savete u kodu" (ličnu opciju čuvamo kao ostale `getPrefs`), isključeno kad je `noassist`.

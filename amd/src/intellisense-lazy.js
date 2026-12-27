@@ -25,6 +25,7 @@ import libraries from './libraries-lazy';
 import {languages} from './common';
 import * as Jedi from './jedi-lazy';
 import * as LangService from './langservice-lazy';
+import {leavesTypesOut} from './inlay-lazy';
 import {registerSqlAssist} from './sqlcomplete-lazy';
 
 /**
@@ -408,6 +409,9 @@ const markServiceErrors = (monaco) => {
                 return;
             }
             unchecked.delete(model);
+            // The hints ask for the types of this version, when the reader shows them.
+            model.codelabTypesFor = model.getVersionId();
+            monaco.codelabInlayRefresh?.();
             const version = model.getVersionId();
             const found = await LangService.diagnostics(model);
             if (found && !model.isDisposed() && model.getVersionId() === version) {
@@ -427,6 +431,29 @@ const markServiceErrors = (monaco) => {
         unchecked.set(model, check);
         model.onDidChangeLanguage(() => monaco.editor.setModelMarkers(model, owner, []));
     });
+};
+
+/**
+ * Let the hints in the code (tiny_codelab/inlay) ask for the types the code leaves out: once for every version of the
+ * program that markServiceErrors() checks, so in the same rhythm and never before the reader enters the editor.
+ *
+ * @param {Object} monaco
+ */
+const registerTypes = (monaco) => {
+    monaco.codelabWantTypes = async(model) => {
+        const version = model.getVersionId();
+        const lang = model.getLanguageId();
+        if (model.codelabTypesFor !== version || !LangService.enabled(lang)) {
+            return;
+        }
+        model.codelabTypesFor = null;
+        const lines = model.getLinesContent();
+        const items = leavesTypesOut(lang, lines) ? await LangService.types(model).catch(() => null) : [];
+        if (items && !model.isDisposed() && model.getVersionId() === version && model.getLanguageId() === lang) {
+            model.codelabTypes = {lang, lines, items};
+            monaco.codelabInlayRefresh?.();
+        }
+    };
 };
 
 /**
@@ -553,5 +580,6 @@ export const registerAssist = (monaco, pyodide = '') => {
     registerSqlAssist(monaco);
     markPythonErrors(monaco);
     markServiceErrors(monaco);
+    registerTypes(monaco);
     registerServiceHover(monaco);
 };

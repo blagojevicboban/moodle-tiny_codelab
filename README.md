@@ -82,6 +82,10 @@ Jobe client.
   The program is checked as C# 7.3 against .NET Framework 4.7.2, the API of Mono that runs and grades it, and is never
   run for this. One process on the runner serves all readers; the connection opens when a reader first types or points
   at the code. Without it, or with typing help off, the help above is used.
+- **Types in the code** (runner 0.41.0 or newer): where a C#, Java, C or C++ program leaves out a type (`var`, `auto`, the
+  parameters of a lambda), the editor shows it in grey after the name: `var list: List<int> = ...`. The types come when the
+  reader clicks into the editor and a moment after they stop typing. *Show hints in the code* in the editor settings hides
+  them; without typing help they are not shown.
 - **Run** from the dialog with an input field. Programs are compiled and run on a
   [Jobe](https://github.com/trampgeek/jobe) server.
 - **Python in the browser** ([Pyodide](https://pyodide.org)):

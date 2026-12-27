@@ -31,8 +31,11 @@
  */
 import Ajax from 'core/ajax';
 
-/** Longest wait for an answer, in milliseconds (errors take longer: the whole program is compiled). */
+/** Longest wait for an answer, in milliseconds. */
 const TIMEOUT = 4000;
+
+/** The operations that may take twice as long: the whole program is compiled, often as the first one of the service. */
+const WHOLE = ['diagnostics', 'types'];
 
 /** The languages with a service (Monaco language ids), and the extension of their other files. */
 export const SERVED = {csharp: /\.cs$/i, java: /\.java$/i, c: /\.[ch]$/i, cpp: /\.(?:cpp|cc|cxx|c|h|hpp|hh)$/i};
@@ -51,6 +54,7 @@ const CULTURES = {
  * @property {?Promise<?WebSocket>} opening
  * @property {boolean} disabled
  * @property {number} failures
+ * @property {boolean} untyped the runner does not know the operation types (older than 0.41.0)
  */
 
 /** @type {Object<string, Connection>} */
@@ -66,7 +70,7 @@ const pending = new Map();
  * @returns {Connection}
  */
 const state = (lang) => {
-    connections[lang] = connections[lang] || {socket: null, opening: null, disabled: false, failures: 0};
+    connections[lang] = connections[lang] || {socket: null, opening: null, disabled: false, failures: 0, untyped: false};
     return connections[lang];
 };
 
@@ -134,6 +138,9 @@ const connect = (lang) => {
                 const done = pending.get(answer.id);
                 if (done) {
                     pending.delete(answer.id);
+                    if (answer.error === 'request' && done.op === 'types') {
+                        c.untyped = true;
+                    }
                     done(answer.error || answer.busy ? null : answer);
                 }
             };
@@ -181,8 +188,9 @@ const ask = async(model, request) => {
             pending.delete(id);
             finish(null);
         };
-        const timer = setTimeout(closed, request.op === 'diagnostics' ? TIMEOUT * 2 : TIMEOUT);
+        const timer = setTimeout(closed, WHOLE.includes(request.op) ? TIMEOUT * 2 : TIMEOUT);
         ws.addEventListener('close', closed);
+        finish.op = request.op;
         pending.set(id, finish);
         ws.send(JSON.stringify(Object.assign({id, culture: culture()}, request)));
     });
@@ -283,4 +291,18 @@ export const diagnostics = async(model) => {
     // Roslyn names the shown file Program.cs; the Java service after its public class; clangd prog.c or prog.cpp.
     const main = answer.main || 'Program.cs';
     return answer.items.filter((d) => d.file === main);
+};
+
+/**
+ * The types the code leaves out (var, auto, parameters of lambdas).
+ *
+ * @param {Object} model
+ * @returns {Promise<?Array<{line: number, column: number, label: string}>>} null without an answer or on an older runner
+ */
+export const types = async(model) => {
+    if (state(model.getLanguageId()).untyped) {
+        return null;
+    }
+    const answer = await ask(model, Object.assign({op: 'types', code: model.getValue(), files: filesOf(model)}, buildOf(model)));
+    return answer?.items ?? null;
 };

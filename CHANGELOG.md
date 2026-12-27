@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.58.0 (2026-12-27)
+
+- Types in the code: where a program leaves out a type, the editor shows it in grey after the name, as List<int> after
+  var list. For var in C# and Java, auto in C and C++, loops, out var, tuples and the parameters of lambdas. Needs the
+  CodeLab runner 0.41.0; with an older runner nothing changes.
+- The types appear when the reader clicks into the editor and a moment after they stop typing. The setting Show hints in
+  the code hides them, and an example or question without typing help does not show them.
+
 ## 1.57.0 (2026-12-27)
 
 - Complexity for C, C++, Java, JavaScript and every other language of the CodeLab runner but SQL: the run time of the

@@ -21,7 +21,7 @@
  */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mask, parameterHints, valuesText} from '../amd/src/inlay-lazy.js';
+import {keptTypes, leavesTypesOut, mask, parameterHints, valuesText} from '../amd/src/inlay-lazy.js';
 
 const labels = (lang, code) => parameterHints(lang, code).map((h) => `${h.line}:${h.column}:${h.label}`);
 
@@ -70,4 +70,26 @@ test('the values of the variables of a line', () => {
     assert.equal(valuesText('python', 'print("total")', {total: '10'}), '');
     assert.equal(valuesText('python', 'x = 1', null), '');
     assert.equal(valuesText('c', 'a = obj.price;', {price: '3', a: '1'}), 'a = 1');
+});
+
+test('types are asked for only where the program leaves one out', () => {
+    assert.ok(leavesTypesOut('csharp', ['int a = 1;', 'var b = 2;']));
+    assert.ok(leavesTypesOut('csharp', ['list.ForEach(x => Show(x));']));
+    assert.ok(leavesTypesOut('java', ['list.forEach(x -> show(x));']));
+    assert.ok(leavesTypesOut('cpp', ['for (auto x : v) {']));
+    assert.ok(!leavesTypesOut('java', ['int variable = 1; // var x', 'String s = "var x";']));
+    assert.ok(!leavesTypesOut('cpp', ['int automatic = 1;']));
+    assert.ok(!leavesTypesOut('javascript', ['var x = 1;']));
+});
+
+test('type hints follow their lines while the program changes', () => {
+    const items = [{line: 1, column: 6, label: ': int'}, {line: 3, column: 6, label: ': string'}];
+    const before = ['var a = 1;', 'x();', 'var b = "";'];
+    const lines = (after) => keptTypes(items, before, after).map((t) => `${t.line}${t.label}`);
+    assert.deepEqual(lines(before), ['1: int', '3: string']);
+    assert.deepEqual(lines(['var a = 1;', '', 'x();', 'y();', 'var b = "";']), ['1: int', '5: string']);
+    assert.deepEqual(lines(['var a = 1;', 'var b = "";']), ['1: int', '2: string']);
+    assert.deepEqual(lines(['var ab = 1;', 'x();', 'var b = "";']), ['3: string']);
+    assert.deepEqual(lines(['']), []);
+    assert.deepEqual(keptTypes([{line: 2, column: 6, label: ': int'}], ['a', 'a'], ['a']), []);
 });
