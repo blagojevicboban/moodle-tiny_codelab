@@ -683,6 +683,7 @@ $string['status_error'] = '프로그램을 실행할 수 없습니다.';
 $string['status_expired'] = '실행 서버 구독이 만료되었습니다. 관리자에게 문의하세요.';
 $string['status_illegal'] = '프로그램이 허용되지 않은 작업을 시도했습니다.';
 $string['status_memory'] = '프로그램이 메모리를 너무 많이 사용했습니다.';
+$string['status_nofolders'] = '프로그램을 실행하는 서버는 폴더 안의 파일을 지원하지 않습니다.';
 $string['status_nolanguage'] = '이 사이트의 Jobe 서버에서 해당 언어를 지원하지 않습니다.';
 $string['status_notconfigured'] = '이 사이트에 프로그램 실행 환경(Jobe 서버)이 설정되지 않았습니다.';
 $string['status_ok'] = '완료';

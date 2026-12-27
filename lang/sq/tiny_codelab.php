@@ -683,6 +683,7 @@ $string['status_error'] = 'Programi nuk mund të ekzekutohej.';
 $string['status_expired'] = 'Abonimi i serverit të ekzekutimit ka skaduar. Njoftoni administratorin.';
 $string['status_illegal'] = 'Programi u përpoq të bënte diçka që nuk lejohet.';
 $string['status_memory'] = 'Programi përdori shumë memorie.';
+$string['status_nofolders'] = 'Serveri që ekzekuton programet nuk pranon skedarë në dosje.';
 $string['status_nolanguage'] = 'Serveri Jobe i kësaj faqeje nuk e ka këtë gjuhë.';
 $string['status_notconfigured'] = 'Ekzekutimi i programeve nuk është konfiguruar në këtë faqe (serveri Jobe).';
 $string['status_ok'] = 'Përfundoi';

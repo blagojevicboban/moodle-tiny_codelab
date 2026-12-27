@@ -683,6 +683,7 @@ $string['status_error'] = 'Das Programm konnte nicht ausgeführt werden.';
 $string['status_expired'] = 'Das Abonnement des Ausführungsservers ist abgelaufen. Informieren Sie den Administrator.';
 $string['status_illegal'] = 'Das Programm hat etwas versucht, das nicht erlaubt ist.';
 $string['status_memory'] = 'Das Programm hat zu viel Speicher verwendet.';
+$string['status_nofolders'] = 'Der Server, der die Programme ausführt, nimmt keine Dateien in Ordnern an.';
 $string['status_nolanguage'] = 'Der Jobe-Server dieser Website hat diese Sprache nicht.';
 $string['status_notconfigured'] = 'Das Ausführen von Programmen ist auf dieser Website nicht eingerichtet (Jobe-Server).';
 $string['status_ok'] = 'Beendet';

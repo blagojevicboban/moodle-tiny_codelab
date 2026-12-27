@@ -210,10 +210,11 @@ export const filesOf = (model) => {
 };
 
 /**
- * The compiler profile and the standard of a C or C++ example (empty: those of the runner).
+ * The compiler profile and the standard of a C or C++ example (empty: those of the runner), and the folder of the shown
+ * file of a project, where its #include looks first (runner 0.46.0).
  *
  * @param {Object} model
- * @returns {{compiler?: string, std?: string}}
+ * @returns {{compiler?: string, std?: string, folder?: string}}
  */
 export const buildOf = (model) => {
     const build = typeof model.codelab?.build === 'function' ? model.codelab.build() : null;
@@ -223,6 +224,10 @@ export const buildOf = (model) => {
     }
     if (build?.std) {
         result.std = build.std;
+    }
+    const folder = model.codelab?.folder?.();
+    if (folder) {
+        result.folder = folder;
     }
     return result;
 };

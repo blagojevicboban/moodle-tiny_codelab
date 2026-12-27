@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.61.0 (2026-12-27)
+
+- The run service, Step and the typing help take files in folders (up to 3, as models/Shape.java) for the projects of
+  assignsubmission_codelab 0.11.0, in C, C++, C#, Java, JavaScript, TypeScript and Python. It needs the CodeLab runner
+  0.46.0; Jobe takes no folders, and a run there says so. Python in the browser imports from the folders, too.
+
 ## 1.60.0 (2026-12-27)
 
 - The run service takes up to 14 files beside the program (384 KB together) for the projects of assignsubmission_codelab

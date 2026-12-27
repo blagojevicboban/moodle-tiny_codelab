@@ -683,6 +683,7 @@ $string['status_error'] = 'Não foi possível executar o programa.';
 $string['status_expired'] = 'A subscrição do servidor de execução expirou. Avise o administrador.';
 $string['status_illegal'] = 'O programa tentou algo que não é permitido.';
 $string['status_memory'] = 'O programa usou memória a mais.';
+$string['status_nofolders'] = 'O servidor que executa os programas não aceita ficheiros em pastas.';
 $string['status_nolanguage'] = 'O servidor Jobe deste site não tem esta linguagem.';
 $string['status_notconfigured'] = 'A execução de programas não está configurada neste site (servidor Jobe).';
 $string['status_ok'] = 'Terminado';

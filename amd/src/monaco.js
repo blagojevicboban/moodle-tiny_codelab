@@ -867,9 +867,10 @@ export const createEditor = async(container, options = {}) => {
         setLockedRanges: locked.set,
         getLockedRanges: locked.get,
         // The other files of the example, for the language services (tiny_codelab/langservice): a function that gives
-        // [{name, code}] of the tabs not shown.
-        setCompanions: (companions) => {
+        // [{name, code}] of the tabs not shown, and one that gives the folder of the shown file (models/, or an empty text).
+        setCompanions: (companions, folder = null) => {
             editor.getModel().codelab.companions = companions;
+            editor.getModel().codelab.folder = folder;
         },
         insertText: (text) => {
             editor.pushUndoStop();

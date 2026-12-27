@@ -683,6 +683,7 @@ $string['status_error'] = 'Programa ni bilo mogoče zagnati.';
 $string['status_expired'] = 'Naročnina na strežnik za izvajanje je potekla. Obvestite skrbnika.';
 $string['status_illegal'] = 'Program je poskusil nekaj, kar ni dovoljeno.';
 $string['status_memory'] = 'Program je porabil preveč pomnilnika.';
+$string['status_nofolders'] = 'Strežnik, ki izvaja programe, ne sprejema datotek v mapah.';
 $string['status_nolanguage'] = 'Strežnik Jobe tega mesta nima tega jezika.';
 $string['status_notconfigured'] = 'Izvajanje programov na tem mestu ni nastavljeno (strežnik Jobe).';
 $string['status_ok'] = 'Končano';

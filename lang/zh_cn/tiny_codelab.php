@@ -683,6 +683,7 @@ $string['status_error'] = '无法运行程序。';
 $string['status_expired'] = '执行服务器订阅已过期，请联系管理员。';
 $string['status_illegal'] = '程序尝试执行不允许的操作。';
 $string['status_memory'] = '程序占用内存过多。';
+$string['status_nofolders'] = '运行程序的服务器不接受文件夹中的文件。';
 $string['status_nolanguage'] = '本站的 Jobe 服务器不支持该语言。';
 $string['status_notconfigured'] = '本站尚未配置程序运行环境（Jobe 服务器）。';
 $string['status_ok'] = '已完成';

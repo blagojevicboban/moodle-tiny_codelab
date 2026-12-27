@@ -683,6 +683,7 @@ $string['status_error'] = 'Program çalıştırılamadı.';
 $string['status_expired'] = 'Çalıştırma sunucusu aboneliğinin süresi doldu. Yöneticiye bildirin.';
 $string['status_illegal'] = 'Program izin verilmeyen bir işlem denedi.';
 $string['status_memory'] = 'Program çok fazla bellek kullandı.';
+$string['status_nofolders'] = 'Programları çalıştıran sunucu, klasör içindeki dosyaları kabul etmiyor.';
 $string['status_nolanguage'] = 'Bu sitenin Jobe sunucusunda bu dil yok.';
 $string['status_notconfigured'] = 'Bu sitede program çalıştırma ayarlanmamış (Jobe sunucusu).';
 $string['status_ok'] = 'Tamamlandı';

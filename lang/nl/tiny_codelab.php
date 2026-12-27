@@ -683,6 +683,7 @@ $string['status_error'] = 'Het programma kon niet worden uitgevoerd.';
 $string['status_expired'] = 'Het abonnement voor de uitvoeringsserver is verlopen. Waarschuw de beheerder.';
 $string['status_illegal'] = 'Het programma probeerde iets dat niet is toegestaan.';
 $string['status_memory'] = 'Het programma gebruikte te veel geheugen.';
+$string['status_nofolders'] = 'De server die de programma\'s uitvoert, accepteert geen bestanden in mappen.';
 $string['status_nolanguage'] = 'De Jobe-server van deze site ondersteunt deze taal niet.';
 $string['status_notconfigured'] = 'Het uitvoeren van programma\'s is niet ingesteld op deze site (Jobe-server).';
 $string['status_ok'] = 'Voltooid';

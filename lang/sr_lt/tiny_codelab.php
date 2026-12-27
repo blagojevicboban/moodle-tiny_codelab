@@ -683,6 +683,7 @@ $string['status_error'] = 'Program nije mogao da se pokrene.';
 $string['status_expired'] = 'Pretplata na server za izvršavanje je istekla. Javite administratoru.';
 $string['status_illegal'] = 'Program je pokušao nešto što nije dozvoljeno.';
 $string['status_memory'] = 'Program je zauzeo previše memorije.';
+$string['status_nofolders'] = 'Server koji izvršava programe ne prima fajlove u folderima.';
 $string['status_nolanguage'] = 'Jobe server ovog sajta nema ovaj jezik.';
 $string['status_notconfigured'] = 'Pokretanje programa nije podešeno na ovom sajtu (Jobe server).';
 $string['status_ok'] = 'Završeno';

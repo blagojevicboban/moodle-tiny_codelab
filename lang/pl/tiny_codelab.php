@@ -683,6 +683,7 @@ $string['status_error'] = 'Nie udało się uruchomić programu.';
 $string['status_expired'] = 'Subskrypcja serwera uruchamiania wygasła. Powiadom administratora.';
 $string['status_illegal'] = 'Program próbował zrobić coś niedozwolonego.';
 $string['status_memory'] = 'Program użył zbyt dużo pamięci.';
+$string['status_nofolders'] = 'Serwer, który uruchamia programy, nie przyjmuje plików w folderach.';
 $string['status_nolanguage'] = 'Serwer Jobe tej strony nie ma tego języka.';
 $string['status_notconfigured'] = 'Uruchamianie programów nie jest skonfigurowane na tej stronie (serwer Jobe).';
 $string['status_ok'] = 'Zakończono';

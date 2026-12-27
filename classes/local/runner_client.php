@@ -136,7 +136,9 @@ class runner_client extends jobe {
         $measure = !empty($data['measure']) ? ['measure' => true] : [];
         // Runner 0.44.0 and newer tell how many files a program may have beside it.
         $maxfiles = is_int($data['maxfiles'] ?? null) ? ['maxfiles' => $data['maxfiles']] : [];
-        return ['ok' => true, 'versions' => $versions, 'error' => ''] + $measure + $maxfiles;
+        // Runner 0.46.0 and newer take files in folders.
+        $folders = is_int($data['folders'] ?? null) ? ['folders' => $data['folders']] : [];
+        return ['ok' => true, 'versions' => $versions, 'error' => ''] + $measure + $maxfiles + $folders;
     }
 
     /**

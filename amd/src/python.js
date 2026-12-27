@@ -238,9 +238,13 @@ const HARNESS = [
     '    import os, importlib',
     '    sys.dont_write_bytecode = True',
     '    for name, m in list(sys.modules.items()):',
-    '        path = getattr(m, "__file__", None)',
-    '        if name != "__main__" and path and os.path.dirname(os.path.abspath(path)) == os.getcwd():',
-    '            del sys.modules[name]',
+    '        try:',
+    '            # A folder without __init__.py is a package without a file.',
+    '            path = getattr(m, "__file__", None) or next(iter(getattr(m, "__path__", [])), None)',
+    '            if name != "__main__" and path and os.path.abspath(path).startswith(os.getcwd() + os.sep):',
+    '                del sys.modules[name]',
+    '        except Exception:',
+    '            pass',
     '    importlib.invalidate_caches()',
     '',
     'def __codelab_run(code, trace):',
@@ -440,9 +444,24 @@ const writer = (stream) => ({
     },
 });
 // Files of the block in the working folder: emptied first, so a run does not see the files of the run before.
+let folders = [];
 const putFiles = (files) => {
     const FS = pyodide.FS;
     const cwd = FS.cwd();
+    // The folders of the run before, the inner ones first; one with a folder of the program inside stays.
+    for (const folder of folders.reverse()) {
+        try {
+            for (const name of FS.readdir(folder)) {
+                if (name !== '.' && name !== '..' && FS.isFile(FS.stat(folder + '/' + name).mode)) {
+                    FS.unlink(folder + '/' + name);
+                }
+            }
+            FS.rmdir(folder);
+        } catch (err) {
+            // The program removed it, or put something in it.
+        }
+    }
+    folders = [];
     for (const name of FS.readdir(cwd)) {
         if (name !== '.' && name !== '..' && FS.isFile(FS.stat(cwd + '/' + name).mode)) {
             FS.unlink(cwd + '/' + name);
@@ -450,6 +469,14 @@ const putFiles = (files) => {
     }
     const given = {};
     for (const file of files || []) {
+        const parts = file.name.split('/').slice(0, -1);
+        parts.forEach((part, i) => {
+            const folder = cwd + '/' + parts.slice(0, i + 1).join('/');
+            if (!folders.includes(folder)) {
+                FS.mkdirTree(folder);
+                folders.push(folder);
+            }
+        });
         FS.writeFile(cwd + '/' + file.name, file.text);
         given[file.name] = file.text;
     }

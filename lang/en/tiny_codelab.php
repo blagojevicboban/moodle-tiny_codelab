@@ -683,6 +683,7 @@ $string['status_error'] = 'The program could not be run.';
 $string['status_expired'] = 'The execution server subscription has expired. Tell the administrator.';
 $string['status_illegal'] = 'The program tried something that is not allowed.';
 $string['status_memory'] = 'The program used too much memory.';
+$string['status_nofolders'] = 'The server that runs the programs does not take files in folders.';
 $string['status_nolanguage'] = 'The Jobe server of this site does not have this language.';
 $string['status_notconfigured'] = 'Running programs is not set up on this site (Jobe server).';
 $string['status_ok'] = 'Finished';

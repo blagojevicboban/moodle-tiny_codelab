@@ -170,8 +170,12 @@ class run extends external_api {
         foreach ($params['files'] as $file) {
             $name = (string) $file['name'];
             $text = (string) $file['text'];
-            if (strlen($name) > 40 || !preg_match('/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)?$/', $name) || isset($seen[$name])) {
+            if (!languages::valid_file($name) || isset($seen[$name])) {
                 throw new \invalid_parameter_exception('Invalid file name');
+            }
+            // Jobe refuses the whole run.
+            if (str_contains($name, '/') && !backend::on_runner($params['lang'])) {
+                return self::result(['status' => 'nofolders']);
             }
             if (strlen($text) > jobe::MAX_SIZE) {
                 return self::result(['status' => 'toolarge']);
@@ -249,7 +253,7 @@ class run extends external_api {
     public static function execute_returns(): external_single_structure {
         return new external_single_structure([
             'status' => new external_value(PARAM_ALPHA, 'ok, compile, runtime, time, memory, illegal, busy, error, ' .
-                'notconfigured, nolanguage, toolarge or ratelimit'),
+                'notconfigured, nolanguage, nofolders, toolarge or ratelimit'),
             'outcome' => new external_value(PARAM_INT, 'Jobe outcome code, 0 when Jobe was not asked'),
             'cmpinfo' => new external_value(PARAM_RAW, 'Compiler messages'),
             'stdout' => new external_value(PARAM_RAW, 'Standard output'),

@@ -162,6 +162,47 @@ class languages {
         return max(5, min(self::MAX_FILES, (int) ($info['maxfiles'] ?? 5)));
     }
 
+    /** The most folders in the path of a file, as in models/shapes/Circle.java (two). */
+    const MAX_FOLDERS = 3;
+
+    /** The most characters of the path of a file. */
+    const MAX_PATH = 100;
+
+    /** Languages whose projects may have folders. */
+    const FOLDER_LANGUAGES = ['c', 'cpp', 'csharp', 'java', 'javascript', 'python', 'typescript'];
+
+    /**
+     * Whether the name of a file beside the program is allowed: letters, digits and _, at most one dot, at most 40
+     * characters, after up to three folders without a dot. The same rule as in the CodeLab runner, where the compiler
+     * writes the program as prog, so that is no folder.
+     *
+     * @param string $path
+     * @return bool
+     */
+    public static function valid_file(string $path): bool {
+        $folders = '(?!prog/)(?:[A-Za-z0-9_]{1,40}/){0,' . self::MAX_FOLDERS . '}';
+        $pattern = '~^' . $folders . '(?=[^/]{1,40}$)[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)?$~D';
+        return strlen($path) <= self::MAX_PATH && preg_match($pattern, $path) === 1;
+    }
+
+    /**
+     * Languages whose programs may have files in folders on this site: they run on the CodeLab runner, version 0.46.0 or
+     * newer. Jobe takes no folders.
+     *
+     * @return string[]
+     */
+    public static function folder_languages(): array {
+        if (interactive::url() === '') {
+            return [];
+        }
+        $info = self::server(new runner_client());
+        if (!$info['ok'] || (int) ($info['folders'] ?? 0) < self::MAX_FOLDERS) {
+            return [];
+        }
+        $langs = array_intersect(self::FOLDER_LANGUAGES, array_keys($info['versions']));
+        return array_values(array_filter($langs, fn($lang) => backend::on_runner($lang)));
+    }
+
     /**
      * Every language of CodeLab: those of Jobe, then those that run only on the interactive server (SQL).
      *

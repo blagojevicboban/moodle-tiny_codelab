@@ -683,6 +683,7 @@ $string['status_error'] = 'Program sa nepodarilo spustiť.';
 $string['status_expired'] = 'Predplatné servera na spúšťanie vypršalo. Informujte správcu.';
 $string['status_illegal'] = 'Program sa pokúsil o niečo, čo nie je povolené.';
 $string['status_memory'] = 'Program použil príliš veľa pamäte.';
+$string['status_nofolders'] = 'Server, ktorý spúšťa programy, neprijíma súbory v priečinkoch.';
 $string['status_nolanguage'] = 'Server Jobe tejto stránky tento jazyk nemá.';
 $string['status_notconfigured'] = 'Spúšťanie programov nie je na tejto stránke nastavené (server Jobe).';
 $string['status_ok'] = 'Dokončené';

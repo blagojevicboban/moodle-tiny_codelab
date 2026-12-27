@@ -105,6 +105,41 @@ final class run_test extends \advanced_testcase {
     }
 
     /**
+     * Files in folders: the rule of a path, the languages of the server, and the answer of a site with Jobe.
+     */
+    public function test_folders(): void {
+        $this->resetAfterTest();
+        foreach (['a.txt', 'data', 'models/Shape.java', 'a/b/c/D.cs'] as $good) {
+            $this->assertTrue(languages::valid_file($good), $good);
+        }
+        $bad = ['', '/a.c', 'a//b.c', 'a/', '../a.c', 'a/../b.c', 'a.b/c.c', 'a\\b.c', 'a/b/c/d/E.cs', 'prog/a.c', "a.c\n",
+            str_repeat('n', 41), str_repeat('f', 41) . '/a.c',
+            str_repeat('f', 40) . '/' . str_repeat('g', 40) . '/' . str_repeat('h', 20) . '.c'];
+        foreach ($bad as $name) {
+            $this->assertFalse(languages::valid_file($name), $name);
+        }
+        set_config('cloudkey', '', 'tiny_codelab');
+        set_config('runnerurl', '', 'tiny_codelab');
+        set_config('jobeserver', 'http://jobe.example.org', 'tiny_codelab');
+        $this->assertSame([], languages::folder_languages());
+        $context = $this->student_context();
+        $files = [['name' => 'models/a.h', 'text' => 'x']];
+        $this->assertSame('nofolders', run::execute($context->id, 'c', 'int x;', '', $files)['status']);
+
+        set_config('jobeserver', '', 'tiny_codelab');
+        set_config('runnerurl', 'wss://runner.example.org', 'tiny_codelab');
+        set_config('runnersecret', 'my-secret-0123456789', 'tiny_codelab');
+        \curl::mock_response(json_encode(['status' => 'ok', 'stdout' => '1', 'stderr' => '', 'cmpinfo' => '']));
+        $this->assertSame('ok', run::execute($context->id, 'c', 'int x;', '', $files)['status']);
+        $health = ['ok' => true, 'languages' => ['php', 'python', 'c']];
+        foreach ([[[], []], [['folders' => 3], ['c', 'python']]] as [$more, $expected]) {
+            \cache::make('tiny_codelab', 'languages')->purge();
+            \curl::mock_response(json_encode($health + $more));
+            $this->assertSame($expected, languages::folder_languages());
+        }
+    }
+
+    /**
      * Images of runner 0.37.0 reach the browser; an unknown type and data that is no base64 do not.
      */
     public function test_images_of_the_runner(): void {

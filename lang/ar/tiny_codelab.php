@@ -683,6 +683,7 @@ $string['status_error'] = 'تعذّر تشغيل البرنامج.';
 $string['status_expired'] = 'انتهى اشتراك خادم التنفيذ. أبلِغ المدير.';
 $string['status_illegal'] = 'حاول البرنامج القيام بعملية غير مسموح بها.';
 $string['status_memory'] = 'استهلك البرنامج ذاكرة أكثر من المسموح.';
+$string['status_nofolders'] = 'الخادم الذي يشغّل البرامج لا يقبل ملفات داخل مجلدات.';
 $string['status_nolanguage'] = 'خادم Jobe في هذا الموقع لا يدعم هذه اللغة.';
 $string['status_notconfigured'] = 'لم يُضبط تشغيل البرامج على هذا الموقع (خادم Jobe).';
 $string['status_ok'] = 'انتهى';

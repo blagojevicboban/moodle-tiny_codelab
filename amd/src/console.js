@@ -29,7 +29,7 @@ import {hasSqlError, renderSqlHints} from './sqlhint-lazy';
 import {hasErrorHint, renderErrorHints, renderTimeHint, waitsTooLong} from './errorhint';
 
 const STATUSES = ['ok', 'compile', 'runtime', 'time', 'memory', 'illegal', 'busy', 'error', 'notconfigured', 'nolanguage',
-    'toolarge', 'ratelimit'];
+    'nofolders', 'toolarge', 'ratelimit'];
 
 let strings = null;
 

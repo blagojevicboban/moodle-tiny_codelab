@@ -683,6 +683,7 @@ $string['status_error'] = 'Programul nu a putut fi rulat.';
 $string['status_expired'] = 'Abonamentul serverului de execuție a expirat. Anunță administratorul.';
 $string['status_illegal'] = 'Programul a încercat o operație nepermisă.';
 $string['status_memory'] = 'Programul a folosit prea multă memorie.';
+$string['status_nofolders'] = 'Serverul care rulează programele nu acceptă fișiere în dosare.';
 $string['status_nolanguage'] = 'Serverul Jobe al acestui site nu are acest limbaj.';
 $string['status_notconfigured'] = 'Rularea programelor nu este configurată pe acest site (server Jobe).';
 $string['status_ok'] = 'Finalizat';

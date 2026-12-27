@@ -683,6 +683,7 @@ $string['status_error'] = 'A program nem volt futtatható.';
 $string['status_expired'] = 'A futtató szerver előfizetése lejárt. Értesítsd a rendszergazdát.';
 $string['status_illegal'] = 'A program nem engedélyezett műveletet próbált végrehajtani.';
 $string['status_memory'] = 'A program túl sok memóriát használt.';
+$string['status_nofolders'] = 'A programokat futtató szerver nem fogad mappákban lévő fájlokat.';
 $string['status_nolanguage'] = 'Ennek a portálnak a Jobe szervere nem támogatja ezt a nyelvet.';
 $string['status_notconfigured'] = 'A programok futtatása nincs beállítva ezen a portálon (Jobe szerver).';
 $string['status_ok'] = 'Befejezve';

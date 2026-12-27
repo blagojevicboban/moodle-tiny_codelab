@@ -683,6 +683,7 @@ $string['status_error'] = 'プログラムを実行できませんでした。';
 $string['status_expired'] = '実行サーバーのサブスクリプション期限が切れています。管理者に連絡してください。';
 $string['status_illegal'] = 'プログラムが許可されていない操作を行おうとしました。';
 $string['status_memory'] = 'プログラムのメモリ使用量が上限を超えました。';
+$string['status_nofolders'] = 'プログラムを実行するサーバーは、フォルダー内のファイルに対応していません。';
 $string['status_nolanguage'] = 'このサイトのJobeサーバーはこの言語に対応していません。';
 $string['status_notconfigured'] = 'このサイトではプログラム実行（Jobeサーバー）が設定されていません。';
 $string['status_ok'] = '終了';
