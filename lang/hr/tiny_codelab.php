@@ -408,6 +408,7 @@ $string['hover_py_str'] = '[[str(x)]] pretvara vrijednost u tekst, na primjer [[
 $string['hover_py_try'] = '[[try:]] izvršava blok, a ako se ondje dogodi pogreška, umjesto zaustavljanja programa izvršava se odgovarajući blok [[except]].';
 $string['hover_py_while'] = '[[while condition:]] ponavlja uvučeni blok dok je uvjet točan.';
 $string['hover_value'] = 'Vrijednost u prikazanom koraku';
+$string['imagetoolarge'] = 'Slika {$a} je prevelika za prikaz.';
 $string['importedcode'] = 'Kôd dijagrama toka (Otvori u CodeLabu) je u uređivaču. Provjerite ga, pokrenite i umetnite primjer.';
 $string['input'] = 'Ulaz';
 $string['inputline'] = 'Ulaz za program';

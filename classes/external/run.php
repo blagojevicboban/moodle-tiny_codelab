@@ -257,6 +257,9 @@ class run extends external_api {
                     'name' => new external_value(PARAM_RAW, 'File name'),
                     'text' => new external_value(PARAM_RAW, 'File text'),
                     'size' => new external_value(PARAM_INT, 'Full character or byte size'),
+                    // Only from the CodeLab runner 0.37.0 and later.
+                    'type' => new external_value(PARAM_RAW, 'image/png or image/svg+xml', VALUE_OPTIONAL),
+                    'data' => new external_value(PARAM_RAW, 'The image in base64, none when it is too large', VALUE_OPTIONAL),
                 ]),
                 'Files created or changed by the program',
                 VALUE_OPTIONAL

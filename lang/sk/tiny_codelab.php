@@ -408,6 +408,7 @@ $string['hover_py_str'] = '[[str(x)]] prevedie hodnotu na text, napríklad [[str
 $string['hover_py_try'] = '[[try:]] vykoná blok, a ak v ňom nastane chyba, namiesto zastavenia programu sa vykoná zodpovedajúci blok [[except]].';
 $string['hover_py_while'] = '[[while condition:]] opakuje odsadený blok, kým je podmienka pravdivá.';
 $string['hover_value'] = 'Hodnota v zobrazenom kroku';
+$string['imagetoolarge'] = 'Obrázok {$a} je príliš veľký na zobrazenie.';
 $string['importedcode'] = 'Kód vývojového diagramu (Otvoriť v CodeLab) je v editore. Skontrolujte ho, spustite ho a vložte príklad.';
 $string['input'] = 'Vstup';
 $string['inputline'] = 'Vstup pre program';

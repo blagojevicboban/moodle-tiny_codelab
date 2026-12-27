@@ -445,6 +445,23 @@ const putFiles = (files) => {
     }
     return given;
 };
+// A PNG image (by its content) in base64, as the CodeLab runner sends it: without data when it is over 1 MB or 16 million
+// pixels. null: no PNG image.
+const pngOf = (bytes) => {
+    if (bytes.length < 24 || String.fromCharCode(...bytes.subarray(0, 8)) !== '\\x89PNG\\r\\n\\x1a\\n') {
+        return null;
+    }
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+    const png = {text: '', size: bytes.length, type: 'image/png'};
+    if (bytes.length <= 1048576 && view.getUint32(16) * view.getUint32(20) <= 16000000) {
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += 8192) {
+            binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+        }
+        png.data = btoa(binary);
+    }
+    return png;
+};
 // The files the program made or changed (as text, at most ${MAX_FILE_SIZE} characters each, at most 20).
 const changedFiles = (given) => {
     const FS = pyodide.FS;
@@ -453,6 +470,11 @@ const changedFiles = (given) => {
     for (const name of FS.readdir(cwd).sort()) {
         const path = cwd + '/' + name;
         if (name === '.' || name === '..' || !FS.isFile(FS.stat(path).mode) || out.length >= 20) {
+            continue;
+        }
+        const png = pngOf(FS.readFile(path));
+        if (png) {
+            out.push({name, ...png});
             continue;
         }
         const text = FS.readFile(path, {encoding: 'utf8'});

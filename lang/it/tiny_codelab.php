@@ -408,6 +408,7 @@ $string['hover_py_str'] = '[[str(x)]] trasforma un valore in testo, per esempio 
 $string['hover_py_try'] = '[[try:]] esegue un blocco, e se lì avviene un errore, viene eseguito il blocco [[except]] corrispondente invece di fermare il programma.';
 $string['hover_py_while'] = '[[while condition:]] ripete il blocco indentato finché la condizione è vera.';
 $string['hover_value'] = 'Valore al passo mostrato';
+$string['imagetoolarge'] = 'L’immagine {$a} è troppo grande per essere mostrata.';
 $string['importedcode'] = 'Il codice del diagramma di flusso (Apri in CodeLab) è nell\'editor. Controllalo, eseguilo e inserisci l\'esempio.';
 $string['input'] = 'Input';
 $string['inputline'] = 'Input del programma';

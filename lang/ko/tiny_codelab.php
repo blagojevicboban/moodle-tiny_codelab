@@ -408,6 +408,7 @@ $string['hover_py_str'] = '[[str(x)]]는 값을 문자열로 변환합니다(예
 $string['hover_py_try'] = '[[try:]] 블록을 실행하다가 오류가 발생하면 프로그램이 중단되는 대신 일치하는 [[except]] 블록이 실행됩니다.';
 $string['hover_py_while'] = '[[while condition:]]는 조건이 참인 동안 들여쓰기된 블록을 반복합니다.';
 $string['hover_value'] = '현재 표시된 단계의 값';
+$string['imagetoolarge'] = '이미지 {$a}은(는) 너무 커서 표시할 수 없습니다.';
 $string['importedcode'] = '순서도의 코드(CodeLab에서 열기)가 편집기에 들어 있습니다. 확인하고 실행한 뒤 예제를 삽입하세요.';
 $string['input'] = '입력';
 $string['inputline'] = '프로그램 입력';

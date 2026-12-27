@@ -408,6 +408,7 @@ $string['hover_py_str'] = '[[str(x)]] は値を文字列に変換します（例
 $string['hover_py_try'] = '[[try:]] はブロックを実行し、エラーが発生した場合はプログラムを止めずに対応する [[except]] ブロックを実行します。';
 $string['hover_py_while'] = '[[while condition:]] は条件が真であるあいだインデントされたブロックを繰り返します。';
 $string['hover_value'] = '表示中のステップでの値';
+$string['imagetoolarge'] = '画像 {$a} は大きすぎるため表示できません。';
 $string['importedcode'] = 'フローチャートのコード（「CodeLabで開く」）がエディタに入っています。内容を確認・実行してからサンプルを挿入してください。';
 $string['input'] = '入力';
 $string['inputline'] = 'プログラムへの入力';

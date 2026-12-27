@@ -29,11 +29,11 @@ import {errorNotes, renderErrorHints} from './errorhint';
 import {Terminal} from './terminal-lazy';
 import {DebugPanel} from './debugpanel-lazy';
 import {TurtleView} from './turtle-lazy';
-import {ChartView} from './chart-lazy';
+import {ChartView, imageFigure, imageSource} from './chart-lazy';
 
 const KEYS = ['loadingpython', 'running_browser', 'paused', 'status_ok', 'status_runtime', 'status_stopped',
     'status_toolong', 'inputline', 'inputok', 'turtle', 'turtlelimit', 'filesafter', 'filelines', 'filecut',
-    'loadingpackages', 'chart', 'chartsvg', 'chartpng', 'chartlimit', 'chartsize'];
+    'loadingpackages', 'chart', 'chartsvg', 'chartpng', 'chartlimit', 'chartsize', 'imagetoolarge'];
 let strings = null;
 
 /**
@@ -58,10 +58,11 @@ const loadStrings = async() => {
 export const lineCount = (text) => (text === '' ? 0 : text.replace(/\n$/, '').split('\n').length);
 
 /**
- * The files a run made or changed, under the console: each name with its number of lines, its text shown on a click.
+ * The files a run made or changed, under the console: the images (PNG, SVG), then each name with its number of lines, its
+ * text shown on a click (of an SVG image too; a PNG image has no text).
  *
  * @param {Object<string, string>} s strings
- * @param {Array<{name: string, text: string, size: number}>} files
+ * @param {Array<{name: string, text: string, size: number, type?: string, data?: string}>} files
  * @returns {HTMLElement}
  */
 export const filesAfterRun = (s, files) => {
@@ -71,7 +72,23 @@ export const filesAfterRun = (s, files) => {
     title.className = 'fw-bold';
     title.textContent = s.filesafter;
     box.append(title);
+    const images = document.createElement('div');
+    images.className = 'tiny_codelab-charts';
     for (const file of files) {
+        const src = imageSource(file);
+        if (src) {
+            images.append(imageFigure(s, file.name, src));
+        } else if (file.type) {
+            const note = document.createElement('p');
+            note.className = 'tiny_codelab-chart-note';
+            note.textContent = s.imagetoolarge.replace('{$a}', file.name);
+            images.append(note);
+        }
+    }
+    if (images.childElementCount) {
+        box.append(images);
+    }
+    for (const file of files.filter((f) => f.type !== 'image/png')) {
         const details = document.createElement('details');
         const summary = document.createElement('summary');
         summary.textContent = s.filelines.replace('{$a->name}', file.name).replace('{$a->lines}', lineCount(file.text));

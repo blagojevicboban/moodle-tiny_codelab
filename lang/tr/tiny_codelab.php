@@ -408,6 +408,7 @@ $string['hover_py_str'] = '[[str(x)]] bir değeri metne çevirir, örneğin [[st
 $string['hover_py_try'] = '[[try:]] bir bloğu çalıştırır ve orada hata oluşursa programı durdurmak yerine eşleşen [[except]] bloğunu çalıştırır.';
 $string['hover_py_while'] = '[[while condition:]] koşul doğru olduğu sürece girintili bloğu yineler.';
 $string['hover_value'] = 'Gösterilen adımdaki değer';
+$string['imagetoolarge'] = '{$a} görseli gösterilemeyecek kadar büyük.';
 $string['importedcode'] = 'Akış şemasının kodu (CodeLab\'de aç) düzenleyiciye alındı. Kontrol edin, çalıştırın ve örneği ekleyin.';
 $string['input'] = 'Girdi';
 $string['inputline'] = 'Program için girdi';

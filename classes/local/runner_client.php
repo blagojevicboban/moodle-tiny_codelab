@@ -305,7 +305,7 @@ class runner_client extends jobe {
                         'name' => $file['name'],
                         'text' => $file['text'],
                         'size' => is_int($file['size'] ?? null) ? $file['size'] : strlen($file['text']),
-                    ];
+                    ] + self::image_of($file);
                 }
             }
             if (!empty($outfiles)) {
@@ -313,5 +313,21 @@ class runner_client extends jobe {
             }
         }
         return $result;
+    }
+
+    /**
+     * The image in a file after a run (runner 0.37.0): PNG, or SVG whose text is cut. An image that is too large has a
+     * type and no data.
+     *
+     * @param array $file
+     * @return array empty, or type and perhaps data (base64)
+     */
+    private static function image_of(array $file): array {
+        if (!in_array($file['type'] ?? null, ['image/png', 'image/svg+xml'], true)) {
+            return [];
+        }
+        $data = $file['data'] ?? null;
+        $valid = is_string($data) && preg_match('~^[A-Za-z0-9+/]+={0,2}$~D', $data);
+        return ['type' => $file['type']] + ($valid ? ['data' => $data] : []);
     }
 }

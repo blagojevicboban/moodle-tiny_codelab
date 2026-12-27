@@ -77,6 +77,26 @@ final class run_test extends \advanced_testcase {
         $this->assertSame([['name' => 'out.txt', 'text' => "3\n", 'size' => 2]], $result['files']);
     }
 
+    /**
+     * Images of runner 0.37.0 reach the browser; an unknown type and data that is no base64 do not.
+     */
+    public function test_images_of_the_runner(): void {
+        $this->resetAfterTest();
+        set_config('jobeserver', '', 'tiny_codelab');
+        set_config('cloudkey', '', 'tiny_codelab');
+        set_config('runnerurl', 'wss://runner.example.org', 'tiny_codelab');
+        set_config('runnersecret', 'my-secret-0123456789', 'tiny_codelab');
+        $context = $this->student_context();
+        $png = ['name' => 'a.png', 'text' => '', 'size' => 9, 'type' => 'image/png', 'data' => 'iVBORw0KGgoAAAA='];
+        $large = ['name' => 'b.png', 'text' => '', 'size' => 2000000, 'type' => 'image/png'];
+        $plain = ['name' => 'c.txt', 'text' => 'x', 'size' => 1];
+        \curl::mock_response(json_encode(['status' => 'ok', 'stdout' => '', 'stderr' => '', 'cmpinfo' => '', 'files' => [
+            $png, $large + ['data' => 'not "base64"'], $plain + ['type' => 'text/html', 'data' => 'PGI+'],
+        ]]));
+        $result = external_api::clean_returnvalue(run::execute_returns(), run::execute($context->id, 'c', 'int x;', ''));
+        $this->assertSame([$png, $large, $plain], $result['files']);
+    }
+
     public function test_steps_only_for_sql(): void {
         $this->resetAfterTest();
         $context = $this->student_context();

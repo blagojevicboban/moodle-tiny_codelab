@@ -408,6 +408,7 @@ $string['hover_py_str'] = '[[str(x)]] zet een waarde om in een tekst, bijvoorbee
 $string['hover_py_try'] = '[[try:]] voert een blok uit; als daar een fout optreedt, wordt het bijbehorende [[except]]-blok uitgevoerd in plaats van dat het programma stopt.';
 $string['hover_py_while'] = '[[while condition:]] herhaalt het ingesprongen blok zolang de voorwaarde waar is.';
 $string['hover_value'] = 'Waarde bij de getoonde stap';
+$string['imagetoolarge'] = 'De afbeelding {$a} is te groot om te tonen.';
 $string['importedcode'] = 'De code van het stroomdiagram (Openen in CodeLab) staat in de editor. Controleer en voer deze uit, en voeg het voorbeeld in.';
 $string['input'] = 'Invoer';
 $string['inputline'] = 'Invoer voor het programma';

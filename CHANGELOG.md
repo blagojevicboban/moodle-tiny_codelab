@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.55.0 (2026-12-27)
+
+- Images a program makes: PNG and SVG files in the working folder are shown under the console after Run and Step, with a
+  button that downloads them. A PNG file from the server needs the CodeLab runner 0.37; an SVG file and Python in the
+  browser do not. A plot in R needs no code for the file.
+- An image over 1 MB is not shown, only its name. Before, a PNG file was shown as broken text.
+- The web service tiny_codelab_run returns type and data for images. One new string in all 29 languages.
+
 ## 1.54.0 (2026-12-27)
 
 - Editor: the option lens takes links of the page above any line (links), also in JavaScript and TypeScript. Used by the

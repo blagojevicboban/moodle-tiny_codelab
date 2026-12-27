@@ -40,7 +40,8 @@ let strings = null;
  */
 const loadStrings = async() => {
     if (!strings) {
-        const keys = STATUSES.map((s) => `status_${s}`).concat(['running', 'nooutput', 'filesafter', 'filelines', 'filecut']);
+        const keys = STATUSES.map((s) => `status_${s}`).concat(['running', 'nooutput', 'filesafter', 'filelines', 'filecut',
+            'chartpng', 'chartsvg', 'imagetoolarge']);
         const values = await getStrings(keys.map((key) => ({key, component})));
         strings = Object.fromEntries(keys.map((key, i) => [key, values[i]]));
     }

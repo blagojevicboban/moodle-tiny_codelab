@@ -408,6 +408,7 @@ $string['hover_py_str'] = '[[str(x)]] turns a value into a text, for example [[s
 $string['hover_py_try'] = '[[try:]] runs a block, and if an error happens there, the matching [[except]] block runs instead of stopping the program.';
 $string['hover_py_while'] = '[[while condition:]] repeats the indented block as long as the condition is true.';
 $string['hover_value'] = 'Value at the shown step';
+$string['imagetoolarge'] = 'The image {$a} is too large to show.';
 $string['importedcode'] = 'The code of the flowchart (Open in CodeLab) is in the editor. Check it, run it and insert the example.';
 $string['input'] = 'Input';
 $string['inputline'] = 'Input for the program';

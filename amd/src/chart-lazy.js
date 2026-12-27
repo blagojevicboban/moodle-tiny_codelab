@@ -114,6 +114,57 @@ const download = (blob, name) => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
+/**
+ * The address of an image a program made: a data: address for an <img>. Never a blob: address or a part of the page: an
+ * SVG file can hold scripts, and a blob: address opened in a new tab would run them as this site.
+ *
+ * @param {{name: string, text: string, size: number, type?: string, data?: string}} file a file after a run
+ * @returns {string} '' when the file is no image (or its data did not come)
+ */
+export const imageSource = ({name, text, size, type, data}) => {
+    const base64 = typeof data === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(data) ? data : '';
+    if (type === 'image/png') {
+        return base64.startsWith('iVBORw0KGgo') ? `data:image/png;base64,${base64}` : '';
+    }
+    if (!/\.svg$/i.test(name) || !/<svg[\s>]/.test(text)) {
+        return '';
+    }
+    if (size > text.length) {
+        return base64 ? `data:image/svg+xml;base64,${base64}` : '';
+    }
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
+};
+
+/**
+ * An image a program made, with its name and a button that downloads it. A broken image is taken away.
+ *
+ * @param {Object<string, string>} s strings chartpng, chartsvg
+ * @param {string} name of the file
+ * @param {string} src see imageSource
+ * @returns {HTMLElement}
+ */
+export const imageFigure = (s, name, src) => {
+    const figure = document.createElement('figure');
+    figure.className = 'tiny_codelab-chart';
+    const img = document.createElement('img');
+    img.alt = name;
+    img.className = 'tiny_codelab-chart-img';
+    img.addEventListener('error', () => figure.remove());
+    img.src = src;
+    const caption = document.createElement('figcaption');
+    caption.className = 'tiny_codelab-chart-caption';
+    const label = document.createElement('span');
+    label.textContent = name;
+    const link = document.createElement('a');
+    link.className = 'btn btn-sm btn-outline-secondary';
+    link.href = src;
+    link.download = name;
+    link.textContent = src.startsWith('data:image/png') ? s.chartpng : s.chartsvg;
+    caption.append(label, link);
+    figure.append(img, caption);
+    return figure;
+};
+
 export class ChartView {
     /**
      * The charts of a run, under the console (not on the page until the first chart).

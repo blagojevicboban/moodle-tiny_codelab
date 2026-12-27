@@ -408,6 +408,7 @@ $string['hover_py_str'] = '[[str(x)]] 将值转换为字符串，例如 [[str(5)
 $string['hover_py_try'] = '[[try:]] 执行代码块；如果其中发生错误，则执行匹配的 [[except]] 代码块，而不会直接终止程序。';
 $string['hover_py_while'] = '[[while condition:]] 只要条件为真就重复执行缩进的代码块。';
 $string['hover_value'] = '当前显示步骤的值';
+$string['imagetoolarge'] = '图片 {$a} 太大，无法显示。';
 $string['importedcode'] = '流程图的代码（在 CodeLab 中打开）已载入编辑器。请检查、运行并插入示例。';
 $string['input'] = '输入';
 $string['inputline'] = '程序输入';

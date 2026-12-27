@@ -408,6 +408,7 @@ $string['hover_py_str'] = 'A [[str(x)]] értéket szöveggé alakít, például 
 $string['hover_py_try'] = 'A [[try:]] lefuttat egy blokkot, és ha hiba történik benne, a program leállása helyett a megfelelő [[except]] blokk fut le.';
 $string['hover_py_while'] = 'A [[while feltétel:]] addig ismétli a beljebb húzott blokkot, amíg a feltétel igaz.';
 $string['hover_value'] = 'Érték a megjelenített lépésnél';
+$string['imagetoolarge'] = 'A(z) {$a} kép túl nagy a megjelenítéshez.';
 $string['importedcode'] = 'A folyamatábra kódja (Megnyitás CodeLabban) a szerkesztőben van. Ellenőrizd, futtasd és szúrd be a példát.';
 $string['input'] = 'Bemenet';
 $string['inputline'] = 'Bemenet a program számára';

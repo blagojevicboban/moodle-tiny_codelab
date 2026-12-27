@@ -408,6 +408,7 @@ $string['hover_py_str'] = '[[str(x)]] kthen një vlerë në tekst, për shembull
 $string['hover_py_try'] = '[[try:]] ekzekuton një bllok, dhe nëse ndodh një gabim aty, ekzekutohet blloku përkatës [[except]] në vend që të ndalet programi.';
 $string['hover_py_while'] = '[[while condition:]] përsërit bllokun e zhvendosur për sa kohë kushti është i vërtetë.';
 $string['hover_value'] = 'Vlera në hapin e shfaqur';
+$string['imagetoolarge'] = 'Figura {$a} është shumë e madhe për t’u shfaqur.';
 $string['importedcode'] = 'Kodi i bllokdiagramit (Hap në CodeLab) është në redaktor. Kontrollojeni, ekzekutojeni dhe futni shembullin.';
 $string['input'] = 'Hyrja';
 $string['inputline'] = 'Hyrja për programin';
