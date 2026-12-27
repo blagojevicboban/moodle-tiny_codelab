@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.60.0 (2026-12-27)
+
+- The run service takes up to 14 files beside the program (384 KB together) for the projects of assignsubmission_codelab
+  0.10.0. The CodeLab runner needs version 0.44.0 for that; Jobe takes them already. Examples in a text keep up to 5 files.
+
 ## 1.59.0 (2026-12-27)
 
 - Memory view for Java and C#: the objects of the program with arrows to them, as for Python. Two names of one list lead

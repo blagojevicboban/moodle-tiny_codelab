@@ -17,6 +17,7 @@
 namespace tiny_codelab\external;
 
 use core_external\external_api;
+use tiny_codelab\local\languages;
 
 /**
  * Unit tests for the web service tiny_codelab_run (without a Jobe server).
@@ -75,6 +76,32 @@ final class run_test extends \advanced_testcase {
             run::execute($context->id, 'c', 'int x;', '', [['name' => 'in.txt', 'text' => "1 2\n"]])
         );
         $this->assertSame([['name' => 'out.txt', 'text' => "3\n", 'size' => 2]], $result['files']);
+    }
+
+    /**
+     * Up to 14 files beside the program, 384 KB together; how many a site takes is told by its runner (0.44.0).
+     */
+    public function test_number_of_files(): void {
+        $this->resetAfterTest();
+        set_config('jobeserver', '', 'tiny_codelab');
+        set_config('cloudkey', '', 'tiny_codelab');
+        set_config('runnerurl', '', 'tiny_codelab');
+        $this->assertSame(14, languages::max_files());
+        set_config('runnerurl', 'wss://runner.example.org', 'tiny_codelab');
+        set_config('runnersecret', 'my-secret-0123456789', 'tiny_codelab');
+        $context = $this->student_context();
+        $files = fn(int $count, int $size = 1): array =>
+            array_map(fn($i) => ['name' => "f$i.h", 'text' => str_repeat('x', $size)], range(1, $count));
+        \curl::mock_response(json_encode(['status' => 'ok', 'stdout' => '1', 'stderr' => '', 'cmpinfo' => '']));
+        $this->assertSame('ok', run::execute($context->id, 'c', 'int x;', '', $files(14))['status']);
+        $this->assertSame('toolarge', run::execute($context->id, 'c', 'int x;', '', $files(15))['status']);
+        $this->assertSame('toolarge', run::execute($context->id, 'c', 'int x;', '', $files(7, 65536))['status']);
+        $health = ['ok' => true, 'languages' => ['c']];
+        foreach ([[[], 5], [['maxfiles' => 14], 14], [['maxfiles' => 99], 14]] as [$more, $expected]) {
+            \cache::make('tiny_codelab', 'languages')->purge();
+            \curl::mock_response(json_encode($health + $more));
+            $this->assertSame($expected, languages::max_files());
+        }
     }
 
     /**

@@ -24,6 +24,7 @@ use core_external\external_value;
 use tiny_codelab\local\backend;
 use tiny_codelab\local\interactive;
 use tiny_codelab\local\jobe;
+use tiny_codelab\local\languages;
 use tiny_codelab\local\runner_client;
 
 /**
@@ -162,7 +163,8 @@ class run extends external_api {
         }
         $cleanfiles = [];
         $seen = [];
-        if (count($params['files']) > 5) {
+        $total = 0;
+        if (count($params['files']) > languages::MAX_FILES) {
             return self::result(['status' => 'toolarge']);
         }
         foreach ($params['files'] as $file) {
@@ -172,6 +174,10 @@ class run extends external_api {
                 throw new \invalid_parameter_exception('Invalid file name');
             }
             if (strlen($text) > jobe::MAX_SIZE) {
+                return self::result(['status' => 'toolarge']);
+            }
+            $total += strlen($text);
+            if ($total > languages::MAX_FILES_SIZE) {
                 return self::result(['status' => 'toolarge']);
             }
             $seen[$name] = true;

@@ -134,7 +134,9 @@ class runner_client extends jobe {
         }
         // Runner 0.40.0 and newer can measure the run time (see measure).
         $measure = !empty($data['measure']) ? ['measure' => true] : [];
-        return ['ok' => true, 'versions' => $versions, 'error' => ''] + $measure;
+        // Runner 0.44.0 and newer tell how many files a program may have beside it.
+        $maxfiles = is_int($data['maxfiles'] ?? null) ? ['maxfiles' => $data['maxfiles']] : [];
+        return ['ok' => true, 'versions' => $versions, 'error' => ''] + $measure + $maxfiles;
     }
 
     /**

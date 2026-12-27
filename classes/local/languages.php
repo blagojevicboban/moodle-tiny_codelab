@@ -141,6 +141,27 @@ class languages {
         return array_values(array_intersect(self::enabled(), $can));
     }
 
+    /** The most files beside the program that any server takes. */
+    const MAX_FILES = 14;
+
+    /** The most bytes of all files beside the program. */
+    const MAX_FILES_SIZE = 393216;
+
+    /**
+     * How many files a program may have beside it on this site: 14 on Jobe and on the CodeLab runner 0.44.0, 5 on an older
+     * runner or one that does not answer. With a runner set, its limit counts also on a site that grades on Jobe, since
+     * the interactive runs and Step go to the runner.
+     *
+     * @return int
+     */
+    public static function max_files(): int {
+        if (interactive::url() === '') {
+            return self::MAX_FILES;
+        }
+        $info = self::server(new runner_client());
+        return max(5, min(self::MAX_FILES, (int) ($info['maxfiles'] ?? 5)));
+    }
+
     /**
      * Every language of CodeLab: those of Jobe, then those that run only on the interactive server (SQL).
      *
