@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.54.0 (2026-12-27)
+
+- Editor: the option lens takes links of the page above any line (links), also in JavaScript and TypeScript. Used by the
+  tests of one function in qtype_codelab 1.36.0.
+
 ## 1.53.0 (2026-12-27)
 
 - Editor: with the option lockedGaps the free places between locked lines stay: a change that would remove one or make a

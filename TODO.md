@@ -108,7 +108,7 @@ Za duge programe i nastavnika koji pregleda mnogo odgovora.
   koda editora; stringovi u 28 jezika.
 
 ### 2.9 Za kasnije (nije planirano)
-- [x] (urađeno 2026-12-13: `amd/src/codelens.js`, linkovi "Run" i "Step" iznad `main` / `__main__` bloka, opcija `lens` u `createEditor`, filter viewer je koristi; test `devtools/cdp-codelab-codelens.mjs`; "Run test" po funkciji nije urađen) **CodeLens**
+- [x] (urađeno 2026-12-13: `amd/src/codelens.js`, linkovi "Run" i "Step" iznad `main` / `__main__` bloka, opcija `lens` u `createEditor`, filter viewer je koristi; test `devtools/cdp-codelab-codelens.mjs`; "Run test" po funkciji urađen 2026-12-27: tiny 1.54.0 `lens.links`, qtype 1.36.0 `functionlens.js`) **CodeLens**
 - [x] (urađeno 2026-12-13: `amd/src/ghost.js`, pravila a ne model: dvotačka ili zagrada bloka, brojačka petlja, parametri main-a, `__main__`; Tab; podešavanje u Editor settings; test `devtools/cdp-codelab-ghost.mjs`) **Inline completions**.
 - **Semantic highlighting** za sopstvene jezike (nije planirano, mala korist).
 - Inline completions iz AI-ja Moodle-a (ne samo pravila) **[dizajn]**: pedagoški rizik da predlog reši zadatak.

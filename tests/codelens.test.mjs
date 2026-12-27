@@ -20,7 +20,7 @@
  */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {entryLine} from '../amd/src/codelens-lazy.js';
+import {entryLine, pageLinks} from '../amd/src/codelens-lazy.js';
 
 const at = (lang, code) => entryLine(lang, code.split('\n'));
 
@@ -49,4 +49,13 @@ test('no entry point and other languages', () => {
     assert.equal(at('python', 'print(1)'), 0);
     assert.equal(at('javascript', 'function main() {}'), 0);
     assert.equal(at('sql', 'select 1'), 0);
+});
+
+test('links of the page: with a text, a function and a line of the program', () => {
+    const run = () => null;
+    const good = {line: 2, title: 'Run the tests: 1', run};
+    const lens = {links: (lines, lang) => [good, {line: 9, title: 'x', run}, {line: 1, title: '', run}, {line: 1, title: lang}]};
+    assert.deepEqual(pageLinks(lens, ['a', 'b'], 'python'), [good]);
+    assert.deepEqual(pageLinks({run}, ['a'], 'python'), []);
+    assert.deepEqual(pageLinks(null, ['a'], 'python'), []);
 });

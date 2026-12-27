@@ -647,8 +647,9 @@ const registerProviders = async(monaco, options) => {
  * @param {Array<{from: number, to: number}>} [options.lockedRanges] lines that can be seen but not changed
  * @param {boolean} [options.lockedGaps] the free places around the locked lines may not disappear and no new one may appear
  * @param {string} [options.lockedLabel] hover text and message of a locked line
- * @param {{run: ?function(): void, step: ?function(): void}} [options.lens] links "Run" and "Step" above the entry point
- *     (main, the `__main__` block), calling what the buttons of the page call (tiny_codelab/codelens)
+ * @param {{run: ?function(): void, step: ?function(): void, links: ?function(string[], string): Object[]}} [options.lens]
+ *     links "Run" and "Step" above the entry point (main, the `__main__` block), calling what the buttons of the page call
+ *     (tiny_codelab/codelens); links gives more of them, {line, title, run}, for the lines and the language of the program
  * @param {function(): string} [options.sqlSetup] SQL: the hidden setup, for the typing help with its tables
  * @param {function(): {compiler: string, std: string}} [options.build] C and C++: the compiler profile and the standard
  *     of the example, for the language service of the runner (default: those of the runner)
