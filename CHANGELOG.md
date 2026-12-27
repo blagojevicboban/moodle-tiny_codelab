@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.53.0 (2026-12-27)
+
+- Editor: with the option lockedGaps the free places between locked lines stay: a change that would remove one or make a
+  new one is taken back. Used by Fill in the blanks of qtype_codelab 1.34.0.
+
 ## 1.52.2 - 2026-12-20
 
 - Faster pages on the whole site: the internal modules of the editor are no longer part of the JavaScript that Moodle loads on every page (first.js). They are loaded only when needed.

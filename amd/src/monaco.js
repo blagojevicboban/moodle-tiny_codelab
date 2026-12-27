@@ -478,11 +478,12 @@ const attachLineNotes = (editor, monaco, doc) => {
  * Locked parts of the code: whole lines that are shown but cannot be changed (the frame of a task, the lines of a Find
  * the bug program around the bug). Monaco has no such thing, so a change that touches a locked line is taken back with
  * one undo at once; new lines next to a locked part are allowed. The lines are decorations, so they move with the code.
+ * With lockedGaps the free places are fixed too: none may disappear and no new one may appear (fill in the blanks).
  *
  * @param {Object} editor Monaco editor instance
  * @param {Object} monaco Monaco API
  * @param {Object} options the options of createEditor: lockedRanges (first and last line of each locked part) and
- *     lockedLabel (hover text and message of a refused change)
+ *     lockedLabel (hover text and message of a refused change), lockedGaps (keep the free places between them)
  * @returns {{set: function(Array<{from: number, to: number}>): void, get: function(): Array<{from: number, to: number}>,
  *            reapply: function(): void, quiet: function(function(): void): void}}
  */
@@ -491,6 +492,7 @@ const attachLockedRanges = (editor, monaco, options) => {
     const collection = editor.createDecorationsCollection();
     let configured = [];
     let texts = [];
+    let gaps = '';
     let busy = false;
 
     const read = () => {
@@ -504,8 +506,16 @@ const attachLockedRanges = (editor, monaco, options) => {
             model.getLineMaxColumn(range.endLineNumber)));
     };
 
+    // Where there are free lines: before, between and after the locked parts, as 1 and 0.
+    const freePlaces = (ranges) => {
+        const ends = [0, ...ranges.map((range) => range.endLineNumber)];
+        const starts = [...ranges.map((range) => range.startLineNumber), editor.getModel().getLineCount() + 1];
+        return starts.map((start, i) => (start - ends[i] > 1 ? 1 : 0)).join('');
+    };
+
     const snapshot = () => {
         texts = read().map((range) => (range ? fullText(range) : null));
+        gaps = options.lockedGaps ? freePlaces(read().filter(Boolean)) : '';
     };
 
     const set = (list) => {
@@ -528,7 +538,8 @@ const attachLockedRanges = (editor, monaco, options) => {
     const intact = () => {
         const now = read();
         return now.length === texts.length && now.every((range, i) => range && texts[i] !== null
-            && range.endLineNumber >= range.startLineNumber && fullText(range) === texts[i]);
+            && range.endLineNumber >= range.startLineNumber && fullText(range) === texts[i])
+            && (!options.lockedGaps || freePlaces(now) === gaps);
     };
 
     // The lines as they were after the last accepted change: an undo gives the text back, not the decorations.
@@ -634,6 +645,7 @@ const registerProviders = async(monaco, options) => {
  * @param {boolean} [options.markLine] a click left of the line numbers marks one line (Find the bug)
  * @param {string} [options.markLabel] hover text of the marked line
  * @param {Array<{from: number, to: number}>} [options.lockedRanges] lines that can be seen but not changed
+ * @param {boolean} [options.lockedGaps] the free places around the locked lines may not disappear and no new one may appear
  * @param {string} [options.lockedLabel] hover text and message of a locked line
  * @param {{run: ?function(): void, step: ?function(): void}} [options.lens] links "Run" and "Step" above the entry point
  *     (main, the `__main__` block), calling what the buttons of the page call (tiny_codelab/codelens)
