@@ -78,9 +78,9 @@ const entryName = (name, index) => {
 };
 
 /**
- * Make a ZIP archive of some text files.
+ * Make a ZIP archive of some files: texts, or bytes of binary files.
  *
- * @param {Array<{name: string, text: string}>} files
+ * @param {Array<{name: string, text?: string, bytes?: Uint8Array}>} files
  * @param {Date} [date] the time of the files (now)
  * @returns {Uint8Array}
  */
@@ -99,7 +99,7 @@ export const makeZip = (files, date = new Date()) => {
         }
         seen.add(name.toLowerCase());
         const nameBytes = encoder.encode(name);
-        const data = encoder.encode(String(file.text ?? ''));
+        const data = file.bytes || encoder.encode(String(file.text ?? ''));
         const crc = crc32(data);
         const local = new DataView(new ArrayBuffer(30));
         local.setUint32(0, 0x04034b50, true);
@@ -151,7 +151,7 @@ export const makeZip = (files, date = new Date()) => {
 /**
  * Let the browser save a ZIP archive of some files.
  *
- * @param {Array<{name: string, text: string}>} files
+ * @param {Array<{name: string, text?: string, bytes?: Uint8Array}>} files
  * @param {string} filename name of the archive
  */
 export const downloadZip = (files, filename) => {

@@ -21,6 +21,7 @@ use core_external\external_function_parameters;
 use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
+use tiny_codelab\local\binary;
 use tiny_codelab\local\compiler;
 use tiny_codelab\local\jobe;
 use tiny_codelab\local\languages;
@@ -59,7 +60,8 @@ class measure extends external_api {
             'files' => new external_multiple_structure(
                 new external_single_structure([
                     'name' => new external_value(PARAM_RAW, 'File name'),
-                    'text' => new external_value(PARAM_RAW, 'File text'),
+                    'text' => new external_value(PARAM_RAW, 'File text, or the base64 of its bytes'),
+                    'encoding' => new external_value(PARAM_ALPHANUM, 'base64 for a binary file', VALUE_OPTIONAL),
                 ]),
                 'Input files in the working folder',
                 VALUE_DEFAULT,
@@ -122,7 +124,10 @@ class measure extends external_api {
             throw new \invalid_parameter_exception('Invalid sizes');
         }
         // The names of the files and the arguments are checked by the runner.
-        $texts = array_merge([$params['code']], array_column($params['files'], 'text'));
+        if (array_filter($params['files'], fn($file) => !binary::valid($file))) {
+            throw new \invalid_parameter_exception('Invalid file content');
+        }
+        $texts = array_merge([$params['code']], array_map([binary::class, 'bytes'], $params['files']));
         if (
             max(array_map('strlen', $texts)) > jobe::MAX_SIZE || strlen($params['template']) > self::MAX_TEMPLATE
                 || count($params['files']) > 5 || count($params['args']) > 16
@@ -139,7 +144,7 @@ class measure extends external_api {
         \core\session\manager::write_close();
         $options = compiler::payload($params['lang'], $params['compiler'], $params['std']);
         if ($params['files']) {
-            $options['files'] = array_values($params['files']);
+            $options['files'] = array_map([binary::class, 'for_runner'], array_values($params['files']));
         }
         if ($params['args']) {
             $options['args'] = array_values($params['args']);

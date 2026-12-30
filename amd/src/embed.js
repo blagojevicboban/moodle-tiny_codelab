@@ -22,8 +22,7 @@
  */
 import {blockClass, langPrefix, themePrefix, ccPrefix, compilers, stdClassOf, stdFromClass, runClass, noAssistClass,
     stdinClass, argsClass, setupClass, erLayoutClass, languages, defaultLanguage, themes, defaultTheme, fileClass, fileClassOf,
-    fileNameOf,
-    validFileName} from './common';
+    fileNameOf, base64Class, validFileName} from './common';
 
 /** Class of the id of a block: codelab-id- and eight letters or digits, kept when the block is edited. */
 export const idPrefix = 'codelab-id-';
@@ -105,7 +104,8 @@ export const erLayoutOf = (pre) => companionOf(pre, erLayoutClass);
  * setup and input, up to the next element that is none of these.
  *
  * @param {HTMLElement} pre the <pre class="codelab"> element
- * @returns {Array<{name: string, text: string, element: HTMLElement}>} in the order of the page
+ * @returns {Array<{name: string, text: string, encoding?: string, element: HTMLElement}>} in the order of the page; the
+ *     text of a binary file is the base64 of its bytes
  */
 export const filesOf = (pre) => {
     const files = [];
@@ -114,7 +114,9 @@ export const filesOf = (pre) => {
         if (next.classList.contains(fileClass)) {
             const name = [...next.classList].map(fileNameOf).find(Boolean);
             if (name && !files.some((f) => f.name === name)) {
-                files.push({name, text: next.textContent, element: next});
+                files.push(next.classList.contains(base64Class)
+                    ? {name, text: next.textContent.replace(/\s+/g, ''), encoding: 'base64', element: next}
+                    : {name, text: next.textContent, element: next});
             }
         } else if (!next.classList.contains(stdinClass) && !next.classList.contains(argsClass) &&
                 !next.classList.contains(setupClass) &&
@@ -131,7 +133,7 @@ export const filesOf = (pre) => {
  *
  * @param {HTMLElement} pre the <pre class="codelab"> element
  * @returns {{lang: string, run: boolean, noassist: boolean, code: string, stdin: string, setup: string, id: string,
- *     files: Array<{name: string, text: string}>}}
+ *     files: Array<{name: string, text: string, encoding?: string}>}}
  */
 export const readBlock = (pre) => {
     const idClass = [...pre.classList].find((c) => c.startsWith(idPrefix) && /^[a-z0-9]{8}$/.test(c.slice(idPrefix.length)));
@@ -159,7 +161,7 @@ export const readBlock = (pre) => {
         // Stable across moves of the block on the page (tiny_codelab 1.18); '' for older blocks.
         id: idClass ? idClass.slice(idPrefix.length) : '',
         // Input files of a Python program (tiny_codelab 1.22).
-        files: filesOf(pre).map(({name, text}) => ({name, text})),
+        files: filesOf(pre).map(({name, text, encoding}) => ({name, text, ...(encoding ? {encoding} : {})})),
     };
 };
 
@@ -167,7 +169,7 @@ export const readBlock = (pre) => {
  * HTML of a CodeLab block, followed by its setup, its input block and its files when it has them.
  *
  * @param {{lang: string, theme?: string, run: boolean, noassist: boolean, code: string, stdin?: string, args?: string,
- *     setup?: string, id?: string, files?: Array<{name: string, text: string}>}} block
+ *     setup?: string, id?: string, files?: Array<{name: string, text: string, encoding?: string}>}} block
  * @returns {string}
  */
 export const blockHtml = (block) => {
@@ -208,6 +210,11 @@ export const blockHtml = (block) => {
             const companion = document.createElement('pre');
             companion.className = `${fileClass} ${fileClassOf(file.name)}`;
             companion.textContent = file.text;
+            if (file.encoding) {
+                companion.classList.add(base64Class);
+                // Short lines: a block in the editor is not wider than the page.
+                companion.textContent = file.text.replace(/.{76}(?=.)/g, '$&\n');
+            }
             html += companion.outerHTML;
         }
     }

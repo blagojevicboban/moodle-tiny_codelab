@@ -26,6 +26,7 @@
 
 import {TURTLE_PY} from './turtle-lazy';
 import {MAX_FILE_SIZE} from './common';
+import {BINARY_TYPE, MAX_BINARY_SIZE} from './hexview-lazy';
 import {MAX_CHARTS, MAX_CHART_SIZE, neededPackages} from './chart-lazy';
 
 /** Most characters of output passed on; then the program is stopped (an endless print would freeze the page). */
@@ -477,10 +478,19 @@ const putFiles = (files) => {
                 folders.push(folder);
             }
         });
-        FS.writeFile(cwd + '/' + file.name, file.text);
-        given[file.name] = file.text;
+        const bytes = file.encoding ? Uint8Array.from(atob(file.text), (c) => c.charCodeAt(0))
+            : new TextEncoder().encode(file.text);
+        FS.writeFile(cwd + '/' + file.name, bytes);
+        given[file.name] = bytes;
     }
     return given;
+};
+const base64Of = (bytes) => {
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 8192) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    }
+    return btoa(binary);
 };
 // A PNG image (by its content) in base64, as the CodeLab runner sends it: without data when it is over 1 MB or 16 million
 // pixels. null: no PNG image.
@@ -491,15 +501,20 @@ const pngOf = (bytes) => {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
     const png = {text: '', size: bytes.length, type: 'image/png'};
     if (bytes.length <= 1048576 && view.getUint32(16) * view.getUint32(20) <= 16000000) {
-        let binary = '';
-        for (let i = 0; i < bytes.length; i += 8192) {
-            binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-        }
-        png.data = btoa(binary);
+        png.data = base64Of(bytes);
     }
     return png;
 };
-// The files the program made or changed (as text, at most ${MAX_FILE_SIZE} characters each, at most 20).
+// Whether bytes are no text, by the rule of the CodeLab runner (as isBinary of tiny_codelab/hexview-lazy).
+const isBinary = (bytes) => {
+    try {
+        return /[\\x00-\\x06\\x0E-\\x1A\\x1C-\\x1F]/.test(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
+    } catch (err) {
+        return true;
+    }
+};
+// The files the program made or changed: as text, or in base64 when they are binary; at most ${MAX_FILE_SIZE} characters
+// or bytes each, at most 20.
 const changedFiles = (given) => {
     const FS = pyodide.FS;
     const cwd = FS.cwd();
@@ -509,15 +524,25 @@ const changedFiles = (given) => {
         if (name === '.' || name === '..' || !FS.isFile(FS.stat(path).mode) || out.length >= 20) {
             continue;
         }
-        const png = pngOf(FS.readFile(path));
+        const bytes = FS.readFile(path);
+        const before = given[name];
+        if (before && before.length === bytes.length && before.every((b, i) => b === bytes[i])) {
+            continue;
+        }
+        const png = pngOf(bytes);
         if (png) {
             out.push({name, ...png});
             continue;
         }
-        const text = FS.readFile(path, {encoding: 'utf8'});
-        if (given[name] !== text) {
-            out.push({name, text: text.slice(0, ${MAX_FILE_SIZE}), size: text.length});
+        const binary = isBinary(bytes);
+        const text = binary ? '' : new TextDecoder('utf-8', {ignoreBOM: true}).decode(bytes);
+        const file = {name, text: text.slice(0, ${MAX_FILE_SIZE}), size: text.length};
+        if (binary || /\\.(bin|dat)$/i.test(name)) {
+            file.size = bytes.length;
+            file.type = '${BINARY_TYPE}';
+            file.data = base64Of(bytes.subarray(0, ${MAX_BINARY_SIZE}));
         }
+        out.push(file);
     }
     return out;
 };

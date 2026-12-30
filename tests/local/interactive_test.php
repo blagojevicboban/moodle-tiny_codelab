@@ -61,6 +61,14 @@ final class interactive_test extends \advanced_testcase {
         $this->assertArrayNotHasKey('args', $sql);
     }
 
+    public function test_runner_request_with_a_binary_file(): void {
+        $files = [['name' => 'a.txt', 'text' => 'x'], ['name' => 'a.bin', 'text' => 'AAE=', 'encoding' => 'base64']];
+        $body = json_decode((new runner_client(7, 256))->request('c', 'int x;', '', $files)['body'], true);
+        $this->assertTrue($body['binary']);
+        // Without a text: a runner older than 0.48.0 refuses it.
+        $this->assertSame([$files[0], ['name' => 'a.bin', 'encoding' => 'base64', 'data' => 'AAE=']], $body['files']);
+    }
+
     public function test_runner_client_not_configured_and_signatures(): void {
         $this->resetAfterTest();
         set_config('cloudkey', '', 'tiny_codelab');

@@ -22,6 +22,7 @@ use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
 use tiny_codelab\local\backend;
+use tiny_codelab\local\binary;
 use tiny_codelab\local\interactive;
 use tiny_codelab\local\jobe;
 use tiny_codelab\local\languages;
@@ -52,7 +53,8 @@ class run extends external_api {
             'files' => new external_multiple_structure(
                 new external_single_structure([
                     'name' => new external_value(PARAM_RAW, 'File name'),
-                    'text' => new external_value(PARAM_RAW, 'File text'),
+                    'text' => new external_value(PARAM_RAW, 'File text, or the base64 of its bytes'),
+                    'encoding' => new external_value(PARAM_ALPHANUM, 'base64 for a binary file', VALUE_OPTIONAL),
                 ]),
                 'Input files in the working folder',
                 VALUE_DEFAULT,
@@ -177,15 +179,20 @@ class run extends external_api {
             if (str_contains($name, '/') && !backend::on_runner($params['lang'])) {
                 return self::result(['status' => 'nofolders']);
             }
-            if (strlen($text) > jobe::MAX_SIZE) {
+            $encoding = (string) ($file['encoding'] ?? '');
+            if (!binary::valid($file)) {
+                throw new \invalid_parameter_exception('Invalid file content');
+            }
+            $size = strlen(binary::bytes($file));
+            if ($size > jobe::MAX_SIZE) {
                 return self::result(['status' => 'toolarge']);
             }
-            $total += strlen($text);
+            $total += $size;
             if ($total > languages::MAX_FILES_SIZE) {
                 return self::result(['status' => 'toolarge']);
             }
             $seen[$name] = true;
-            $cleanfiles[] = ['name' => $name, 'text' => $text];
+            $cleanfiles[] = ['name' => $name, 'text' => $text] + ($encoding === '' ? [] : ['encoding' => $encoding]);
         }
         $cleanargs = array_values(array_map('strval', $params['args']));
         if (count($cleanargs) > 16 || ($cleanargs && $params['lang'] === 'mysql')) {
@@ -267,9 +274,17 @@ class run extends external_api {
                     'name' => new external_value(PARAM_RAW, 'File name'),
                     'text' => new external_value(PARAM_RAW, 'File text'),
                     'size' => new external_value(PARAM_INT, 'Full character or byte size'),
-                    // Only from the CodeLab runner 0.37.0 and later.
-                    'type' => new external_value(PARAM_RAW, 'image/png or image/svg+xml', VALUE_OPTIONAL),
-                    'data' => new external_value(PARAM_RAW, 'The image in base64, none when it is too large', VALUE_OPTIONAL),
+                    // Images only from the CodeLab runner 0.37.0 and later, binary files from 0.48.0.
+                    'type' => new external_value(
+                        PARAM_RAW,
+                        'image/png, image/svg+xml, or application/octet-stream for a binary file',
+                        VALUE_OPTIONAL
+                    ),
+                    'data' => new external_value(
+                        PARAM_RAW,
+                        'The bytes in base64: none of an image that is too large, the first 64 KB of a binary file',
+                        VALUE_OPTIONAL
+                    ),
                 ]),
                 'Files created or changed by the program',
                 VALUE_OPTIONAL

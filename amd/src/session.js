@@ -30,10 +30,11 @@ import {Terminal} from './terminal-lazy';
 import {DebugPanel} from './debugpanel-lazy';
 import {TurtleView} from './turtle-lazy';
 import {ChartView, imageFigure, imageSource} from './chart-lazy';
+import {BINARY_TYPE, HEX_KEYS, hexView} from './hexview-lazy';
 
 const KEYS = ['loadingpython', 'running_browser', 'paused', 'status_ok', 'status_runtime', 'status_stopped',
     'status_toolong', 'inputline', 'inputok', 'turtle', 'turtlelimit', 'filesafter', 'filelines', 'filecut',
-    'loadingpackages', 'chart', 'chartsvg', 'chartpng', 'chartlimit', 'chartsize', 'imagetoolarge'];
+    'loadingpackages', 'chart', 'chartsvg', 'chartpng', 'chartlimit', 'chartsize', 'imagetoolarge', ...HEX_KEYS];
 let strings = null;
 
 /**
@@ -59,7 +60,7 @@ export const lineCount = (text) => (text === '' ? 0 : text.replace(/\n$/, '').sp
 
 /**
  * The files a run made or changed, under the console: the images (PNG, SVG), then each name with its number of lines, its
- * text shown on a click (of an SVG image too; a PNG image has no text).
+ * text shown on a click (of an SVG image too; a PNG image has no text), or its bytes when it is binary.
  *
  * @param {Object<string, string>} s strings
  * @param {Array<{name: string, text: string, size: number, type?: string, data?: string}>} files
@@ -78,7 +79,7 @@ export const filesAfterRun = (s, files) => {
         const src = imageSource(file);
         if (src) {
             images.append(imageFigure(s, file.name, src));
-        } else if (file.type) {
+        } else if (file.type && file.type !== BINARY_TYPE) {
             const note = document.createElement('p');
             note.className = 'tiny_codelab-chart-note';
             note.textContent = s.imagetoolarge.replace('{$a}', file.name);
@@ -89,6 +90,18 @@ export const filesAfterRun = (s, files) => {
         box.append(images);
     }
     for (const file of files.filter((f) => f.type !== 'image/png')) {
+        const binary = file.type === BINARY_TYPE;
+        if (binary) {
+            const bytes = document.createElement('details');
+            const size = document.createElement('summary');
+            size.textContent = s.hexsize.replace('{$a->name}', file.name).replace('{$a->size}', file.size);
+            bytes.append(size, hexView(s, file));
+            box.append(bytes);
+        }
+        if (binary && !file.text) {
+            continue;
+        }
+        // A text, also the one in a .bin or .dat file.
         const details = document.createElement('details');
         const summary = document.createElement('summary');
         summary.textContent = s.filelines.replace('{$a->name}', file.name).replace('{$a->lines}', lineCount(file.text));
@@ -96,7 +109,7 @@ export const filesAfterRun = (s, files) => {
         pre.className = 'mb-1';
         pre.textContent = file.text;
         details.append(summary, pre);
-        if (file.size > file.text.length) {
+        if (!binary && file.size > file.text.length) {
             const cut = document.createElement('div');
             cut.className = 'small';
             cut.textContent = s.filecut.replace('{$a}', file.text.length);

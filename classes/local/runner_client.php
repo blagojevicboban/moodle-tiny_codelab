@@ -283,7 +283,11 @@ class runner_client extends jobe {
             $payload['memory'] = $this->memorylimit;
         }
         if (!empty($files)) {
-            $payload['files'] = array_values($files);
+            $payload['files'] = array_map([binary::class, 'for_runner'], array_values($files));
+        }
+        // Runner 0.48.0 then sends binary files after the run as their bytes.
+        if ($lang !== 'mysql') {
+            $payload['binary'] = true;
         }
         if (!empty($args) && $lang !== 'mysql') {
             $payload['args'] = array_values($args);
@@ -346,7 +350,7 @@ class runner_client extends jobe {
                         'name' => $file['name'],
                         'text' => $file['text'],
                         'size' => is_int($file['size'] ?? null) ? $file['size'] : strlen($file['text']),
-                    ] + self::image_of($file);
+                    ] + self::data_of($file);
                 }
             }
             if (!empty($outfiles)) {
@@ -357,18 +361,18 @@ class runner_client extends jobe {
     }
 
     /**
-     * The image in a file after a run (runner 0.37.0): PNG, or SVG whose text is cut. An image that is too large has a
-     * type and no data.
+     * The bytes of a file after a run: of an image (runner 0.37.0; PNG, or SVG whose text is cut), or of a binary file
+     * (runner 0.48.0, at most its first 64 KB). An image that is too large has a type and no data.
      *
      * @param array $file
      * @return array empty, or type and perhaps data (base64)
      */
-    private static function image_of(array $file): array {
-        if (!in_array($file['type'] ?? null, ['image/png', 'image/svg+xml'], true)) {
+    private static function data_of(array $file): array {
+        if (!in_array($file['type'] ?? null, ['image/png', 'image/svg+xml', binary::TYPE], true)) {
             return [];
         }
         $data = $file['data'] ?? null;
-        $valid = is_string($data) && preg_match('~^[A-Za-z0-9+/]+={0,2}$~D', $data);
+        $valid = is_string($data) && preg_match('~^[A-Za-z0-9+/]*={0,2}$~D', $data);
         return ['type' => $file['type']] + ($valid ? ['data' => $data] : []);
     }
 }

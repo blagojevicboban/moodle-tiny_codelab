@@ -77,6 +77,8 @@ export const erLayoutClass = 'codelab-erlayout';
  */
 export const fileClass = 'codelab-file';
 export const filePrefix = 'codelab-file-';
+/** Class of a binary file of a block: its text is the base64 of its bytes. */
+export const base64Class = 'codelab-base64';
 /** At most this many files per block. */
 export const MAX_FILES = 5;
 /** At most this many characters per file. */
@@ -116,9 +118,10 @@ export const fileNameOf = (className) => {
 
 /**
  * What is wrong with the files of the dialog, or null: a name that cannot be kept in a class, a name used twice, a file
- * that is too large. Empty rows (no name and no text) are left out when the block is saved.
+ * that is too large, bytes that are not pairs of hexadecimal digits. Empty rows (no name and
+ * no text) are left out when the block is saved.
  *
- * @param {Array<{name: string, text: string}>} files
+ * @param {Array<{name: string, text: string, encoding?: string, bad?: boolean}>} files
  * @returns {?{key: string, a?: string}} a string of tiny_codelab with its parameter
  */
 export const filesProblem = (files) => {
@@ -131,7 +134,11 @@ export const filesProblem = (files) => {
             return {key: 'samefilename', a: file.name};
         }
         seen.add(file.name);
-        if (file.text.length > MAX_FILE_SIZE) {
+        if (file.bad) {
+            return {key: 'badhex', a: file.name};
+        }
+        const padding = file.encoding ? file.text.match(/[=]*$/)[0].length : 0;
+        if ((file.encoding ? file.text.length / 4 * 3 - padding : file.text.length) > MAX_FILE_SIZE) {
             return {key: 'filetoolarge', a: file.name};
         }
     }

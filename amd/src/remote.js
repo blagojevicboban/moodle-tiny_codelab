@@ -31,6 +31,7 @@ import {stripLayoutComments} from './sqlddl-lazy';
 import {Terminal} from './terminal-lazy';
 import {DebugPanel} from './debugpanel-lazy';
 import {editorStack, filesAfterRun} from './session';
+import {HEX_KEYS, runnerFile} from './hexview-lazy';
 import {parseSanitizer, formatSanitizer} from './sanitizer-lazy';
 import {firstErrorLine, renderCompileHints} from './compilehint-lazy';
 import {hasSqlError, renderSqlHints} from './sqlhint-lazy';
@@ -41,7 +42,7 @@ const KEYS = ['compiling', 'running', 'running_server', 'inputline', 'inputok', 
     'status_time', 'status_memory', 'status_toolong', 'status_stopped', 'status_compile', 'status_error', 'status_notconfigured',
     'status_nolanguage', 'status_ratelimit', 'status_busy', 'status_quota', 'status_suspended', 'status_expired',
     'status_disconnected', 'status_unreachable', 'paused', 'filesafter', 'filelines', 'filecut', 'chartpng',
-    'chartsvg', 'imagetoolarge',
+    'chartsvg', 'imagetoolarge', ...HEX_KEYS,
     'san_index_oob', 'san_buffer_overflow', 'san_use_after_free', 'san_null_pointer', 'san_int_overflow', 'san_div_zero'];
 
 /** Languages that run step by step on the interactive server. */
@@ -204,9 +205,9 @@ export class RemoteSession {
             const code = lang === 'mysql' ? stripLayoutComments(this.program()) : this.program();
             const setupSql = lang === 'mysql' ? stripLayoutComments(this.setup()) : this.setup();
             ws.send(JSON.stringify({type: 'start', lang, code, stdin,
-                debug, step, breakpoints, setup: setupSql,
+                debug, step, breakpoints, setup: setupSql, binary: true,
                 ...(watches.length ? {watches} : {}),
-                ...(inputFiles.length ? {files: inputFiles} : {}),
+                ...(inputFiles.length ? {files: inputFiles.map(runnerFile)} : {}),
                 ...(argv.length ? {args: argv} : {}),
                 ...(cc ? {compiler: cc} : {}),
                 ...(std ? {std} : {}),

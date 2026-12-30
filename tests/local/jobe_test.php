@@ -32,6 +32,12 @@ final class jobe_test extends \advanced_testcase {
         $this->assertSame('http://jobe.local/jobe/index.php/restapi/runs', (new jobe('jobe.local'))->runs_url());
     }
 
+    public function test_binary_file(): void {
+        $files = [['name' => 'a.bin', 'text' => base64_encode("\0\1"), 'encoding' => 'base64']];
+        $spec = (new jobe('https://jobe.example.org'))->run_spec('c', 'int x;', '', $files)['run_spec'];
+        $this->assertSame([[md5("\0\1"), 'a.bin']], $spec['file_list']);
+    }
+
     public function test_source_file_name(): void {
         $this->assertSame('prog.c', jobe::source_file_name('c', 'int main(void) { return 0; }'));
         $this->assertSame('Zbir.java', jobe::source_file_name('java', "import java.util.*;\npublic class Zbir {\n}"));

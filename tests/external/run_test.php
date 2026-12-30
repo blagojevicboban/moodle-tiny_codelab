@@ -159,6 +159,33 @@ final class run_test extends \advanced_testcase {
         $this->assertSame([$png, $large, $plain], $result['files']);
     }
 
+    /**
+     * Binary files (runner 0.48.0): in as base64, checked and measured by their bytes; out with their bytes.
+     */
+    public function test_binary_files(): void {
+        $this->resetAfterTest();
+        set_config('jobeserver', '', 'tiny_codelab');
+        set_config('cloudkey', '', 'tiny_codelab');
+        set_config('runnerurl', 'wss://runner.example.org', 'tiny_codelab');
+        set_config('runnersecret', 'my-secret-0123456789', 'tiny_codelab');
+        $context = $this->student_context();
+        $type = 'application/octet-stream';
+        $out = [
+            ['name' => 'a.bin', 'text' => '', 'size' => 2, 'type' => $type, 'data' => 'AAE='],
+            ['name' => 'b.bin', 'text' => '', 'size' => 0, 'type' => $type, 'data' => ''],
+        ];
+        \curl::mock_response(json_encode(['status' => 'ok', 'files' => $out]));
+        $run = fn($file) => external_api::clean_returnvalue(
+            run::execute_returns(),
+            run::execute($context->id, 'c', 'int x;', '', [['name' => 'in.bin', 'encoding' => 'base64'] + $file])
+        );
+        // 65536 bytes are more than 64 KB in base64.
+        $this->assertSame($out, $run(['text' => base64_encode(str_repeat("\0", 65536))])['files']);
+        $this->assertSame('toolarge', $run(['text' => base64_encode(str_repeat("\0", 65537))])['status']);
+        $this->expectException(\invalid_parameter_exception::class);
+        $run(['text' => 'not "base64"']);
+    }
+
     public function test_steps_only_for_sql(): void {
         $this->resetAfterTest();
         $context = $this->student_context();

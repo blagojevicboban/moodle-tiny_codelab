@@ -15,7 +15,7 @@
 
 /**
  * File tabs above a Monaco code editor for multi-file examples and questions: tab 0 is the main program and the
- * remaining tabs are the companion source, header or data files.
+ * remaining tabs are the companion source, header or data files. A binary file is shown as its bytes, only to read.
  *
  * @module     tiny_codelab/filetabs
  * @copyright  2026 Boban Blagojević
@@ -24,6 +24,7 @@
 import {getString} from 'core/str';
 import {component} from './common';
 import {setIcon} from './icons';
+import {fromBase64, readableText} from './hexview-lazy';
 import {downloadZip} from './zip-lazy';
 
 /** Display name of the main program tab for each CodeLab language. */
@@ -134,7 +135,8 @@ export const languageForFile = (name, fallbackLang = 'plaintext') => {
  * @param {import('./monaco').CodeEditor} options.editor
  * @param {string} options.lang CodeLab language of the main program
  * @param {string} options.initialMain initial text of the main program
- * @param {Array<{name: string, text: string}>} options.files companion files (at least 1)
+ * @param {Array<{name: string, text: string}>} options.files companion files (at least 1); a
+ *     binary file has encoding base64
  * @param {boolean} [options.readOnlyMain] whether the main tab is read-only
  * @param {boolean} [options.readOnlyFiles] whether companion file tabs are read-only
  * @param {string} [options.label] accessible label of the tablist
@@ -155,7 +157,8 @@ export const createFileTabs = ({
     zipName = 'codelab.zip',
 }) => {
     const names = [mainFileName(lang), ...files.map((f) => f.name)];
-    const originals = [initialMain, ...files.map((f) => f.text)];
+    const originals = [initialMain, ...files.map(readableText)];
+    const isBytes = (index) => index > 0 && Boolean(files[index - 1].encoding);
     const contents = [...originals];
     const tabBps = names.map(() => []);
     const bpListeners = [];
@@ -223,7 +226,7 @@ export const createFileTabs = ({
         try {
             editor.setValue(contents[active]);
             editor.setLanguage(active === 0 ? lang : languageForFile(names[active], lang));
-            editor.setReadOnly(active === 0 ? readOnlyMain : readOnlyFiles);
+            editor.setReadOnly(active === 0 ? readOnlyMain : readOnlyFiles || isBytes(active));
             rawSetBp?.(tabBps[active], false);
         } finally {
             switching = false;
@@ -265,7 +268,7 @@ export const createFileTabs = ({
     editor.getMainValue = () => (active === 0 ? editor.getValue() : contents[0]);
     editor.hasFile = (name) => names.indexOf(name) > 0;
     // The tabs not shown, so that the C# language service knows the classes of the other files.
-    editor.setCompanions?.(() => names.map((name, i) => ({name, code: contents[i]})).filter((f, i) => i !== active));
+    editor.setCompanions?.(() => names.map((name, i) => ({name, code: contents[i]})).filter((f, i) => i !== active && !isBytes(i)));
 
     if (rawGetBp) {
         editor.getBreakpoints = combinedBps;
@@ -291,7 +294,8 @@ export const createFileTabs = ({
     zip.className = 'btn btn-link btn-sm tiny_codelab-filetabs-zip';
     setIcon(zip, 'download', 'ZIP');
     getString('downloadzip', component).then((text) => setIcon(zip, 'download', text)).catch(() => null);
-    zip.addEventListener('click', () => downloadZip(names.map((name, i) => ({name, text: contents[i]})), zipName));
+    zip.addEventListener('click', () => downloadZip(names.map((name, i) => (isBytes(i)
+        ? {name, bytes: fromBase64(files[i - 1].text)} : {name, text: contents[i]})), zipName));
     row.append(bar, zip);
     host.before(row);
 
@@ -310,7 +314,8 @@ export const createFileTabs = ({
                 }
             }
         },
-        getFiles: () => files.map((f, i) => ({name: f.name, text: contents[i + 1]})),
+        getFiles: () => files.map((f, i) => (f.encoding ? {name: f.name, text: f.text, encoding: f.encoding}
+            : {name: f.name, text: contents[i + 1]})),
         reset: () => {
             originals.forEach((orig, i) => {
                 contents[i] = orig;

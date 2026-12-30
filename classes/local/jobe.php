@@ -281,7 +281,7 @@ class jobe {
         ];
         if (!empty($files)) {
             $spec['file_list'] = array_values(array_map(
-                fn($f) => [md5((string) $f['text']), (string) $f['name']],
+                fn($f) => [md5(binary::bytes($f)), (string) $f['name']],
                 $files
             ));
         }
@@ -396,8 +396,8 @@ class jobe {
             $put = new \curl();
             $put->setHeader($this->headers());
             $put->put(
-                $this->rest_url('files/' . md5((string) $file['text'])),
-                json_encode(['file_contents' => base64_encode((string) $file['text'])]),
+                $this->rest_url('files/' . md5(binary::bytes($file))),
+                json_encode(['file_contents' => base64_encode(binary::bytes($file))]),
                 ['CURLOPT_TIMEOUT' => 10, 'CURLOPT_CONNECTTIMEOUT' => 5]
             );
         }

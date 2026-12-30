@@ -30,6 +30,7 @@ import {component, languages, defaultLanguage, setupLanguages, browserOnlyLangua
 import {SHORTCUTS, shortcutRows} from './shortcuts-lazy';
 import {TEMPLATE_KEYS, templatesFor, filesToAdd} from './codetemplates-lazy';
 import {readBlock, blockHtml, isBlock, stdinOf, argsOf, argsFromText, setupOf, erLayoutOf, filesOf, newBlockId} from './embed';
+import {fromBase64, fromHex, isBinary, readUpload, toBase64, toHex} from './hexview-lazy';
 import {parseLayoutMap, serializeLayoutMap} from './sqlddl-lazy';
 import {createEditor} from './monaco';
 import {run} from './runner';
@@ -227,18 +228,34 @@ export const openDialog = async(editor) => {
     };
     showArgs();
 
-    // Files the program reads (Python in the browser for now): a name and a text per file, at most MAX_FILES.
-    const fileStrings = await getStrings(['filename', 'filetext', 'removefile', 'filescount'].map((key) => ({key, component})));
-    const [fileNameLabel, fileTextLabel, removeLabel, countLabel] = fileStrings;
+    // Files the program reads: a name and a text per file, or the bytes of a binary file in hexadecimal digits; at most
+    // MAX_FILES.
+    const fileStrings = await getStrings(['filename', 'filetext', 'removefile', 'filescount', 'binaryfile', 'hexof']
+        .map((key) => ({key, component})));
+    const [fileNameLabel, fileTextLabel, removeLabel, countLabel, binaryLabel, bytesLabel] = fileStrings;
     // The command line arguments of the program, one per line (not for SQL, HTML, CSS or JS preview).
     const args = () => (argumentLanguages.includes(langSelect.value) ? argsFromText(region('args').value) : []);
     const fileRows = () => [...region('files').querySelectorAll('.tiny_codelab-file')];
-    const files = () => fileRows().map((row) => ({name: row.querySelector('input').value.trim(),
-        text: row.querySelector('textarea').value})).filter((f) => f.name !== '' || f.text !== '');
+    const files = () => fileRows().map((row) => {
+        const name = row.querySelector('input').value.trim();
+        const text = row.querySelector('textarea').value;
+        if (!row.querySelector('[type="checkbox"]').checked || (name === '' && text.trim() === '')) {
+            return {name, text};
+        }
+        const bytes = fromHex(text);
+        return {name, text: toBase64(bytes || new Uint8Array(0)), encoding: 'base64', ...(bytes ? {} : {bad: true})};
+    }).filter((f) => f.name !== '' || f.text !== '' || f.bad);
+    const fileError = async(key, a) => {
+        region('filesfield').open = true;
+        region('fileerror').hidden = false;
+        region('fileerror').textContent = await getString(key, component, a);
+    };
     const showFiles = () => {
         const count = fileRows().length;
         region('filessummary').textContent = countLabel.replace('{$a}', count);
-        root.querySelector('[data-action="addfile"]').disabled = count >= MAX_FILES;
+        root.querySelectorAll('[data-action="addfile"], [data-action="attachfile"]').forEach((b) => {
+            b.disabled = count >= MAX_FILES;
+        });
         region('filesfield').hidden = setupLanguages.includes(langSelect.value) && count === 0;
         region('filesnote').hidden = true;
     };
@@ -268,15 +285,41 @@ export const openDialog = async(editor) => {
             showFiles();
             root.querySelector('[data-action="addfile"]').focus();
         });
-        head.append(label, name, remove);
+        const binary = document.createElement('input');
+        binary.type = 'checkbox';
+        binary.id = `${uniqid}-binary${n}`;
+        binary.className = 'form-check-input m-0';
+        binary.checked = Boolean(file.encoding);
+        const binaryText = document.createElement('label');
+        binaryText.className = 'mb-0';
+        binaryText.htmlFor = binary.id;
+        binaryText.textContent = binaryLabel;
+        head.append(label, name, binary, binaryText, remove);
         const text = document.createElement('textarea');
         text.className = 'form-control font-monospace';
         text.rows = 4;
         text.spellcheck = false;
-        text.value = file.text;
-        const textName = () => text.setAttribute('aria-label', fileTextLabel.replace('{$a}', name.value.trim()));
+        text.value = file.encoding ? toHex(fromBase64(file.text)) : file.text;
+        const textName = () => text.setAttribute('aria-label',
+            (binary.checked ? bytesLabel : fileTextLabel).replace('{$a}', name.value.trim()));
         textName();
         name.addEventListener('input', textName);
+        // The same bytes the other way; bytes that are no text stay as digits.
+        binary.addEventListener('change', () => {
+            region('fileerror').hidden = true;
+            if (binary.checked) {
+                text.value = toHex(new TextEncoder().encode(text.value));
+            } else {
+                const bytes = fromHex(text.value);
+                if (!bytes || isBinary(bytes)) {
+                    binary.checked = true;
+                    fileError(bytes ? 'hexnottext' : 'badhex', name.value.trim());
+                } else {
+                    text.value = new TextDecoder().decode(bytes);
+                }
+            }
+            textName();
+        });
         row.append(head, text);
         region('files').append(row);
         showFiles();
@@ -287,6 +330,23 @@ export const openDialog = async(editor) => {
     root.querySelector('[data-action="addfile"]').addEventListener('click', () => {
         if (fileRows().length < MAX_FILES) {
             addFile({name: fileRows().length ? '' : 'input.txt', text: ''}).focus();
+        }
+    });
+    // A file of the computer: a text goes in as text, everything else as bytes.
+    const chooser = region('filechooser');
+    root.querySelector('[data-action="attachfile"]').addEventListener('click', () => chooser.click());
+    chooser.addEventListener('change', async() => {
+        const [chosen] = chooser.files;
+        chooser.value = '';
+        if (!chosen) {
+            return;
+        }
+        region('fileerror').hidden = true;
+        const file = await readUpload(chosen);
+        if (!file) {
+            fileError('filetoolarge', chosen.name);
+        } else if (fileRows().length < MAX_FILES) {
+            addFile(file).focus();
         }
     });
 
@@ -466,14 +526,12 @@ export const openDialog = async(editor) => {
         remoteSession.stop();
         code.dispose();
     });
-    modal.getRoot().on(ModalEvents.save, async(e) => {
+    modal.getRoot().on(ModalEvents.save, (e) => {
         // A file the block cannot keep: the dialog stays open and says why.
         const problem = filesProblem(files());
         if (problem) {
             e.preventDefault();
-            region('filesfield').open = true;
-            region('fileerror').hidden = false;
-            region('fileerror').textContent = await getString(problem.key, component, problem.a);
+            fileError(problem.key, problem.a);
             return;
         }
         const html = blockHtml({
