@@ -186,6 +186,34 @@ final class run_test extends \advanced_testcase {
         $run(['text' => 'not "base64"']);
     }
 
+    /**
+     * A C# program with a database (runner 0.49.0): its SQL goes to the runner, only where the runner gives a database.
+     */
+    public function test_database_of_a_csharp_program(): void {
+        $this->resetAfterTest();
+        set_config('cloudkey', '', 'tiny_codelab');
+        set_config('runnerurl', 'wss://runner.example.org', 'tiny_codelab');
+        set_config('runnersecret', 'my-secret-0123456789', 'tiny_codelab');
+        set_config('jobeserver', 'http://jobe.example.org', 'tiny_codelab');
+        $client = new \tiny_codelab\local\runner_client();
+        $sql = 'CREATE TABLE t (id INT);';
+        $body = fn($lang, $setup) => json_decode($client->request($lang, 'x', '', [], '', '', $setup)['body'], true);
+        $this->assertSame($sql, $body('csharp', $sql)['sqlSetup']);
+        $this->assertArrayNotHasKey('sqlSetup', $body('csharp', " \n"));
+        $this->assertArrayNotHasKey('sqlSetup', $body('python', $sql));
+
+        $context = $this->student_context();
+        $cache = \cache::make('tiny_codelab', 'languages');
+        $info = ['ok' => true, 'versions' => ['csharp' => '6.8'], 'error' => '', 'time' => time()];
+        $cache->set($client->cache_key(), $info);
+        $this->assertSame('nolanguage', run::execute($context->id, 'csharp', 'x', '', [], '', '', $sql)['status']);
+        $cache->set($client->cache_key(), $info + ['csharpdb' => true]);
+        \curl::mock_response(json_encode(['status' => 'ok', 'stdout' => '1', 'stderr' => '', 'cmpinfo' => '']));
+        $this->assertSame('ok', run::execute($context->id, 'csharp', 'x', '', [], '', '', $sql)['status']);
+        $this->expectException(\invalid_parameter_exception::class);
+        run::execute($context->id, 'csharp', 'x', '', [], '', '', $sql, '[{"sql":"SELECT 1"}]');
+    }
+
     public function test_steps_only_for_sql(): void {
         $this->resetAfterTest();
         $context = $this->student_context();

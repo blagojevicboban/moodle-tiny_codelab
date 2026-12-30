@@ -172,7 +172,7 @@ class runner_client extends jobe {
      * @param array $files input files, each ['name' => string, 'text' => string]
      * @param string $compiler C/C++ compiler profile
      * @param string $std C/C++ language standard
-     * @param string $setup SQL: statements that prepare the database before the steps
+     * @param string $setup SQL that prepares the database: before the steps (SQL), or of the program (C#)
      * @param array|null $steps SQL with practice accounts: steps instead of the program
      * @param array $args command line arguments of the program (runner 0.34)
      * @return array status, outcome, cmpinfo, stdout, stderr, and time/files when the runner sends them
@@ -264,7 +264,7 @@ class runner_client extends jobe {
      * @param array $files input files, each ['name' => string, 'text' => string]
      * @param string $compiler C/C++ compiler profile
      * @param string $std C/C++ language standard
-     * @param string $setup SQL: statements that prepare the database before the steps
+     * @param string $setup SQL that prepares the database: before the steps (SQL), or of the program (C#)
      * @param array|null $steps SQL with practice accounts (runner 0.32.1): steps run instead of the program
      * @param array $args command line arguments of the program (runner 0.34)
      * @return array url, headers, body
@@ -299,6 +299,10 @@ class runner_client extends jobe {
             if ($setup !== '') {
                 $payload['setup'] = $setup;
             }
+        }
+        // Runner 0.49.0 gives a C# program its own database, prepared with this SQL.
+        if ($lang === 'csharp' && trim($setup) !== '') {
+            $payload['sqlSetup'] = $setup;
         }
         $body = json_encode($payload + compiler::payload($lang, $compiler, $std));
         return ['url' => preg_replace('~^ws~', 'http', interactive::url()) . '/run',

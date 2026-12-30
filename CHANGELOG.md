@@ -6,6 +6,7 @@
   that makes the tables and data, also as an ER diagram. The program gets a MariaDB database of its own for every run and
   connects with MySqlConnector; the connection string is in the environment variable CODELAB_DB. It works in Run and
   Step, and there is a template with reading and adding rows.
+- The run service takes that SQL, too (the field setup), for the tests of qtype_codelab 1.41.0.
 - The field is there when the CodeLab runner 0.49.0 of the site is set up for it (MariaDB, libmono-system-data4.0-cil).
 
 ## 1.62.0 (2026-12-30)
