@@ -64,7 +64,7 @@ class run extends external_api {
             'std' => new external_value(PARAM_RAW_TRIMMED, 'C/C++ language standard', VALUE_DEFAULT, ''),
             'setup' => new external_value(
                 PARAM_RAW,
-                'SQL: statements that prepare the database before the steps',
+                'SQL that prepares the database: before the steps (SQL), or of the program (C#)',
                 VALUE_DEFAULT,
                 ''
             ),
@@ -149,8 +149,13 @@ class run extends external_api {
         }
         // Steps (practice accounts) exist for SQL only; the runner checks every step, here only the shape.
         $steps = null;
+        // A C# program with a database runs on the CodeLab runner, also on a site with Jobe.
+        $database = $params['lang'] === 'csharp' && trim($params['setup']) !== '';
+        if ($database && !languages::databases()) {
+            return self::result(['status' => 'nolanguage']);
+        }
         if ($params['steps'] !== '' || $params['setup'] !== '') {
-            if ($params['lang'] !== 'mysql') {
+            if ($params['lang'] !== 'mysql' && (!$database || $params['steps'] !== '')) {
                 throw new \invalid_parameter_exception('Steps are for SQL only');
             }
             if (strlen($params['steps']) > jobe::MAX_SIZE || strlen($params['setup']) > jobe::MAX_SIZE) {
@@ -206,7 +211,7 @@ class run extends external_api {
         if (!self::allow_run((int) $USER->id)) {
             return self::result(['status' => 'ratelimit']);
         }
-        $client = backend::on_runner($params['lang']) ? new runner_client() : new jobe();
+        $client = $database || backend::on_runner($params['lang']) ? new runner_client() : new jobe();
         return self::result($client->run(
             $params['lang'],
             $params['code'],

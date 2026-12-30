@@ -22,6 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 import Ajax from 'core/ajax';
+import {databaseLanguages} from './common';
 
 /**
  * Result of a run.
@@ -45,12 +46,14 @@ import Ajax from 'core/ajax';
  * @param {string} [compiler] C/C++ compiler profile
  * @param {string} [std] C/C++ language standard
  * @param {string[]} [args] command line arguments of the program
+ * @param {string} [setup] C#: SQL that makes the database of the program
  * @returns {Promise<RunResult>}
  */
 export const run = (lang, code, stdin = '', contextid = M.cfg.contextid, files = [], compiler = '', std = '',
-    args = []) => Ajax.call([{
+    args = [], setup = '') => Ajax.call([{
     methodname: 'tiny_codelab_run',
     args: {contextid, lang, code, stdin, ...(files && files.length ? {files: files.map(({name, text, encoding}) =>
         ({name, text, ...(encoding ? {encoding} : {})}))} : {}),
-        ...(compiler ? {compiler} : {}), ...(std ? {std} : {}), ...(args && args.length ? {args} : {})},
+        ...(compiler ? {compiler} : {}), ...(std ? {std} : {}), ...(args && args.length ? {args} : {}),
+        ...(databaseLanguages.includes(lang) && setup.trim() !== '' ? {setup} : {})},
 }])[0];
