@@ -204,6 +204,20 @@ class languages {
     }
 
     /**
+     * Languages whose programs can have a database on this site, prepared by the SQL of the example: C# (ADO.NET) on the
+     * CodeLab runner 0.49.0 or newer that has MariaDB and the libraries.
+     *
+     * @return string[]
+     */
+    public static function databases(): array {
+        if (interactive::url() === '' || !in_array('csharp', interactive::languages(), true)) {
+            return [];
+        }
+        $info = self::server(new runner_client());
+        return $info['ok'] && !empty($info['csharpdb']) ? ['csharp'] : [];
+    }
+
+    /**
      * Every language of CodeLab: those of Jobe, then those that run only on the interactive server (SQL).
      *
      * @return string[]

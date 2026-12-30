@@ -66,6 +66,19 @@ post. On the page, students see it as an editor they can change and run.
    `SELECT title, year FROM book ORDER BY year;`.
 4. Run shows the result as the `mysql` client does: tables, "Query OK, 1 row affected" and errors with their line.
 
+### A C# example with a database, step by step
+
+The site needs the CodeLab runner 0.49.0 or newer, set up for it; without it the field of step 2 is not in the dialog.
+
+1. In the dialog choose **C#**, and in **Insert a template** the template **Database: reading and adding rows (ADO.NET)**.
+2. Open **Database of the program** below the editor: it has the `CREATE TABLE` and `INSERT` statements. Change them, or
+   press **ER diagram** to draw the tables. Readers do not see this SQL.
+3. The program opens the database with
+   `new MySqlConnection(Environment.GetEnvironmentVariable("CODELAB_DB"))` and works with `MySqlCommand`,
+   `MySqlDataReader`, `MySqlDataAdapter`, transactions and stored procedures.
+4. Every run starts from the same data: what the program changed is gone at its end. An error in your SQL is shown as
+   `Setup: ERROR ...` with its line.
+
 ## 3. Teachers: quiz questions
 
 A CodeLab question grades the student's program with tests: each test gives the program an input and compares its

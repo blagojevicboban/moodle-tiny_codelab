@@ -33,7 +33,7 @@ export const TEMPLATE_KEYS = [
     'readarray', 'bubble', 'binary', 'matrix', 'record', 'recursion',
     'js_switch', 'js_loops', 'js_objects', 'js_strings', 'js_collections', 'js_date', 'js_async', 'js_events', 'js_eventloop',
     'js_server', 'js_api', 'js_npm', 'js_csvparse',
-    'cs_linq', 'modules', 'csvfile',
+    'cs_linq', 'cs_database', 'modules', 'csvfile',
     'cipher_caesar', 'cipher_vigenere', 'cipher_transposition', 'cipher_playfair',
     'sql_school', 'sql_library', 'sql_shop',
 ];
@@ -708,6 +708,51 @@ class Program
     }
 }
 `},
+        'cs_database': {
+            stdin: '4\n',
+            setup: String.raw`CREATE TABLE student (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(80) NOT NULL,
+    average DECIMAL(4,2) NOT NULL
+);
+
+INSERT INTO student (name, average) VALUES
+    ('Ana', 4.80),
+    ('Marko', 3.50),
+    ('Jelena', 4.20);
+`,
+            code: String.raw`using System;
+using MySqlConnector;
+
+class Program
+{
+    static void Main()
+    {
+        decimal limit = decimal.Parse(Console.ReadLine());
+        using (var connection = new MySqlConnection(Environment.GetEnvironmentVariable("CODELAB_DB")))
+        {
+            connection.Open();
+
+            var insert = new MySqlCommand("INSERT INTO student (name, average) VALUES (@name, @average)", connection);
+            insert.Parameters.AddWithValue("@name", "Mila");
+            insert.Parameters.AddWithValue("@average", 4.95m);
+            Console.WriteLine("Rows added: " + insert.ExecuteNonQuery());
+
+            var select = new MySqlCommand(
+                "SELECT name, average FROM student WHERE average > @limit ORDER BY average DESC", connection);
+            select.Parameters.AddWithValue("@limit", limit);
+            using (var reader = select.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    Console.WriteLine(reader.GetString("name") + " " + reader.GetDecimal("average"));
+                }
+            }
+        }
+    }
+}
+`,
+        },
         'cs_linq': {stdin: '5\nAna 5\nMarko 3\nJelena 5\nPetar 2\nMila 4\n', code: String.raw`using System;
 using System.Collections.Generic;
 using System.Linq;

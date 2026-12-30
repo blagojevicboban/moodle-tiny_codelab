@@ -84,14 +84,15 @@
         </div>
     </div>
     <div class="tiny_codelab-editor border rounded mb-2" data-region="editor"></div>
-    <div class="mb-2" data-region="setupfield" hidden>
-        <div class="d-flex align-items-center justify-content-between mb-1">
-            <label for="{{uniqid}}-setup" class="form-label mb-0">{{#str}}setup, tiny_codelab{{/str}}</label>
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="toggle-er" aria-expanded="false">{{#str}}erdiagram, tiny_codelab{{/str}}</button>
+    <details class="tiny_codelab-setup mb-2" data-region="setupfield" hidden>
+        <summary id="{{uniqid}}-setup-label" data-region="setupsummary">{{#str}}setup, tiny_codelab{{/str}}</summary>
+        <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+            <div id="{{uniqid}}-setup-help" class="form-text mt-1" data-region="setuphelp">{{#str}}setupdatabase_help, tiny_codelab{{/str}}</div>
+            <button type="button" class="btn btn-sm btn-outline-secondary flex-shrink-0 ms-auto" data-action="toggle-er" aria-expanded="false">{{#str}}erdiagram, tiny_codelab{{/str}}</button>
         </div>
-        <textarea id="{{uniqid}}-setup" class="form-control font-monospace" rows="5" spellcheck="false" data-region="setup"></textarea>
+        <textarea id="{{uniqid}}-setup" class="form-control font-monospace" rows="5" spellcheck="false" aria-labelledby="{{uniqid}}-setup-label" data-region="setup"></textarea>
         <div class="tiny_codelab-er-host mt-2" data-region="erhost" hidden></div>
-    </div>
+    </details>
     <div class="row g-2 align-items-start">
         <div class="col-md-4">
             <label for="{{uniqid}}-stdin" class="form-label mb-1">{{#str}}input, tiny_codelab{{/str}}</label>

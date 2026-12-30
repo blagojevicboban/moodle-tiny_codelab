@@ -23,7 +23,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validFileName, fileClassOf, fileNameOf, filesProblem, MAX_FILE_SIZE} from '../amd/src/common.js';
-import {filesOf, argsOf, argsFromText} from '../amd/src/embed.js';
+import {filesOf, argsOf, argsFromText, setupOf, stdinOf, erLayoutOf} from '../amd/src/embed.js';
 import {lineCount} from '../amd/src/session.js';
 
 /**
@@ -44,6 +44,16 @@ const siblings = (specs) => {
     });
     return elements;
 };
+
+test('a C# example with a database, its diagram, an input, arguments and a file: each is found', () => {
+    const [pre, setup, layout, stdin, args, file] = siblings([
+        {classes: ['codelab', 'codelab-csharp']}, {classes: ['codelab-setup'], text: 'CREATE TABLE t (a INT);'},
+        {classes: ['codelab-erlayout']}, {classes: ['codelab-stdin']}, {classes: ['codelab-args']},
+        {classes: ['codelab-file', 'codelab-file-a-txt'], text: 'x'},
+    ]);
+    assert.deepEqual([setupOf(pre), erLayoutOf(pre), stdinOf(pre), argsOf(pre)], [setup, layout, stdin, args]);
+    assert.deepEqual(filesOf(pre).map((f) => f.element), [file]);
+});
 
 test('file names: letters, digits and _, one dot at most, no folders, at most 40 characters', () => {
     for (const name of ['input.txt', 'my_data.csv', 'data', 'A1.in', 'x'.repeat(36) + '.txt']) {

@@ -65,7 +65,10 @@ export const stdFromClass = (className) => {
 export const stdinClass = 'codelab-stdin';
 /** Command line arguments of the program, one per line: <pre class="codelab-args"> right after the block. */
 export const argsClass = 'codelab-args';
-/** Hidden code run before the block (the tables and data of SQL): <pre class="codelab-setup"> right after the block. */
+/**
+ * Hidden SQL run before the block (the tables and data of SQL, or of the database of a C# program):
+ * <pre class="codelab-setup"> right after the block.
+ */
 export const setupClass = 'codelab-setup';
 /** Hidden ER diagram table layout coordinates: <pre class="codelab-erlayout"> right after the block. */
 export const erLayoutClass = 'codelab-erlayout';
@@ -189,6 +192,8 @@ export const languages = {
 
 /** Languages that have a hidden setup (tables and data) and no input. */
 export const setupLanguages = ['mysql'];
+/** Languages whose programs may get a database, made by the hidden setup (CodeLab runner 0.49, ADO.NET of C#). */
+export const databaseLanguages = ['csharp'];
 /** Languages that run directly in the browser without a server and read no stdin. */
 export const browserOnlyLanguages = ['html'];
 /** Languages whose programs get command line arguments (all but SQL and the HTML preview). */

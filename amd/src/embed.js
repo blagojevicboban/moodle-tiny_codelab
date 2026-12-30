@@ -41,8 +41,8 @@ export const newBlockId = () => {
 };
 
 /**
- * A companion of a CodeLab block among the two elements right after it: <pre class="codelab-setup"> and
- * <pre class="codelab-stdin">, in this order when both are there.
+ * A companion of a CodeLab block among the four elements right after it: its setup, ER diagram layout, input and
+ * arguments, in this order, those that are there.
  *
  * @param {HTMLElement} pre the <pre class="codelab"> element
  * @param {string} className
@@ -50,7 +50,7 @@ export const newBlockId = () => {
  */
 const companionOf = (pre, className) => {
     let next = pre.nextElementSibling;
-    for (let i = 0; i < 3 && next && next.nodeName === 'PRE' && !next.classList.contains(blockClass); i++) {
+    for (let i = 0; i < 4 && next && next.nodeName === 'PRE' && !next.classList.contains(blockClass); i++) {
         if (next.classList.contains(className)) {
             return next;
         }

@@ -78,6 +78,27 @@ final class languages_test extends \advanced_testcase {
         $this->assertStringContainsString('HTTP 403', languages::status_html());
     }
 
+    /**
+     * A database for C# programs: only when the runner of the site says that it gives one.
+     */
+    public function test_databases(): void {
+        $this->resetAfterTest();
+        $this->server_has(['c' => '13.3.0', 'csharp' => '6.8']);
+        $this->assertSame([], languages::databases());
+        set_config('runnerurl', 'wss://runner.example.org', 'tiny_codelab');
+        set_config('runnersecret', 'my-secret-0123456789', 'tiny_codelab');
+        $runner = new runner_client();
+        $answer = ['ok' => true, 'versions' => ['csharp' => '6.8'], 'error' => '', 'time' => time()];
+        foreach ([[[], []], [['csharpdb' => true], ['csharp']], [['csharpdb' => true, 'ok' => false], []]] as [$more, $expected]) {
+            \cache::make('tiny_codelab', 'languages')->set($runner->cache_key(), $more + $answer);
+            $this->assertSame($expected, languages::databases());
+        }
+        // C# turned off by the administrator.
+        \cache::make('tiny_codelab', 'languages')->set($runner->cache_key(), ['csharpdb' => true] + $answer);
+        set_config('languages', 'c', 'tiny_codelab');
+        $this->assertSame([], languages::databases());
+    }
+
     public function test_no_server(): void {
         $this->resetAfterTest();
         set_config('jobeserver', '', 'tiny_codelab');

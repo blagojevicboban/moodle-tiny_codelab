@@ -25,8 +25,8 @@ import ModalEvents from 'core/modal_events';
 import Templates from 'core/templates';
 import {getString, getStrings} from 'core/str';
 import {getContextId} from 'editor_tiny/options';
-import {component, languages, defaultLanguage, setupLanguages, browserOnlyLanguages, argumentLanguages, defaultTheme, MAX_FILES,
-    filesProblem, cStandards, cppStandards} from './common';
+import {component, languages, defaultLanguage, setupLanguages, databaseLanguages, browserOnlyLanguages, argumentLanguages,
+    defaultTheme, MAX_FILES, filesProblem, cStandards, cppStandards} from './common';
 import {SHORTCUTS, shortcutRows} from './shortcuts-lazy';
 import {TEMPLATE_KEYS, templatesFor, filesToAdd} from './codetemplates-lazy';
 import {readBlock, blockHtml, isBlock, stdinOf, argsOf, argsFromText, setupOf, erLayoutOf, filesOf, newBlockId} from './embed';
@@ -36,7 +36,7 @@ import {createEditor} from './monaco';
 import {run} from './runner';
 import {showRunning, showResult, showError} from './console';
 import {showWebPreview} from './webpreview';
-import {getPyodide, getLanguages, getInteractive, getTheme} from './options-lazy';
+import {getPyodide, getLanguages, getInteractive, getDatabases, getTheme} from './options-lazy';
 import {available as pythonAvailable} from './python';
 import {PythonSession} from './session';
 import {RemoteSession, runsInteractively, stepsInteractively} from './remote';
@@ -216,11 +216,28 @@ export const openDialog = async(editor) => {
     // The input is saved with the block: readers start from it.
     region('stdin').value = block.stdin || '';
     region('args').value = block.args || '';
-    // SQL: the tables and data, run before the reader's code and not shown to readers.
+    // SQL: the tables and data, run before the reader's code and not shown to readers. C#: the same for the database of
+    // the program, where the runner of the site gives one (or the example has it already).
     region('setup').value = block.setup || '';
     const setupEr = wireSetupEr(root, block);
+    const databases = getDatabases(editor);
+    const [setupLabel, databaseLabel] = await getStrings(['setup', 'setupdatabase'].map((key) => ({key, component})));
+    const setupText = () => ([...setupLanguages, ...databaseLanguages].includes(langSelect.value) ? region('setup').value : '');
     const showSetup = () => {
-        region('setupfield').hidden = !setupLanguages.includes(langSelect.value) && region('setup').value === '';
+        const field = region('setupfield');
+        const lang = langSelect.value;
+        const database = databaseLanguages.includes(lang);
+        const filled = region('setup').value !== '';
+        field.hidden = !setupLanguages.includes(lang) && !databases.includes(lang) && !filled;
+        // SQL needs its tables; for a program the database is an extra, closed until it is used.
+        field.open = !database || filled;
+        region('setupsummary').textContent = database ? databaseLabel : setupLabel;
+        region('setuphelp').hidden = !database;
+        if (database) {
+            region('setup').setAttribute('aria-describedby', region('setuphelp').id);
+        } else {
+            region('setup').removeAttribute('aria-describedby');
+        }
     };
     showSetup();
     const showArgs = () => {
@@ -434,7 +451,7 @@ export const openDialog = async(editor) => {
         contextid: getContextId(editor),
         editor: code,
         vars: region('vars'),
-        setup: () => (setupLanguages.includes(langSelect.value) ? region('setup').value : ''),
+        setup: setupText,
         files,
         args,
         compiler: () => cc.compiler(),
@@ -453,7 +470,9 @@ export const openDialog = async(editor) => {
     const templateNames = await getStrings(TEMPLATE_KEYS.map((key) => ({key: `tpl_${key}`, component})));
     const templateSelect = region('template');
     const showTemplates = () => {
-        const list = templatesFor(langSelect.value);
+        // A template with a database needs a runner that gives one.
+        const list = templatesFor(langSelect.value).filter((t) => !t.setup || setupLanguages.includes(langSelect.value) ||
+            databases.includes(langSelect.value));
         templateSelect.querySelectorAll('option:not([value=""])').forEach((o) => o.remove());
         list.forEach(({key}) => {
             const option = document.createElement('option');
@@ -478,6 +497,7 @@ export const openDialog = async(editor) => {
             }
             if (chosen.setup && region('setup').value.trim() === '') {
                 region('setup').value = chosen.setup;
+                region('setupfield').open = true;
                 setupEr.refresh();
             }
         } else {
@@ -546,8 +566,8 @@ export const openDialog = async(editor) => {
             code: code.getValue(),
             stdin: region('stdin').value,
             args: argumentLanguages.includes(langSelect.value) ? region('args').value.replace(/\n+$/, '') : '',
-            setup: setupLanguages.includes(langSelect.value) ? region('setup').value : '',
-            erlayout: setupLanguages.includes(langSelect.value) ? setupEr.erLayout() : '',
+            setup: setupText(),
+            erlayout: setupText() !== '' || setupLanguages.includes(langSelect.value) ? setupEr.erLayout() : '',
             files: files(),
         });
         if (existing) {

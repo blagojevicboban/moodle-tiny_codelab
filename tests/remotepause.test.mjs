@@ -21,7 +21,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {RemoteSession} from '../amd/src/remote.js';
+import {RemoteSession, databaseFields} from '../amd/src/remote.js';
 
 const MAIN = Array.from({length: 20}, (_, i) => `line ${i + 1}`).join('\n');
 
@@ -52,6 +52,16 @@ const fakeSession = () => {
         mainSource: RemoteSession.prototype.mainSource,
     };
 };
+
+test('the database of a program: only C# with SQL in the setup asks for one', () => {
+    assert.deepEqual(databaseFields('csharp', 'CREATE TABLE t (a INT);'), {sqlSetup: 'CREATE TABLE t (a INT);'});
+    assert.deepEqual(databaseFields('csharp', ' \n'), {});
+    assert.deepEqual(databaseFields('csharp', undefined), {});
+    assert.deepEqual(databaseFields('mysql', 'CREATE TABLE t (a INT);'), {});
+    // A comment alone: an empty database. The positions of the diagram are not sent.
+    assert.deepEqual(databaseFields('csharp', '-- empty'), {sqlSetup: '-- empty'});
+    assert.deepEqual(databaseFields('csharp', '-- @er-layout t:1,2\nDO 1;'), {sqlSetup: 'DO 1;'});
+});
 
 test('a pause in the main program counts its lines, not those of the shown companion tab', () => {
     const s = fakeSession();

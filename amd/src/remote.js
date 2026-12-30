@@ -26,7 +26,7 @@
  */
 import Ajax from 'core/ajax';
 import {getStrings} from 'core/str';
-import {component} from './common';
+import {component, databaseLanguages} from './common';
 import {stripLayoutComments} from './sqlddl-lazy';
 import {Terminal} from './terminal-lazy';
 import {DebugPanel} from './debugpanel-lazy';
@@ -84,6 +84,16 @@ export const runsInteractively = (languages, lang) => Array.isArray(languages) &
  */
 export const stepsInteractively = (languages, lang) => runsInteractively(languages, lang) && STEP_LANGUAGES.includes(lang);
 
+/**
+ * The field of the start message that gives a program its database (CodeLab runner 0.49).
+ *
+ * @param {string} lang
+ * @param {string} setup SQL with the tables and data; a comment alone gives an empty database
+ * @returns {{sqlSetup: (string|undefined)}}
+ */
+export const databaseFields = (lang, setup) => (databaseLanguages.includes(lang) && String(setup || '').trim() !== ''
+    ? {sqlSetup: stripLayoutComments(setup)} : {});
+
 export class RemoteSession {
     /**
      * A session.
@@ -97,7 +107,8 @@ export class RemoteSession {
      * @param {import('./monaco').CodeEditor} [options.editor] editor whose lines Step marks
      * @param {HTMLElement} [options.vars] variables panel of Step
      * @param {number} [options.offset] lines of hidden code before the editor's code; Step passes over hidden lines
-     * @param {function(): string} [options.setup] SQL run before the program without showing its output
+     * @param {function(): string} [options.setup] SQL run before the program without showing its output; for C#, the SQL
+     *     that prepares the database of the program (without it the program has none)
      * @param {function(): Array<{name: string, text: string}>} [options.files] input files in the working folder
      * @param {function(): string[]} [options.args] command line arguments of the program
      * @param {function(): string} [options.compiler] C/C++ compiler profile (gcc, msvc, clang)
@@ -203,9 +214,10 @@ export class RemoteSession {
             const watches = this.debug?.getWatches?.() || [];
             const lang = this.lang();
             const code = lang === 'mysql' ? stripLayoutComments(this.program()) : this.program();
-            const setupSql = lang === 'mysql' ? stripLayoutComments(this.setup()) : this.setup();
+            const setupSql = lang === 'mysql' ? stripLayoutComments(this.setup()) : '';
             ws.send(JSON.stringify({type: 'start', lang, code, stdin,
                 debug, step, breakpoints, setup: setupSql, binary: true,
+                ...databaseFields(lang, this.setup()),
                 ...(watches.length ? {watches} : {}),
                 ...(inputFiles.length ? {files: inputFiles.map(runnerFile)} : {}),
                 ...(argv.length ? {args: argv} : {}),
