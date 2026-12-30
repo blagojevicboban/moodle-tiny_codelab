@@ -164,6 +164,17 @@ With a CodeLab runner that has MariaDB, the language **MySQL (MariaDB)** is offe
 *setup* (the tables and data, a field of the dialog) that runs before the reader's SQL; the result is shown as by the
 mysql client. Every run gets a fresh database with the same data. qtype_codelab grades SQL questions on the runner.
 
+C# programs can use a database too (ADO.NET, CodeLab runner 0.49.0 set up for it): the dialog of a C# example then has
+the field *Database of the program* for the tables and data. Every run gets a fresh database, and the program connects
+with MySqlConnector and the connection string from the environment variable `CODELAB_DB`:
+
+```csharp
+using (var connection = new MySqlConnection(Environment.GetEnvironmentVariable("CODELAB_DB")))
+```
+
+A comment alone in the field (`-- empty`) gives an empty database. The program may have four connections open at once,
+and a statement may run 5 seconds.
+
 ## Step and the debugger
 
 **Step** runs a program line by line: Python in the browser, C and C++ on the CodeLab runner (gdb), C# on the CodeLab

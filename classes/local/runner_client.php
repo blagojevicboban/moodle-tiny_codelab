@@ -138,7 +138,9 @@ class runner_client extends jobe {
         $maxfiles = is_int($data['maxfiles'] ?? null) ? ['maxfiles' => $data['maxfiles']] : [];
         // Runner 0.46.0 and newer take files in folders.
         $folders = is_int($data['folders'] ?? null) ? ['folders' => $data['folders']] : [];
-        return ['ok' => true, 'versions' => $versions, 'error' => ''] + $measure + $maxfiles + $folders;
+        // Runner 0.49.0 and newer give a C# program a database, when the server is set up for it.
+        $csharpdb = !empty($data['csharpdb']) ? ['csharpdb' => true] : [];
+        return ['ok' => true, 'versions' => $versions, 'error' => ''] + $measure + $maxfiles + $folders + $csharpdb;
     }
 
     /**

@@ -2225,6 +2225,7 @@ pre.codelab-erlayout {
     cursor: help;
 }
 
+.tiny_codelab-setup summary,
 .tiny_codelab-shortcuts summary {
     cursor: pointer;
 }

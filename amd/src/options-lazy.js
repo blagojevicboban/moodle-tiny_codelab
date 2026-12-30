@@ -26,6 +26,7 @@ import {pluginName} from './common';
 const pyodideName = getPluginOptionName(pluginName, 'pyodide');
 const languagesName = getPluginOptionName(pluginName, 'languages');
 const interactiveName = getPluginOptionName(pluginName, 'interactive');
+const databasesName = getPluginOptionName(pluginName, 'databases');
 const themeName = getPluginOptionName(pluginName, 'theme');
 
 /**
@@ -37,6 +38,7 @@ export const register = (editor) => {
     editor.options.register(pyodideName, {processor: 'string', 'default': ''});
     editor.options.register(languagesName, {processor: 'array', 'default': []});
     editor.options.register(interactiveName, {processor: 'array', 'default': []});
+    editor.options.register(databasesName, {processor: 'array', 'default': []});
     editor.options.register(themeName, {processor: 'string', 'default': 'auto'});
 };
 
@@ -55,6 +57,14 @@ export const getLanguages = (editor) => editor.options.get(languagesName);
  * @returns {string[]}
  */
 export const getInteractive = (editor) => editor.options.get(interactiveName);
+
+/**
+ * Languages whose programs can have a database on this site (languages::databases() of tiny_codelab).
+ *
+ * @param {TinyMCE} editor
+ * @returns {string[]}
+ */
+export const getDatabases = (editor) => editor.options.get(databasesName);
 
 /**
  * Address of Pyodide for Python in the browser, or '' when it is turned off.

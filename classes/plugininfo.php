@@ -93,6 +93,8 @@ class plugininfo extends plugin implements plugin_with_buttons, plugin_with_conf
             // Languages teachers can choose (the dialog keeps the language of the example being edited).
             'languages' => languages::offered(),
             'interactive' => runtime::config()['interactive'],
+            // Languages whose programs can have a database (C# on the CodeLab runner 0.49).
+            'databases' => languages::databases(),
             'theme' => runtime::config()['theme'],
         ];
     }
