@@ -118,6 +118,7 @@ An example is a `pre` element whose settings are class names, because Moodle's H
 | `codelab-run` | readers can edit and run the example (without it, the code is only shown) |
 | `codelab-noassist` | no typing help, only syntax highlighting |
 | `codelab-stdin` | the default input, in its own `pre` right after the example |
+| `codelab-base64` | the file in this `pre` (`codelab-file codelab-file-data-bin`) is binary, its bytes are in base64 |
 
 ## Settings
 
@@ -211,6 +212,12 @@ the encrypted and the decrypted text. An empty editor gets the template, otherwi
 **Turtle graphics** (Python in the browser): `import turtle` draws under the console, as with the standard module
 (forward, left, circle, goto, penup, color, begin_fill, dot, write, Turtle objects, Screen with bgcolor). Lines are
 animated by `speed()` (0 draws at once), and Step shows the drawing line by line.
+
+**Binary files**: a file of an example can be binary (Files in the dialog, the box *Binary*): type the bytes as hexadecimal
+digits, `01 00 C0 3F`, or press *Attach a file* to take a file from the computer, up to 64 KB. A binary file the program
+writes is shown under the console as bytes with their characters, or as int32, float or double (little-endian) from any byte,
+and can be downloaded. For `fread`, `fwrite` and `fseek` in C or `BinaryReader` and `BinaryWriter` in C#; the CodeLab runner
+needs version 0.48.0, and Python in the browser works without it. Jobe takes binary input files, but returns no files.
 
 **Complexity** (Python in the browser, button of the example): the program runs for sizes n = 10 … 500 with an input
 from a template (`{n}`, `{random}`, `{sorted}`, `{reversed}`), the lines it runs are counted and drawn against n beside

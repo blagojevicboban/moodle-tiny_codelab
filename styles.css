@@ -340,6 +340,34 @@ html.tiny_codelab-noscroll body {
     background: #fff5f5;
 }
 
+/* The bytes of a binary file after a run (tiny_codelab/hexview-lazy). */
+.tiny_codelab-hex-bar,
+.tiny_codelab-hex-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .75rem;
+}
+
+.tiny_codelab-hex-bar {
+    margin: .25rem 0;
+}
+
+.tiny_codelab-hex-field label {
+    margin: 0;
+}
+
+.tiny_codelab-hex-field input {
+    width: 6rem;
+}
+
+.tiny_codelab-console pre.tiny_codelab-hex-bytes,
+.tiny_codelab-hex-bytes {
+    max-height: 20rem;
+    overflow: auto;
+    white-space: pre;
+}
+
 /* Multi-file tabs above a Monaco editor (tiny_codelab/filetabs), and beside them the download of the files as ZIP. */
 .tiny_codelab-filetabs-row {
     display: flex;
@@ -805,6 +833,11 @@ pre.codelab-file {
     border-bottom-right-radius: .375rem;
     font-size: .8125rem;
     color: #64748b;
+}
+
+pre.codelab-file.codelab-base64 {
+    max-height: 7rem;
+    overflow: auto;
 }
 
 pre.codelab-file::before {

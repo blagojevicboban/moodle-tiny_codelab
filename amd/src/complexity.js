@@ -493,7 +493,8 @@ const timeRun = async(timed, program, template, sizes, status, s) => {
     try {
         answer = await Ajax.call([{methodname: 'tiny_codelab_measure', args: {
             contextid: timed.contextid, lang: timed.lang, code: program, template, sizes,
-            files: timed.files().map(({name, text}) => ({name, text})), args: timed.args(),
+            files: timed.files().map(({name, text, encoding}) => ({name, text, ...(encoding ? {encoding} : {})})),
+            args: timed.args(),
             compiler: timed.compiler || '', std: timed.std || '',
         }}])[0];
     } catch (e) {

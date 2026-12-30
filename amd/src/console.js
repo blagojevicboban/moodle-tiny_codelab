@@ -24,6 +24,7 @@ import {getStrings} from 'core/str';
 import {component} from './common';
 import {announceEnd, announceStart} from './announce';
 import {filesAfterRun} from './session';
+import {HEX_KEYS} from './hexview-lazy';
 import {renderCompileHints} from './compilehint-lazy';
 import {hasSqlError, renderSqlHints} from './sqlhint-lazy';
 import {hasErrorHint, renderErrorHints, renderTimeHint, waitsTooLong} from './errorhint';
@@ -41,7 +42,7 @@ let strings = null;
 const loadStrings = async() => {
     if (!strings) {
         const keys = STATUSES.map((s) => `status_${s}`).concat(['running', 'nooutput', 'filesafter', 'filelines', 'filecut',
-            'chartpng', 'chartsvg', 'imagetoolarge']);
+            'chartpng', 'chartsvg', 'imagetoolarge', ...HEX_KEYS]);
         const values = await getStrings(keys.map((key) => ({key, component})));
         strings = Object.fromEntries(keys.map((key, i) => [key, values[i]]));
     }

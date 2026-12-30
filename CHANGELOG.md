@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.62.0 (2026-12-30)
+
+- Binary files, for fread, fwrite and fseek in C and for FileStream, BinaryReader and BinaryWriter in C#. A file the program
+  writes is shown under the console as bytes: the offset, 16 bytes in hexadecimal digits (8 in a narrow panel) and their
+  characters. The bytes can also be read as int32, float or double (little-endian) from any byte, and the file downloaded.
+- Files of an example can be binary: in the dialog type the bytes as hexadecimal digits, or press Attach a file to take a
+  text or binary file from the computer (up to 64 KB). The tab of such a file shows its bytes, only to read.
+- Works with Python in the browser, too. Other languages need the CodeLab runner 0.48.0; an older one refuses a binary
+  input file. Jobe takes binary input files, but returns no files after a run.
+
 ## 1.61.0 (2026-12-27)
 
 - The run service, Step and the typing help take files in folders (up to 3, as models/Shape.java) for the projects of
